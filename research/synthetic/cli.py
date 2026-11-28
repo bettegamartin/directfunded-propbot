@@ -48,6 +48,8 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("accept", help="run tests, validate preserved reports, and print the gate")
     session = commands.add_parser("session", help="run the pre-registered session-bucket study")
     session.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/session"))
+    rth = commands.add_parser("rth", help="run the 13-bar half-hour study")
+    rth.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/rth"))
     args = parser.parse_args(argv)
     if args.command == "run":
         return _run(args.output_dir)
@@ -63,6 +65,8 @@ def main(argv: list[str] | None = None) -> int:
         return _accept()
     if args.command == "session":
         return _session(args.output_dir)
+    if args.command == "rth":
+        return _rth(args.output_dir)
     return 2
 
 
@@ -913,6 +917,261 @@ def _hypotheses() -> dict[str, object]:
             "lead-lag: SYN-A's last bucket follows SYN-B's completed first bucket. The lead world was withheld from development.",
         ],
     }
+
+
+def _rth(output_dir: Path) -> int:
+    """13-bar clock. The coarse session study is not overwritten."""
+
+    from dataclasses import replace
+
+    from research.synthetic.causal import generate_causal
+    from research.synthetic.policy import futureify_spec, provider_profile, tradeify_spec
+    from research.synthetic.rth import (
+        DEV_FAMILIES,
+        EVAL_FAMILIES,
+        MICRO,
+        MICRO_BOOK,
+        VOL_STOP_TICKS,
+        generate_rth,
+        rth_gate,
+        rth_strategies,
+        shadow_mean,
+    )
+    from research.synthetic.spec import (
+        ACCOUNT,
+        ASSUMPTIONS_RTH,
+        RTH_DEV_SEEDS,
+        RTH_EVAL_SEEDS,
+        RTH_POLICY_SEEDS,
+        RTH_SHADOW_SEEDS,
+    )
+
+    def market_for(kind: str, seed: int, days: int):
+        return generate_rth(kind, seed, days)
+
+    def scenarios(prefix: str, models: tuple[str, ...]) -> tuple:
+        rows = []
+        for model in models:
+            evidence = "stress" if model in {"null", "inverted", "gap-continue"} else "synthetic"
+            rows.append(
+                __import__("research.synthetic.experiment", fromlist=["ScenarioSpec"]).ScenarioSpec(
+                    model, model, evidence, f"cohort-{prefix}-{model}", f"dataset-{prefix}-{model}", "repeat"
+                )
+            )
+        return tuple(rows)
+
+    instruments = {MICRO.symbol: MICRO, MICRO_BOOK.symbol: MICRO_BOOK}
+    strategies = rth_strategies()
+    gated = replace(ACCOUNT, risk_gate=True, stop_ticks=VOL_STOP_TICKS, name="rth-dollar-gate")
+    profiles = {strategy.name: gated for strategy in strategies}
+    profiles["no-trade"] = ACCOUNT
+    output_dir.mkdir(parents=True, exist_ok=True)
+    plans = (
+        ("development", "synthetic-rth-dev", RTH_DEV_SEEDS, DEV_FAMILIES, (1,)),
+        ("evaluation", "synthetic-rth-eval", RTH_EVAL_SEEDS, EVAL_FAMILIES, (1, 2)),
+    )
+    eval_rows: list[dict[str, object]] = []
+    for name, report_id, seeds, models, costs in plans:
+        data = run_experiment(
+            seeds=seeds,
+            strategies=strategies,
+            profiles=profiles,
+            scenarios=scenarios(name, models),
+            include_chrono=False,
+            cost_multipliers=costs,
+            market_for=market_for,
+            assumptions_override=ASSUMPTIONS_RTH,
+            instruments=instruments,
+        )
+        rows = _rth_rows(data.trials)
+        documents = build_outputs(
+            data,
+            report_id=report_id,
+            limitations=_rth_limitations(),
+            policy_summary=(
+                "Invented fee retained. Thirteen 30-minute bars. SYN-M is not a listed micro. "
+                "Null losses are expected. Provider cash is not a payment."
+            ),
+        )
+        folder = output_dir / name
+        folder.mkdir(parents=True, exist_ok=True)
+        for doc_name, payload in documents.items():
+            (folder / f"{doc_name}.json").write_text(dump_json(payload), encoding="utf-8")
+        (folder / "rth_diagnosis.json").write_text(dump_json({"rows": rows}), encoding="utf-8")
+        errors = validate_report(documents["report"])
+        if errors:
+            for error in errors[:8]:
+                sys.stdout.write(f"- {error}\n")
+            return 1
+        sys.stdout.write(f"valid schema_version=1.1 report_id={documents['report']['report_id']}\n")
+        if name == "evaluation":
+            eval_rows = rows
+    gate = rth_gate(eval_rows)
+    (output_dir / "research_gate.json").write_text(dump_json(gate), encoding="utf-8")
+    for row in gate["rows"]:
+        sys.stdout.write(
+            f"{row['configuration_id']} {row['status']} "
+            f"null={row['null_net_trading_pnl']:.1f} match={row['matching_net_trading_pnl']:.1f} "
+            f"x2={row['matching_net_trading_pnl_cost2x']:.1f}\n"
+        )
+    _rth_shadow(output_dir, RTH_SHADOW_SEEDS)
+    _rth_provider(output_dir, market_for, strategies, instruments, tradeify_spec, futureify_spec, provider_profile, replace)
+    return 0
+
+
+def _rth_shadow(output_dir: Path, seeds: tuple[int, ...]) -> None:
+    from research.synthetic.rth import generate_rth, martingale_shadow, pin_count, shadow_mean
+
+    rows = []
+    pins = 0
+    for seed in seeds:
+        sessions = generate_rth("null", seed, 180)
+        pins += pin_count("null", seed, 30)
+        for rule in ("gap-once", "late-m30"):
+            plain = shadow_mean(sessions, rule)
+            flipped = shadow_mean(sessions, rule, flip=True)
+            rows.append({"seed": seed, "rule": rule, "gross": plain["gross"], "net": plain["net"], "flipped_gross": flipped["gross"]})
+    martingale = [martingale_shadow(seed)["gross"] for seed in seeds]
+    summary = {
+        "paths": len(seeds),
+        "price_floor_pins_on_30_day_resamples": pins,
+        "martingale_sign_gross_mean": sum(martingale) / len(martingale),
+        "rules": [],
+    }
+    for rule in ("gap-once", "late-m30"):
+        chosen = [row for row in rows if row["rule"] == rule]
+        summary["rules"].append(
+            {
+                "rule": rule,
+                "gross_mean": _mean([row["gross"] for row in chosen]),
+                "net_mean": _mean([row["net"] for row in chosen]),
+                "flipped_gross_mean": _mean([row["flipped_gross"] for row in chosen]),
+            }
+        )
+    (output_dir / "shadow.json").write_text(dump_json(summary), encoding="utf-8")
+    sys.stdout.write(
+        "shadow "
+        + " ".join(f"{row['rule']} gross={row['gross_mean']:.1f} net={row['net_mean']:.1f}" for row in summary["rules"])
+        + "\n"
+    )
+
+
+def _rth_provider(output_dir, market_for, strategies, instruments, tradeify_spec, futureify_spec, provider_profile, replace) -> None:
+    from research.synthetic.rth import VOL_STOP_TICKS
+    from research.synthetic.spec import RTH_POLICY_SEEDS
+
+    spec = __import__("research.synthetic.experiment", fromlist=["ScenarioSpec"]).ScenarioSpec
+    models = ("null", "weak", "strong", "gap-revert", "gap-continue", "mixed")
+    scenarios = tuple(
+        spec(model, model, "stress" if model in {"null", "gap-continue"} else "synthetic", f"cohort-rth-{model}", f"dataset-rth-{model}", "repeat")
+        for model in models
+    )
+    for label, policy in (("tradeify", tradeify_spec()), ("futureify", futureify_spec())):
+        plain = provider_profile(policy, stop_ticks=16)
+        gated = replace(plain, risk_gate=True, stop_ticks=VOL_STOP_TICKS, name=f"{plain.name}-gate")
+        for mode, profile in (("unchanged", plain), ("cushion", gated)):
+            profiles = {strategy.name: profile for strategy in strategies}
+            data = run_experiment(
+                seeds=RTH_POLICY_SEEDS,
+                strategies=strategies,
+                profiles=profiles,
+                scenarios=scenarios,
+                include_chrono=False,
+                cost_multipliers=(1,),
+                market_for=market_for,
+                instruments=instruments,
+            )
+            folder = output_dir / "provider" / label / mode
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "rth_diagnosis.json").write_text(
+                dump_json({"paths": len(RTH_POLICY_SEEDS), "rows": _rth_rows(data.trials)}),
+                encoding="utf-8",
+            )
+            sys.stdout.write(f"provider {label} {mode} paths={len(RTH_POLICY_SEEDS)}\n")
+
+
+def _rth_rows(trials) -> list[dict[str, object]]:
+    groups: dict[tuple[str, str, int], list] = {}
+    for trial in trials:
+        cost = 2 if trial.configuration_id.endswith("-cost2x") else 1
+        name = trial.configuration_id.removesuffix("-cost2x")
+        groups.setdefault((name, trial.scenario_name, cost), []).append(trial)
+    rows = []
+    weeks = 180 / 7.0
+    for (name, scenario_name, cost), bucket in sorted(groups.items()):
+        count = len(bucket)
+        trading = [trial.result.price_pnl - trial.result.commission_paid for trial in bucket]
+        cash = [trial.result.terminal.net_cash for trial in bucket]
+        gross = [trial.result.gross_trade_pnl for trial in bucket]
+        paid = [trial for trial in bucket if trial.result.terminal.payout_count >= 1]
+        rows.append(
+            {
+                "configuration_id": name,
+                "scenario_name": scenario_name,
+                "cost": cost,
+                "paths": count,
+                "mean_gross_trade_pnl": sum(gross) / count,
+                "mean_net_trading_pnl": sum(trading) / count,
+                "trading_interval_low": _low(trading),
+                "trading_interval_high": _high(trading),
+                "trading_p05": _pct(trading, 0.05),
+                "mean_net_cash": sum(cash) / count,
+                "median_net_cash": _pct(cash, 0.50),
+                "cash_p05": _pct(cash, 0.05),
+                "first_payout_paths": len(paid),
+                "repeat_payout_paths": sum(1 for trial in bucket if trial.result.terminal.payout_count >= 2),
+                "mean_payout_count": sum(trial.result.terminal.payout_count for trial in bucket) / count,
+                "failure_paths": sum(1 for trial in bucket if trial.result.failure_reason),
+                "inactivity_paths": sum(1 for trial in bucket if trial.result.failure_reason == "inactivity"),
+                "trades_per_week": (sum(trial.result.round_trips for trial in bucket) / count) / weeks,
+                "mean_cushion_after_payout": (
+                    sum(trial.result.terminal.cushion for trial in paid) / len(paid) if paid else None
+                ),
+            }
+        )
+    return rows
+
+
+def _mean(values: list[float]) -> float:
+    return sum(values) / len(values) if values else 0.0
+
+
+def _low(values: list[int]) -> float:
+    return _mean([float(value) for value in values]) - 1.96 * _se(values)
+
+
+def _high(values: list[int]) -> float:
+    return _mean([float(value) for value in values]) + 1.96 * _se(values)
+
+
+def _se(values: list[int]) -> float:
+    count = len(values)
+    if count < 2:
+        return 0.0
+    mean = sum(values) / count
+    var = sum((value - mean) ** 2 for value in values) / (count - 1)
+    return (var / count) ** 0.5
+
+
+def _pct(values: list[int], probability: float) -> float:
+    ordered = sorted(values)
+    index = min(len(ordered) - 1, max(0, int(round(probability * (len(ordered) - 1)))))
+    return float(ordered[index])
+
+
+def _rth_limitations() -> tuple[str, ...]:
+    return (
+        "Thirteen 30-minute buckets are an invented session, not a futures tape and not the coarse six-bar study.",
+        "SYN-M is one currency unit per tick. It is not MES. Ten such units are a labelled mini-equivalent and are not traded.",
+        "The opening signal is bar 0 only. The last-bucket order is filled on the next open, not on the signal close.",
+        "A null-world loss is expected. A model payout on a planted effect is not a provider payment.",
+        "Futureify's second payout cycle is unknown. The Tradeify 10-second gate is not measured on these bars.",
+        "Integer currency cannot represent a fractional exchange fee. Commission stays the walker's base 2.",
+        "The strong coefficient is a positive control and was not used to choose the threshold.",
+        "Free minute history is one trailing year. A two-year split does not fit that entitlement.",
+        "This ordering is not a market edge, a strategy promotion, or a reason to buy an account.",
+        "USD is only the schema currency shape.",
+    )
 
 
 def _accept() -> int:

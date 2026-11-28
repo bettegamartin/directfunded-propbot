@@ -1,0 +1,464 @@
+{
+  "simulator_version": "synthetic-walker-2",
+  "pinned_validator_commit": "d67adfd4ba17b6567ea4c8fd0df53ec34c65fc1b",
+  "parameters_frozen_in": "research/synthetic/spec.py",
+  "parameter_search": "not_performed",
+  "frozen_config": {
+    "simulator_version": "synthetic-walker-2",
+    "generator": {
+      "mixed_rho": 0.6,
+      "null_rho": 0.0,
+      "base_vol_ticks": 8,
+      "trend_drift_ticks": 1,
+      "range_pull": 0.35,
+      "volatile_scale": 2,
+      "gap_ticks": 8,
+      "adverse_gap_ticks": 12,
+      "adverse_extra_wick": 18,
+      "adverse_wick_probability": 0.35,
+      "regime_sessions": 10,
+      "bars_per_session": 6,
+      "series_start": "2024-01-02",
+      "repeat_calendar_days": 180,
+      "chrono_calendar_days": 360
+    },
+    "strategies": {
+      "trend_lookback": 20,
+      "breakout_length": 20,
+      "breakout_max_hold": 10,
+      "meanrev_lookback": 20,
+      "meanrev_max_hold": 10,
+      "vol_entry_ticks": 24,
+      "gated_names": [
+        "diversify-gated",
+        "diversify-vol",
+        "trend-gated",
+        "trend-vol"
+      ]
+    },
+    "account": {
+      "name": "invented-single-account-v1",
+      "starting_equity": 50000,
+      "floor_mode": "trailing",
+      "trail_mark": "close",
+      "drawdown": 2000,
+      "daily_loss_limit": 750,
+      "retained_cushion": 160,
+      "payout_buffer": 250,
+      "activation_fee": 100,
+      "trader_split_percent": 80,
+      "stop_ticks": 16,
+      "risk_gate": false,
+      "gap_risk": "not reserved; a gap can lose more than stop_ticks"
+    },
+    "gated_account_risk_gate": true,
+    "seeds": {
+      "baseline_repeat": [
+        20261128,
+        20261129,
+        20261130,
+        20261131,
+        20261132,
+        20261133,
+        20261134,
+        20261135,
+        20261136,
+        20261137,
+        20261138,
+        20261139,
+        20261140,
+        20261141,
+        20261142,
+        20261143
+      ],
+      "baseline_chrono": 20261128,
+      "baseline_overlap": "BASELINE_CHRONO_SEED is inside BASELINE_REPEAT_SEEDS and is not reused for evaluation",
+      "development": [
+        30000001,
+        30000002,
+        30000003,
+        30000004,
+        30000005,
+        30000006,
+        30000007,
+        30000008,
+        30000009,
+        30000010,
+        30000011,
+        30000012,
+        30000013,
+        30000014,
+        30000015,
+        30000016,
+        30000017,
+        30000018,
+        30000019,
+        30000020,
+        30000021,
+        30000022,
+        30000023,
+        30000024,
+        30000025,
+        30000026,
+        30000027,
+        30000028,
+        30000029,
+        30000030,
+        30000031,
+        30000032
+      ],
+      "evaluation": [
+        40000001,
+        40000256,
+        256
+      ],
+      "evaluation_chrono": 39000001
+    }
+  },
+  "chrono_start_sessions": [],
+  "trial_counts": {
+    "no-trade:null": 16,
+    "no-trade:weak": 16,
+    "no-trade:gap-weak": 16,
+    "no-trade:gap-revert": 16,
+    "gap-hold:null": 16,
+    "gap-hold:weak": 16,
+    "gap-hold:gap-weak": 16,
+    "gap-hold:gap-revert": 16,
+    "gap-once:null": 16,
+    "gap-once:weak": 16,
+    "gap-once:gap-weak": 16,
+    "gap-once:gap-revert": 16,
+    "late-m30:null": 16,
+    "late-m30:weak": 16,
+    "late-m30:gap-weak": 16,
+    "late-m30:gap-revert": 16,
+    "late-book:null": 16,
+    "late-book:weak": 16,
+    "late-book:gap-weak": 16,
+    "late-book:gap-revert": 16
+  },
+  "path_digests": [
+    {
+      "kind": "gap-revert",
+      "seed": 86000001,
+      "digest": "de4fefab9b4a1b81"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000002,
+      "digest": "83e848db865e2f7c"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000003,
+      "digest": "456885497b6c0975"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000004,
+      "digest": "b0bf6085d500d707"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000005,
+      "digest": "7e8cc2613102aa86"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000006,
+      "digest": "5726bf09d7b6c6cb"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000007,
+      "digest": "02839f6bd84606f3"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000008,
+      "digest": "82eef69d39577cb4"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000009,
+      "digest": "2be9ccb29716e0f9"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000010,
+      "digest": "5a2c62ad6b77b879"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000011,
+      "digest": "2d369424f10a1716"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000012,
+      "digest": "341db347bc56bdb6"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000013,
+      "digest": "f48877aca55457d1"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000014,
+      "digest": "173cca67223f5b9d"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000015,
+      "digest": "c3e1c50bda21d49c"
+    },
+    {
+      "kind": "gap-revert",
+      "seed": 86000016,
+      "digest": "832afa236f1b23b8"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000001,
+      "digest": "26f57f9b9036def2"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000002,
+      "digest": "91b31defe46d8fb2"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000003,
+      "digest": "418d62275189fcec"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000004,
+      "digest": "d6d7705d1cade6f9"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000005,
+      "digest": "659c3d68db160eb6"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000006,
+      "digest": "19555507a9224b2d"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000007,
+      "digest": "8c170151925d3a86"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000008,
+      "digest": "e2f9c1d8991ec5a7"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000009,
+      "digest": "48df14f86f8bf413"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000010,
+      "digest": "e21cd3a95e6a558c"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000011,
+      "digest": "77a21bed530b1b25"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000012,
+      "digest": "c1d9d926e1b96b6f"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000013,
+      "digest": "ef4a4e6c29806a23"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000014,
+      "digest": "c145cff2550aeea8"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000015,
+      "digest": "c4c478bd5365215b"
+    },
+    {
+      "kind": "gap-weak",
+      "seed": 86000016,
+      "digest": "e14a5bcf7191c87f"
+    },
+    {
+      "kind": "null",
+      "seed": 86000001,
+      "digest": "ea0ef47baaf37d11"
+    },
+    {
+      "kind": "null",
+      "seed": 86000002,
+      "digest": "5bd836a8db9f60c7"
+    },
+    {
+      "kind": "null",
+      "seed": 86000003,
+      "digest": "822599ba7acd23b5"
+    },
+    {
+      "kind": "null",
+      "seed": 86000004,
+      "digest": "e236a40c2427cfb6"
+    },
+    {
+      "kind": "null",
+      "seed": 86000005,
+      "digest": "e651bc60402d2d73"
+    },
+    {
+      "kind": "null",
+      "seed": 86000006,
+      "digest": "7fb276acd0e3c178"
+    },
+    {
+      "kind": "null",
+      "seed": 86000007,
+      "digest": "a69be51752438601"
+    },
+    {
+      "kind": "null",
+      "seed": 86000008,
+      "digest": "88310f9e24849614"
+    },
+    {
+      "kind": "null",
+      "seed": 86000009,
+      "digest": "a37216e021d40773"
+    },
+    {
+      "kind": "null",
+      "seed": 86000010,
+      "digest": "05d17611000468b8"
+    },
+    {
+      "kind": "null",
+      "seed": 86000011,
+      "digest": "77ea519e5eb6f794"
+    },
+    {
+      "kind": "null",
+      "seed": 86000012,
+      "digest": "a4524dd67be98cc3"
+    },
+    {
+      "kind": "null",
+      "seed": 86000013,
+      "digest": "c14b253a32349535"
+    },
+    {
+      "kind": "null",
+      "seed": 86000014,
+      "digest": "d7bbd5cbe0ea5bee"
+    },
+    {
+      "kind": "null",
+      "seed": 86000015,
+      "digest": "6e40e500bcc7297d"
+    },
+    {
+      "kind": "null",
+      "seed": 86000016,
+      "digest": "52dd2518c64fd678"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000001,
+      "digest": "be2112274a8f53da"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000002,
+      "digest": "798a4e7a3f9cd1bf"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000003,
+      "digest": "5bf12de65a71432c"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000004,
+      "digest": "31e1b81498ed6ec3"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000005,
+      "digest": "872a0148373bd44e"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000006,
+      "digest": "fa9943116cc4b3cc"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000007,
+      "digest": "7155b7aa4ede03c6"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000008,
+      "digest": "79312307be1bbefb"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000009,
+      "digest": "30165f18d8f1a3ce"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000010,
+      "digest": "edfcb4065d6ac5af"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000011,
+      "digest": "bcf9249587785fda"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000012,
+      "digest": "fe112616584b8471"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000013,
+      "digest": "8fb2b7d9435c8f21"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000014,
+      "digest": "3f0b29860596f854"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000015,
+      "digest": "0a2575ddfe1e2ad6"
+    },
+    {
+      "kind": "weak",
+      "seed": 86000016,
+      "digest": "c6892751b9b2234e"
+    }
+  ],
+  "schema_note": "A repeated cohort fingerprint is unique inside one configuration and shared across configurations that walked the same paths. compare rejects that share. Cost stress uses a different assumptions id, so it is not given a new cohort alias."
+}

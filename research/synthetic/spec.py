@@ -46,6 +46,11 @@ V4_POLICY_SEEDS = tuple(range(82_000_001, 82_000_065))
 SESSION_DEV_SEEDS = tuple(range(83_000_001, 83_000_017))
 SESSION_EVAL_SEEDS = tuple(range(84_000_001, 84_000_257))
 SESSION_POLICY_SEEDS = tuple(range(85_000_001, 85_000_033))
+# 13-bar RTH study. Disjoint from the coarse session seeds above.
+RTH_DEV_SEEDS = tuple(range(86_000_001, 86_000_017))
+RTH_EVAL_SEEDS = tuple(range(87_000_001, 87_000_257))
+RTH_POLICY_SEEDS = tuple(range(88_000_001, 88_000_065))
+RTH_SHADOW_SEEDS = tuple(range(89_000_001, 89_000_033))
 CHRONO_STRIDE = 15
 # Enter a fresh trend only when the completed lookback move is at least this
 # many ticks. Chosen before any development result. Not a fitted threshold.
@@ -166,6 +171,7 @@ ASSUMPTIONS_COST2X = "assumptions-cost2x-v1"
 ASSUMPTIONS_TRADEIFY = "assumptions-tradeify-25k-v1"
 ASSUMPTIONS_FUTUREIFY = "assumptions-futureify-25k-v1"
 ASSUMPTIONS_SESSION = "assumptions-session-v1"
+ASSUMPTIONS_RTH = "assumptions-rth-v1"
 ASSUMPTIONS_TEXT = {
     ASSUMPTIONS_BASE: (
         "Corrected walker: commission and slippage are charged per contract. "
@@ -191,6 +197,11 @@ ASSUMPTIONS_TEXT = {
         "Six 30-minute buckets stand in for an open, a first half-hour, a middle, "
         "and a last half-hour. SYN-A and SYN-B are invented. A null loss falsifies "
         "an unconditional edge. It is not required to be profitable."
+    ),
+    ASSUMPTIONS_RTH: (
+        "Thirteen 30-minute buckets. The first and the last are each one half-hour. "
+        "SYN-M is an invented micro-like unit, one currency unit per tick, not MES. "
+        "A null loss is expected. Provider cash is a conditional model, not a payment."
     ),
 }
 

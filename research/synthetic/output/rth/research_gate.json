@@ -1,0 +1,49 @@
+{
+  "qualified_as_real_strategy": false,
+  "worth_later_data_test": [],
+  "rows": [
+    {
+      "configuration_id": "late-m30",
+      "status": "control_only",
+      "matching_world": "weak",
+      "matching_net_trading_pnl": -205.4609375,
+      "null_net_trading_pnl": -350.71484375,
+      "contrast_net_trading_pnl": -704.2421875,
+      "matching_net_trading_pnl_cost2x": -661.484375,
+      "note": "Opening half-hour versus the last half-hour."
+    },
+    {
+      "configuration_id": "late-book",
+      "status": "control_only",
+      "matching_world": "weak",
+      "matching_net_trading_pnl": -418.91796875,
+      "null_net_trading_pnl": -709.55078125,
+      "contrast_net_trading_pnl": -1414.8671875,
+      "matching_net_trading_pnl_cost2x": -1328.7265625,
+      "note": "Same signal on two micro-like books under one account."
+    },
+    {
+      "configuration_id": "gap-once",
+      "status": "not_yet",
+      "matching_world": "gap-revert",
+      "matching_net_trading_pnl": -112.21484375,
+      "null_net_trading_pnl": -120.875,
+      "contrast_net_trading_pnl": -125.875,
+      "matching_net_trading_pnl_cost2x": -327.05859375,
+      "note": "One entry, halfway target, no stop re-entry."
+    },
+    {
+      "configuration_id": "gap-hold",
+      "status": "not_yet",
+      "matching_world": "gap-revert",
+      "matching_net_trading_pnl": 107.0859375,
+      "null_net_trading_pnl": -150.78125,
+      "contrast_net_trading_pnl": -294.37109375,
+      "matching_net_trading_pnl_cost2x": -441.2421875,
+      "note": "Hold the fade and allow a later re-entry."
+    }
+  ],
+  "futureify_second_cycle": "unknown",
+  "tradeify_ten_second_gate": "unevaluable",
+  "note": "Positive cash on a planted world is a withdrawal-option result, not trading proof and not a payment. A null loss is expected. Futureify repeats are unknown. The Tradeify 10-second gate is not measured."
+}

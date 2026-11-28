@@ -355,4 +355,37 @@ python3 -m research.synthetic accept
 
 The session command validated `synthetic-session-dev` and `synthetic-session-eval`. The provider slice is 32 new seeds, not 256. On the strong planted world, the Tradeify reading pays more than once and the Futureify reading pays once, because a second cycle is still unknown. On the null, both stay at the listed fee with the sign flipped. Acceptance then ran 88 synthetic tests and 29 checker tests, and the preserved reports still validated.
 
+## Eighth iteration
+
+The coarse six-bar study is unchanged in `research/synthetic/output/session/`. Its first-bucket signal ran from the open of bar 0 to the close of bar 1, which is 60 minutes. The corrected clock is thirteen 30-minute bars. Bar 0 is the opening half-hour, measured from the prior close. Bar 12 is the last half-hour. The order is sent only after bar 11 has closed, so the fill is the next open. Positions do not carry overnight. SYN-M is an invented micro-like unit, one currency unit per tick. It is not MES. Ten of those units are a labelled mini-equivalent and are not traded. SYN-N has the same tick value. It is not the old high-tick SYN-B.
+
+`gap-once` takes one entry, exits at half the gap or after six bars, and does not re-enter after a stop. `gap-hold` is the old hold-to-close rule on the new clock. `late-m30` is one book. `late-book` is two books. The entry needs six ticks, one round trip of the walker's commission of 2 plus one tick of slippage. The stop is eight ticks. Neither number was searched. Development seeds `86000001`–`86000016` did not include the strong control and did not drop a rule. Evaluation seeds `87000001`–`87000256` are new.
+
+On 256 paths, mean net trading pnl, with the generator interval in brackets:
+
+| Rule | Null | Weak | Strong control | Own contrast |
+| --- | ---: | ---: | ---: | ---: |
+| late-m30 | -351 [-360, -341] | -206 [-215, -196] | +527 [513, 541] | inverted -704 |
+| gap-once | -121 | | | gap-revert -112, gap-continue -126 |
+| gap-hold | -151 | | | gap-revert +107 [78, 136], gap-continue -294 |
+
+Doubled costs make `gap-hold` on the 0.6 fill about -441, and `late-m30` on the weak effect about -662. The strong control is still about +57 after doubled costs. Every median net cash on the invented account is -100. Trading pnl of a few hundred units never opens the withdrawal. That is the cash option, not the trading result.
+
+A shadow on the null, 32 paths, gives `late-m30` gross about +31 and net about -446. Flipping the signal flips the gross sign, so the small gross is not a one-sided bias. `gap-once` gross is about -143. A sign rule on the causal martingale has gross about -3. Price-floor pins on the resampled null paths are 0. A null loss is expected. A payout on a planted path would not be a payment; here there were none.
+
+The provider slice is 64 paths, not 256, and now includes the gap worlds, the weak effect, the mixture, and a cushion gate beside the unchanged profile. Mean net cash is -345 under the Tradeify reading and -395 under the Futureify reading, including the strong control, where trading pnl is about +530 to +550 and still never reaches a 1500 goal at one unit per tick. The cushion gate does not change `late-m30`, because eight units of stop risk do not bind. Futureify closes the no-trade paths for inactivity. Its second cycle is still unknown. The Tradeify 10-second gate is still unevaluable.
+
+The break-even planted last-bar coefficient for `late-m30` sits between 0.15 and 0.8. The break-even gap fill for `gap-hold` sits above 0.25 and does not survive doubled costs at 0.6. `gap-once` did not get the trading pnl positive. Those are sensitivities of the generator, not a market prevalence.
+
+Free minute history on the QuantConnect free tier is one trailing year, not two. A two-year split does not fit. Inside that year the only honest pilot is chronological: about six months to inspect the frozen sign, three months as a check, and three months untouched. That is on the order of 250 sessions and is too small to confirm a half-hour effect estimated on a much longer ETF sample. Daily free files cannot see a 30-minute window. No redistributable free intraday futures tape was identified for this public repo, and none was downloaded.
+
+Next, in order: keep `late-m30` as the empirical pilot because the strong control is cleanly signed and the null gross is cost, not edge. Keep `gap-hold` only as a cost-sensitivity case, because `gap-once` gave up the fill and doubled costs removed the rest. Do not add another threshold. Do not treat either as a strategy to trade.
+
+```bash
+python3 -m research.synthetic rth --output-dir research/synthetic/output/rth
+python3 -m research.synthetic accept
+```
+
+Acceptance after this run: 92 synthetic tests and 29 checker tests. The rth command had already validated `synthetic-rth-dev` and `synthetic-rth-eval`.
+
 

@@ -1,0 +1,205 @@
+{
+  "note": "Trade activity is outside schema 1.1. Counts are invented-path pipeline diagnostics, not a performance claim.",
+  "rows": [
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "null",
+      "trial_count": 16,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "weak",
+      "trial_count": 16,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "gap-weak",
+      "trial_count": 16,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "gap-revert",
+      "trial_count": 16,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "gap-hold",
+      "scenario_name": "null",
+      "trial_count": 16,
+      "mean_fills": 176.5,
+      "mean_round_trips": 88.25,
+      "mean_bars_in_market": 148.5,
+      "mean_contracts": 176.5,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "gap-hold",
+      "scenario_name": "weak",
+      "trial_count": 16,
+      "mean_fills": 176.5,
+      "mean_round_trips": 88.25,
+      "mean_bars_in_market": 148.5,
+      "mean_contracts": 176.5,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "gap-hold",
+      "scenario_name": "gap-weak",
+      "trial_count": 16,
+      "mean_fills": 178.0,
+      "mean_round_trips": 89.0,
+      "mean_bars_in_market": 150.6875,
+      "mean_contracts": 178.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "gap-hold",
+      "scenario_name": "gap-revert",
+      "trial_count": 16,
+      "mean_fills": 176.75,
+      "mean_round_trips": 88.375,
+      "mean_bars_in_market": 151.0,
+      "mean_contracts": 176.75,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "gap-once",
+      "scenario_name": "null",
+      "trial_count": 16,
+      "mean_fills": 66.375,
+      "mean_round_trips": 33.1875,
+      "mean_bars_in_market": 56.4375,
+      "mean_contracts": 66.375,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "gap-once",
+      "scenario_name": "weak",
+      "trial_count": 16,
+      "mean_fills": 66.375,
+      "mean_round_trips": 33.1875,
+      "mean_bars_in_market": 56.4375,
+      "mean_contracts": 66.375,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "gap-once",
+      "scenario_name": "gap-weak",
+      "trial_count": 16,
+      "mean_fills": 70.0,
+      "mean_round_trips": 35.0,
+      "mean_bars_in_market": 59.8125,
+      "mean_contracts": 70.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "gap-once",
+      "scenario_name": "gap-revert",
+      "trial_count": 16,
+      "mean_fills": 74.5,
+      "mean_round_trips": 37.25,
+      "mean_bars_in_market": 64.0625,
+      "mean_contracts": 74.5,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "late-m30",
+      "scenario_name": "null",
+      "trial_count": 16,
+      "mean_fills": 158.0,
+      "mean_round_trips": 79.0,
+      "mean_bars_in_market": 79.0,
+      "mean_contracts": 158.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "late-m30",
+      "scenario_name": "weak",
+      "trial_count": 16,
+      "mean_fills": 157.5,
+      "mean_round_trips": 78.75,
+      "mean_bars_in_market": 78.75,
+      "mean_contracts": 157.5,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "late-m30",
+      "scenario_name": "gap-weak",
+      "trial_count": 16,
+      "mean_fills": 154.875,
+      "mean_round_trips": 77.4375,
+      "mean_bars_in_market": 77.4375,
+      "mean_contracts": 154.875,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "late-m30",
+      "scenario_name": "gap-revert",
+      "trial_count": 16,
+      "mean_fills": 150.25,
+      "mean_round_trips": 75.125,
+      "mean_bars_in_market": 75.125,
+      "mean_contracts": 150.25,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "late-book",
+      "scenario_name": "null",
+      "trial_count": 16,
+      "mean_fills": 314.25,
+      "mean_round_trips": 157.125,
+      "mean_bars_in_market": 157.125,
+      "mean_contracts": 314.25,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "late-book",
+      "scenario_name": "weak",
+      "trial_count": 16,
+      "mean_fills": 313.625,
+      "mean_round_trips": 156.8125,
+      "mean_bars_in_market": 156.8125,
+      "mean_contracts": 313.625,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "late-book",
+      "scenario_name": "gap-weak",
+      "trial_count": 16,
+      "mean_fills": 310.0,
+      "mean_round_trips": 155.0,
+      "mean_bars_in_market": 155.0,
+      "mean_contracts": 310.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "late-book",
+      "scenario_name": "gap-revert",
+      "trial_count": 16,
+      "mean_fills": 300.875,
+      "mean_round_trips": 150.4375,
+      "mean_bars_in_market": 150.4375,
+      "mean_contracts": 300.875,
+      "failure_reasons": {}
+    }
+  ]
+}

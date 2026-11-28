@@ -1,9 +1,12 @@
 """Session-bucket paths for the pre-registered intraday hypotheses.
 
-Six bars are 30-minute buckets: open, first half-hour, three middle bars, and
-the last half-hour. The generator may plant a first-to-last coefficient, a
-gap fill, or a cross-instrument lead. Strategies never receive those
-coefficients. SYN-A and SYN-B are invented series, not listed futures.
+Six bars are a coarse diagnostic. The first-bucket return used by that study
+runs from the open of bar 0 to the close of bar 1, which is 60 minutes, not
+the published 30-minute half-hour. `research.synthetic.rth` is the corrected
+clock. This module is unchanged so the saved session study can be rerun.
+SYN-A and SYN-B are invented series, not listed futures. The generator may
+plant a first-to-last coefficient, a gap fill, or a cross-instrument lead.
+Strategies never receive those coefficients.
 
 Coefficients were written down before the session study ran. They are not a
 fit to a market, and they are not Gao's published estimates.
