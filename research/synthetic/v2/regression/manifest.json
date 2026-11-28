@@ -1,0 +1,419 @@
+{
+  "simulator_version": "synthetic-walker-2",
+  "pinned_validator_commit": "d67adfd4ba17b6567ea4c8fd0df53ec34c65fc1b",
+  "parameters_frozen_in": "research/synthetic/spec.py",
+  "parameter_search": "not_performed",
+  "frozen_config": {
+    "simulator_version": "synthetic-walker-2",
+    "generator": {
+      "mixed_rho": 0.6,
+      "null_rho": 0.0,
+      "base_vol_ticks": 8,
+      "trend_drift_ticks": 1,
+      "range_pull": 0.35,
+      "volatile_scale": 2,
+      "gap_ticks": 8,
+      "adverse_gap_ticks": 12,
+      "adverse_extra_wick": 18,
+      "adverse_wick_probability": 0.35,
+      "regime_sessions": 10,
+      "bars_per_session": 6,
+      "series_start": "2024-01-02",
+      "repeat_calendar_days": 180,
+      "chrono_calendar_days": 360
+    },
+    "strategies": {
+      "trend_lookback": 20,
+      "breakout_length": 20,
+      "breakout_max_hold": 10,
+      "meanrev_lookback": 20,
+      "meanrev_max_hold": 10,
+      "vol_entry_ticks": 24,
+      "gated_names": [
+        "diversify-gated",
+        "diversify-vol",
+        "trend-gated",
+        "trend-vol"
+      ]
+    },
+    "account": {
+      "name": "invented-single-account-v1",
+      "starting_equity": 50000,
+      "floor_mode": "trailing",
+      "trail_mark": "close",
+      "drawdown": 2000,
+      "daily_loss_limit": 750,
+      "retained_cushion": 160,
+      "payout_buffer": 250,
+      "activation_fee": 100,
+      "trader_split_percent": 80,
+      "stop_ticks": 16,
+      "risk_gate": false,
+      "gap_risk": "not reserved; a gap can lose more than stop_ticks"
+    },
+    "gated_account_risk_gate": true,
+    "seeds": {
+      "baseline_repeat": [
+        20261128,
+        20261129,
+        20261130,
+        20261131,
+        20261132,
+        20261133,
+        20261134,
+        20261135,
+        20261136,
+        20261137,
+        20261138,
+        20261139,
+        20261140,
+        20261141,
+        20261142,
+        20261143
+      ],
+      "baseline_chrono": 20261128,
+      "baseline_overlap": "BASELINE_CHRONO_SEED is inside BASELINE_REPEAT_SEEDS and is not reused for evaluation",
+      "development": [
+        30000001,
+        30000002,
+        30000003,
+        30000004,
+        30000005,
+        30000006,
+        30000007,
+        30000008,
+        30000009,
+        30000010,
+        30000011,
+        30000012,
+        30000013,
+        30000014,
+        30000015,
+        30000016,
+        30000017,
+        30000018,
+        30000019,
+        30000020,
+        30000021,
+        30000022,
+        30000023,
+        30000024,
+        30000025,
+        30000026,
+        30000027,
+        30000028,
+        30000029,
+        30000030,
+        30000031,
+        30000032
+      ],
+      "evaluation": [
+        40000001,
+        40000256,
+        256
+      ],
+      "evaluation_chrono": 39000001
+    }
+  },
+  "chrono_start_sessions": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+  ],
+  "trial_counts": {
+    "no-trade:repeat_base": 16,
+    "no-trade:chrono_base": 9,
+    "no-trade:repeat_adverse": 16,
+    "no-trade:repeat_null": 16,
+    "no-trade-cost2x:repeat_base": 16,
+    "no-trade-cost2x:chrono_base": 9,
+    "no-trade-cost2x:repeat_adverse": 16,
+    "no-trade-cost2x:repeat_null": 16,
+    "trend-l20:repeat_base": 16,
+    "trend-l20:chrono_base": 9,
+    "trend-l20:repeat_adverse": 16,
+    "trend-l20:repeat_null": 16,
+    "trend-l20-cost2x:repeat_base": 16,
+    "trend-l20-cost2x:chrono_base": 9,
+    "trend-l20-cost2x:repeat_adverse": 16,
+    "trend-l20-cost2x:repeat_null": 16,
+    "breakout-n20:repeat_base": 16,
+    "breakout-n20:chrono_base": 9,
+    "breakout-n20:repeat_adverse": 16,
+    "breakout-n20:repeat_null": 16,
+    "breakout-n20-cost2x:repeat_base": 16,
+    "breakout-n20-cost2x:chrono_base": 9,
+    "breakout-n20-cost2x:repeat_adverse": 16,
+    "breakout-n20-cost2x:repeat_null": 16,
+    "meanrev-l20:repeat_base": 16,
+    "meanrev-l20:chrono_base": 9,
+    "meanrev-l20:repeat_adverse": 16,
+    "meanrev-l20:repeat_null": 16,
+    "meanrev-l20-cost2x:repeat_base": 16,
+    "meanrev-l20-cost2x:chrono_base": 9,
+    "meanrev-l20-cost2x:repeat_adverse": 16,
+    "meanrev-l20-cost2x:repeat_null": 16,
+    "diversify-l20:repeat_base": 16,
+    "diversify-l20:chrono_base": 9,
+    "diversify-l20:repeat_adverse": 16,
+    "diversify-l20:repeat_null": 16,
+    "diversify-l20-cost2x:repeat_base": 16,
+    "diversify-l20-cost2x:chrono_base": 9,
+    "diversify-l20-cost2x:repeat_adverse": 16,
+    "diversify-l20-cost2x:repeat_null": 16
+  },
+  "path_digests": [
+    {
+      "kind": "adverse",
+      "seed": 20261128,
+      "digest": "6a3b2c0199357764"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261129,
+      "digest": "9f84c623890e36ea"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261130,
+      "digest": "9f247e7b054a4226"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261131,
+      "digest": "6e316dd0824cf320"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261132,
+      "digest": "ee20e174fbf3f293"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261133,
+      "digest": "6bf305c5fbd5e645"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261134,
+      "digest": "2f3048d82a196859"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261135,
+      "digest": "57b38c549f2a54e0"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261136,
+      "digest": "148286679bf5c435"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261137,
+      "digest": "b8f81150fad30d17"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261138,
+      "digest": "0414be4d25cb250b"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261139,
+      "digest": "58d228ef7e6eb96b"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261140,
+      "digest": "ac9a283f335739dd"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261141,
+      "digest": "e71aa3ee9014db8a"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261142,
+      "digest": "7c7871fe5f3a04e6"
+    },
+    {
+      "kind": "adverse",
+      "seed": 20261143,
+      "digest": "13e15eb29528cd06"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261128,
+      "digest": "98bd4a863492bdc8"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261129,
+      "digest": "1baae2cf36859354"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261130,
+      "digest": "6a34e18fe0dea4f1"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261131,
+      "digest": "2af40d59940f72d3"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261132,
+      "digest": "a75efd37ff55ac3f"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261133,
+      "digest": "57b27b280b99cd72"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261134,
+      "digest": "e74a21477621b50d"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261135,
+      "digest": "19339d9a3f9306d4"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261136,
+      "digest": "75d9b49a1c122b1a"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261137,
+      "digest": "7ba8e43ffced0c83"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261138,
+      "digest": "8faa78002331fba8"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261139,
+      "digest": "099b3bad37cdf5b0"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261140,
+      "digest": "086d5f3b5eef19ba"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261141,
+      "digest": "5e8b6fba6cc8c0d3"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261142,
+      "digest": "910885000c6e7ae3"
+    },
+    {
+      "kind": "mixed",
+      "seed": 20261143,
+      "digest": "22ca30458680f149"
+    },
+    {
+      "kind": "null",
+      "seed": 20261128,
+      "digest": "9fa87f20c447bcd0"
+    },
+    {
+      "kind": "null",
+      "seed": 20261129,
+      "digest": "d86e54fb700798a3"
+    },
+    {
+      "kind": "null",
+      "seed": 20261130,
+      "digest": "7548da72a75821fd"
+    },
+    {
+      "kind": "null",
+      "seed": 20261131,
+      "digest": "9ad5d3d96a7c0c39"
+    },
+    {
+      "kind": "null",
+      "seed": 20261132,
+      "digest": "c7514ecf56e144b5"
+    },
+    {
+      "kind": "null",
+      "seed": 20261133,
+      "digest": "f29257b39a514f38"
+    },
+    {
+      "kind": "null",
+      "seed": 20261134,
+      "digest": "bb0b7bda5f342e97"
+    },
+    {
+      "kind": "null",
+      "seed": 20261135,
+      "digest": "a5a684d71defdc2f"
+    },
+    {
+      "kind": "null",
+      "seed": 20261136,
+      "digest": "b75f217178ae4fae"
+    },
+    {
+      "kind": "null",
+      "seed": 20261137,
+      "digest": "c7d37bef5551a5a9"
+    },
+    {
+      "kind": "null",
+      "seed": 20261138,
+      "digest": "ec9b7d84a7842566"
+    },
+    {
+      "kind": "null",
+      "seed": 20261139,
+      "digest": "59c68934cecb85bb"
+    },
+    {
+      "kind": "null",
+      "seed": 20261140,
+      "digest": "33fe11aae27a8911"
+    },
+    {
+      "kind": "null",
+      "seed": 20261141,
+      "digest": "333ca2948e8e77d1"
+    },
+    {
+      "kind": "null",
+      "seed": 20261142,
+      "digest": "05e62a9097f8e567"
+    },
+    {
+      "kind": "null",
+      "seed": 20261143,
+      "digest": "7b6793550225d755"
+    },
+    {
+      "kind": "chrono-mixed",
+      "seed": 20261128,
+      "digest": "93b2a66254b09ce4"
+    }
+  ],
+  "schema_note": "A repeated cohort fingerprint is unique inside one configuration and shared across configurations that walked the same paths. compare rejects that share. Cost stress uses a different assumptions id, so it is not given a new cohort alias."
+}

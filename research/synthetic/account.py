@@ -30,12 +30,19 @@ from research.synthetic.types import (
 
 
 @dataclass
+class _Lot:
+    quantity: int
+    fill_ticks: int
+    raw_ticks: int
+
+
+@dataclass
 class _Position:
     symbol: str
     quantity: int
-    entry_ticks: int
     stop_ticks: int
     bars_open: int
+    lots: list[_Lot] = field(default_factory=list)
 
 
 @dataclass
@@ -64,6 +71,11 @@ class _Book:
     bars_in_market: int = 0
     max_gross: int = 0
     session_pnls: list[int] = field(default_factory=list)
+    price_pnl: int = 0
+    gross_trade_pnl: int = 0
+    commission_paid: int = 0
+    gate_refusals: int = 0
+    flat_sessions: int = 0
     failed: bool = False
     failure_reason: str | None = None
 
@@ -179,7 +191,8 @@ def run_trial(
     )
     remaining = set(horizons)
     covers = {
-        horizon: _series_covers(sessions, start_session, start_date, horizon) for horizon in remaining
+        horizon: _series_covers(sessions, start_session, stop, start_date, horizon)
+        for horizon in remaining
     }
     pending = _targets(strategy, history, book, symbols, profile)
     snapshots: dict[int, Snapshot] = {}
@@ -191,6 +204,7 @@ def run_trial(
         if book.positions:
             raise RuntimeError("a position crossed the session boundary")
         book.day_start_equity = book.cash
+        fills_before = book.fills
         _run_session(
             session, book, history, pending, instruments, cost, profile, symbols, strategy
         )
@@ -198,6 +212,9 @@ def run_trial(
             book.session_pnls.append(book.cash - book.day_start_equity)
         else:
             _close_session(book, session.session_date, start_date, profile)
+            if book.fills == fills_before:
+                book.flat_sessions += 1
+        _check_ledger(book, profile)
         next_date = sessions[index + 1].session_date if index + 1 < stop else None
         for horizon in sorted(remaining):
             if _horizon_due(
@@ -228,6 +245,11 @@ def run_trial(
         max_gross_contracts=book.max_gross,
         start_session=start_session,
         session_pnls=tuple(book.session_pnls),
+        price_pnl=book.price_pnl,
+        gross_trade_pnl=book.gross_trade_pnl,
+        commission_paid=book.commission_paid,
+        gate_refusals=book.gate_refusals,
+        flat_sessions=book.flat_sessions,
     )
 
 
@@ -246,18 +268,11 @@ def _run_session(
     for bar_index in range(count):
         bars = {symbol: session.bars[symbol][bar_index] for symbol in symbols}
         held: set[str] = set()
-        _apply_targets(
-            book,
-            pending,
-            {symbol: bars[symbol].open_ticks for symbol in symbols},
-            instruments,
-            cost,
-            profile,
-            symbols,
-            held,
-        )
-        if _fail_if_breach(book, {symbol: bars[symbol].open_ticks for symbol in symbols}, instruments, profile):
-            _flatten_at(book, {symbol: bars[symbol].open_ticks for symbol in symbols}, instruments, cost, held)
+        opens = {symbol: bars[symbol].open_ticks for symbol in symbols}
+        if _gap_stops(book, bars, instruments, cost, profile, held):
+            book.bars_in_market += len(held)
+            return
+        if _apply_targets(book, pending, opens, instruments, cost, profile, symbols, held):
             book.bars_in_market += len(held)
             return
         for symbol in list(book.positions):
@@ -269,37 +284,59 @@ def _run_session(
                 None,
                 cost.slippage_ticks,
             )
-            if fill is not None:
-                held.add(symbol)
-                _close_qty(book, symbol, abs(position.quantity), fill, instruments, cost, already_slipped=True)
-        if _fail_if_breach(book, _open_or_stop_marks(book, bars), instruments, profile):
-            _flatten_at(book, _open_or_stop_marks(book, bars), instruments, cost, held)
-            book.bars_in_market += len(held)
-            return
+            if fill is None:
+                continue
+            held.add(symbol)
+            raw_stop = fill + cost.slippage_ticks if position.quantity > 0 else fill - cost.slippage_ticks
+            _close_qty(
+                book,
+                symbol,
+                abs(position.quantity),
+                raw_stop,
+                fill,
+                instruments,
+                cost,
+                profile,
+                already_slipped=True,
+            )
+            if _fail_if_breach(book, _adverse_marks(book, bars), instruments, profile):
+                _flatten_at(book, _adverse_marks(book, bars), instruments, cost, profile, held)
+                book.bars_in_market += len(held)
+                return
         adverse = _adverse_marks(book, bars)
         if book.positions and _fail_if_breach(book, adverse, instruments, profile):
             held.update(book.positions)
-            _flatten_at(book, adverse, instruments, cost, held)
+            _flatten_at(book, adverse, instruments, cost, profile, held)
             book.bars_in_market += len(held)
             return
         if profile.trail_mark == "intraday" and book.positions:
             _update_peak(book, _equity(book, _favorable_marks(book, bars), instruments), profile)
+            closes = {symbol: bars[symbol].close_ticks for symbol in book.positions}
+            if _fail_if_breach(book, closes, instruments, profile):
+                held.update(book.positions)
+                _flatten_at(book, closes, instruments, cost, profile, held)
+                book.bars_in_market += len(held)
+                return
         if bar_index == count - 1 and book.positions:
-            closes = {symbol: bars[symbol].close_ticks for symbol in symbols}
             for symbol in list(book.positions):
                 held.add(symbol)
+                raw = bars[symbol].close_ticks
                 _close_qty(
                     book,
                     symbol,
                     abs(book.positions[symbol].quantity),
-                    closes[symbol],
+                    raw,
+                    raw,
                     instruments,
                     cost,
+                    profile,
                     already_slipped=False,
                 )
-            if _fail_if_breach(book, {}, instruments, profile):
-                book.bars_in_market += len(held)
-                return
+                marks = {name: bars[name].close_ticks for name in book.positions}
+                if _fail_if_breach(book, marks, instruments, profile):
+                    _flatten_at(book, marks, instruments, cost, profile, held)
+                    book.bars_in_market += len(held)
+                    return
         for position in book.positions.values():
             position.bars_open += 1
         book.bars_in_market += len(held)
@@ -311,6 +348,42 @@ def _run_session(
         pending.update(_targets(strategy, history, book, symbols, profile))
 
 
+def _gap_stops(
+    book: _Book,
+    bars: Mapping[str, Bar],
+    instruments: Mapping[str, Instrument],
+    cost: CostModel,
+    profile: AccountProfile,
+    held: set[str],
+) -> bool:
+    """Honor an open that is already through a stop before any new target."""
+
+    for symbol in list(book.positions):
+        position = book.positions[symbol]
+        opened = bars[symbol].open_ticks
+        gapped = (position.quantity > 0 and opened <= position.stop_ticks) or (
+            position.quantity < 0 and opened >= position.stop_ticks
+        )
+        if not gapped:
+            continue
+        held.add(symbol)
+        _close_qty(
+            book,
+            symbol,
+            abs(position.quantity),
+            opened,
+            opened,
+            instruments,
+            cost,
+            profile,
+            already_slipped=False,
+        )
+        if _fail_if_breach(book, _adverse_marks(book, bars), instruments, profile):
+            _flatten_at(book, _adverse_marks(book, bars), instruments, cost, profile, held)
+            return True
+    return False
+
+
 def _apply_targets(
     book: _Book,
     pending: Mapping[str, int],
@@ -320,27 +393,32 @@ def _apply_targets(
     profile: AccountProfile,
     symbols: tuple[str, ...],
     held: set[str],
-) -> None:
-    """Reduce or exit every symbol before any increase, then add one contract at a time."""
+) -> bool:
+    """Exits first, one fill at a time. A breach stops any further increase."""
 
     for symbol in symbols:
         current = _qty(book, symbol)
         target = pending.get(symbol, 0)
         if current == 0:
             continue
+        if target != 0 and _sign(target) == _sign(current) and abs(target) >= abs(current):
+            continue
         held.add(symbol)
-        if target == 0 or _sign(target) != _sign(current):
-            _close_qty(book, symbol, abs(current), opens[symbol], instruments, cost, already_slipped=False)
-        elif abs(target) < abs(current):
-            _close_qty(
-                book,
-                symbol,
-                abs(current) - abs(target),
-                opens[symbol],
-                instruments,
-                cost,
-                already_slipped=False,
-            )
+        close_count = abs(current) if target == 0 or _sign(target) != _sign(current) else abs(current) - abs(target)
+        _close_qty(
+            book,
+            symbol,
+            close_count,
+            opens[symbol],
+            opens[symbol],
+            instruments,
+            cost,
+            profile,
+            already_slipped=False,
+        )
+        if _fail_if_breach(book, opens, instruments, profile):
+            _flatten_at(book, opens, instruments, cost, profile, held)
+            return True
     for symbol in symbols:
         target = pending.get(symbol, 0)
         while abs(_qty(book, symbol)) < abs(target):
@@ -353,10 +431,15 @@ def _apply_targets(
             if _gross(book) + 1 > profile.max_contracts_total:
                 break
             if not _risk_allows(book, symbol, opens, instruments, cost, profile):
+                book.gate_refusals += 1
                 break
             held.add(symbol)
             _open_one(book, symbol, step, opens[symbol], instruments, cost, profile)
             _note_exposure(book, profile)
+            if _fail_if_breach(book, opens, instruments, profile):
+                _flatten_at(book, opens, instruments, cost, profile, held)
+                return True
+    return book.failed
 
 
 def _close_session(book: _Book, session_date: date, start_date: date, profile: AccountProfile) -> None:
@@ -406,19 +489,19 @@ def _open_one(
 ) -> None:
     fill = slipped(raw_ticks, step, cost.slippage_ticks)
     _charge(book, 1, instruments[symbol].tick_value, cost)
+    lot = _Lot(1, fill, raw_ticks)
     if symbol in book.positions:
         position = book.positions[symbol]
-        old = abs(position.quantity)
-        position.entry_ticks = (position.entry_ticks * old + fill) // (old + 1)
+        position.lots.append(lot)
         position.quantity += step
-        position.stop_ticks = _stop_price(position.entry_ticks, position.quantity, profile.stop_ticks)
+        position.stop_ticks = _tight_stop(position, profile.stop_ticks)
     else:
         book.positions[symbol] = _Position(
             symbol,
             step,
-            fill,
             _stop_price(fill, step, profile.stop_ticks),
             0,
+            [lot],
         )
 
 
@@ -427,8 +510,10 @@ def _close_qty(
     symbol: str,
     count: int,
     raw_ticks: int,
+    fill_ticks: int,
     instruments: Mapping[str, Instrument],
     cost: CostModel,
+    profile: AccountProfile,
     *,
     already_slipped: bool,
 ) -> None:
@@ -436,25 +521,41 @@ def _close_qty(
     if count <= 0 or count > abs(position.quantity):
         raise RuntimeError("close quantity is outside the open position")
     side = -_sign(position.quantity)
-    fill = raw_ticks if already_slipped else slipped(raw_ticks, side, cost.slippage_ticks)
+    fill = fill_ticks if already_slipped else slipped(raw_ticks, side, cost.slippage_ticks)
+    sign = _sign(position.quantity)
     tick_value = instruments[symbol].tick_value
-    pnl = (fill - position.entry_ticks) * _sign(position.quantity) * count * tick_value
+    left = count
+    price_pnl = 0
+    gross_pnl = 0
+    while left:
+        lot = position.lots[0]
+        take = min(left, lot.quantity)
+        price_pnl += (fill - lot.fill_ticks) * sign * take * tick_value
+        gross_pnl += (raw_ticks - lot.raw_ticks) * sign * take * tick_value
+        lot.quantity -= take
+        left -= take
+        if lot.quantity == 0:
+            position.lots.pop(0)
     commission = cost.commission * count
-    book.cash += pnl - commission
+    book.price_pnl += price_pnl
+    book.gross_trade_pnl += gross_pnl
+    book.commission_paid += commission
+    book.cash += price_pnl - commission
     book.variable_cost += commission + cost.slippage_ticks * tick_value * count
     book.fills += 1
     book.contracts += count
-    left = abs(position.quantity) - count
-    if left == 0:
+    position.quantity = sign * (abs(position.quantity) - count)
+    if position.quantity == 0:
         book.round_trips += 1
         del book.positions[symbol]
     else:
-        position.quantity = _sign(position.quantity) * left
+        position.stop_ticks = _tight_stop(position, profile.stop_ticks)
 
 
 def _charge(book: _Book, count: int, tick_value: int, cost: CostModel) -> None:
     commission = cost.commission * count
     book.cash -= commission
+    book.commission_paid += commission
     book.variable_cost += commission + cost.slippage_ticks * tick_value * count
     book.fills += 1
     book.contracts += count
@@ -481,13 +582,26 @@ def _flatten_at(
     marks: Mapping[str, int],
     instruments: Mapping[str, Instrument],
     cost: CostModel,
+    profile: AccountProfile,
     held: set[str],
 ) -> None:
     for symbol in list(book.positions):
         position = book.positions[symbol]
         held.add(symbol)
-        raw = marks.get(symbol, position.entry_ticks)
-        _close_qty(book, symbol, abs(position.quantity), raw, instruments, cost, already_slipped=False)
+        raw = marks.get(symbol)
+        if raw is None:
+            raw = position.lots[-1].fill_ticks
+        _close_qty(
+            book,
+            symbol,
+            abs(position.quantity),
+            raw,
+            raw,
+            instruments,
+            cost,
+            profile,
+            already_slipped=False,
+        )
     book.failed = True
 
 
@@ -499,34 +613,53 @@ def _risk_allows(
     cost: CostModel,
     profile: AccountProfile,
 ) -> bool:
-    """Modeled stop plus entry and exit costs must fit. A larger gap is not covered."""
+    """Stop risk must fit in both the floor reserve and the daily-loss room.
+
+    Existing risk is the distance from the current mark to the stop, not the
+    original entry-to-stop distance. A gap beyond the stop is not covered.
+    """
 
     if not profile.risk_gate:
         return True
     equity = _equity(book, marks, instruments)
-    capacity = equity - book.floor - profile.retained_cushion
-    return _stop_risk(book, instruments, cost, profile) + _added_risk(instruments[symbol].tick_value, cost, profile) <= capacity
+    capacity = equity - _binding_level(book, profile) - profile.retained_cushion
+    if capacity <= 0:
+        return False
+    existing = 0
+    for held, position in book.positions.items():
+        existing += _mark_risk(position, marks[held], instruments[held].tick_value, cost)
+    return existing + _new_contract_risk(symbol, marks[symbol], instruments, cost, profile) <= capacity
 
 
-def _stop_risk(
-    book: _Book,
+def _binding_level(book: _Book, profile: AccountProfile) -> int:
+    daily_line = book.day_start_equity - profile.daily_loss_limit
+    return max(book.floor, daily_line)
+
+
+def _mark_risk(position: _Position, mark: int, tick_value: int, cost: CostModel) -> int:
+    quantity = abs(position.quantity)
+    if position.quantity > 0:
+        ticks = max(0, mark - position.stop_ticks)
+    else:
+        ticks = max(0, position.stop_ticks - mark)
+    exit_cost = quantity * (cost.commission + cost.slippage_ticks * tick_value)
+    return ticks * quantity * tick_value + exit_cost
+
+
+def _new_contract_risk(
+    symbol: str,
+    mark: int,
     instruments: Mapping[str, Instrument],
     cost: CostModel,
     profile: AccountProfile,
 ) -> int:
-    total = 0
-    for position in book.positions.values():
-        tick_value = instruments[position.symbol].tick_value
-        total += abs(position.quantity) * (
-            profile.stop_ticks * tick_value + cost.commission + cost.slippage_ticks * tick_value
-        )
-    return total
-
-
-def _added_risk(tick_value: int, cost: CostModel, profile: AccountProfile) -> int:
-    exit_risk = profile.stop_ticks * tick_value + cost.commission + cost.slippage_ticks * tick_value
+    tick_value = instruments[symbol].tick_value
+    # The sign is not known here; distance is stop_ticks plus the adverse slippage
+    # from the raw mark to the fill, which is the same for long and short.
+    ticks = profile.stop_ticks + cost.slippage_ticks
+    exit_cost = cost.commission + cost.slippage_ticks * tick_value
     entry_cost = cost.commission + cost.slippage_ticks * tick_value
-    return exit_risk + entry_cost
+    return ticks * tick_value + exit_cost + entry_cost
 
 
 def _equity(book: _Book, marks: Mapping[str, int], instruments: Mapping[str, Instrument]) -> int:
@@ -534,7 +667,10 @@ def _equity(book: _Book, marks: Mapping[str, int], instruments: Mapping[str, Ins
     for symbol, position in book.positions.items():
         if symbol not in marks:
             raise RuntimeError(f"missing mark for open position {symbol}")
-        total += (marks[symbol] - position.entry_ticks) * position.quantity * instruments[symbol].tick_value
+        sign = _sign(position.quantity)
+        tick_value = instruments[symbol].tick_value
+        for lot in position.lots:
+            total += (marks[symbol] - lot.fill_ticks) * sign * lot.quantity * tick_value
     return total
 
 
@@ -612,15 +748,60 @@ def _horizon_due(
 def _series_covers(
     sessions: Sequence[Session],
     start_session: int,
+    end_session: int,
     start_date: date,
     horizon: int,
 ) -> bool:
+    """Coverage uses only ``[start_session, end_session)``, not bars past the cut."""
+
+    problem = _calendar_problem(sessions, start_session, end_session, start_date, horizon)
+    if problem == "missing sessions":
+        raise ValueError("missing sessions inside the supplied horizon window")
+    return problem is None
+
+
+def _calendar_problem(
+    sessions: Sequence[Session],
+    start_session: int,
+    end_session: int,
+    start_date: date,
+    horizon: int,
+) -> str | None:
+    window = list(sessions[start_session:end_session])
     end = start_date + timedelta(days=horizon)
-    last = sessions[-1].session_date
-    if any(session.session_date >= end for session in sessions[start_session:]):
-        return True
-    # A complete weekday calendar ends at most three days before the exclusive bound.
-    return last >= end - timedelta(days=3)
+    if not window:
+        return "horizon boundary not reached"
+    relevant = [session for session in window if session.session_date < end]
+    if not relevant:
+        return "horizon boundary not reached"
+    for earlier, later in zip(relevant, relevant[1:]):
+        if (later.session_date - earlier.session_date).days > 3:
+            return "missing sessions"
+    last = relevant[-1].session_date
+    reached = any(session.session_date >= end for session in window) or last >= end - timedelta(days=3)
+    if not reached:
+        return "horizon boundary not reached"
+    return None
+
+
+def _check_ledger(book: _Book, profile: AccountProfile) -> None:
+    trading = book.price_pnl - book.commission_paid
+    if sum(book.session_pnls) != trading:
+        raise RuntimeError("session pnl does not reconcile to price pnl minus commissions")
+    if book.cash != profile.starting_equity + trading - book.gross_withdrawn:
+        raise RuntimeError("terminal cash does not reconcile to pnl, charges, and withdrawals")
+    receipts = sum(item.receipt for item in book.payouts)
+    expected = sum(item.gross * profile.trader_split_percent // 100 for item in book.payouts)
+    if receipts != expected:
+        raise RuntimeError("receipts do not match the gross withdrawal split")
+
+
+def _tight_stop(position: _Position, stop_ticks: int) -> int:
+    sign = _sign(position.quantity)
+    stops = [_stop_price(lot.fill_ticks, sign, stop_ticks) for lot in position.lots]
+    if sign > 0:
+        return max(stops)
+    return min(stops)
 
 
 def _validate_inputs(

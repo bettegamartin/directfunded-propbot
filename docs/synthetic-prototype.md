@@ -127,3 +127,48 @@ Development, 32 mixed paths, is not the evaluation. `diversify-vol` mean there w
 ## Next step
 
 Review the draft. Do not merge it. Do not treat the sanity order, the development mean, or the generator interval as a market edge or a purchase signal.
+
+## Third iteration
+
+v2 outputs are copied unchanged under `research/synthetic/v2/`. Every seed used before this iteration, including `40000001`–`40000256`, is development evidence. The new development seeds are `50000001`–`50000032`. The holdout seeds are `60000001`–`60000256`.
+
+Fills are now checked one at a time. An open that is already through a stop is closed before any new target. After an intraday wick raises the floor, the close is marked against that new floor. Several entries keep exact lots instead of a rounded average price. The risk gate uses the tighter of the trailing floor and the daily-loss line, and existing risk is the distance from the current mark to the stop. Horizon coverage looks only at the supplied `end_session` slice. A gap of more than three days inside that slice is rejected. Session pnl, commissions, gross withdrawals, and cash are reconciled on every trial.
+
+The frozen set is no-trade, breakout, mean reversion, the v2 `diversify-vol` reference, plus hysteresis trend, selective range reversion, and a completed-bar regime allocation. Nothing was dropped or resized after the development run or the holdout.
+
+On 256 legacy mixed paths, pre-cost trade pnl is small and price pnl after slippage is largely negative (about -827 for `diversify-vol`, -923 for hysteresis, -491 for selective reversion). Simulated net cash stays negative. Fewer failures are not the same thing as earning back the 100 fee. Median net cash is -100. `diversify-vol` mean is -31.18 with a generator interval about -65.5 to +3.1. That interval is not a robust positive expectation.
+
+| Model (256 paths) | What the means did |
+| --- | --- |
+| legacy null, legacy adverse, martingale | At or next to -100. The martingale has no injected drift. |
+| positive control | The built-in 0.8-tick momentum did not produce a positive net-cash mean after costs. |
+| challenge | Breakout and `diversify-vol` means are positive. A non-negative price floor can ratchet a crashed bar upward. That residual bias is not a market edge and was not tuned away after the fact. |
+
+Policy grid, 64 paths, not 256: intraday trailing and a 500-unit reserve do not turn the legacy-mixed means positive. The wider reserve removes the small hysteresis payouts.
+
+```bash
+python3 -m unittest discover -s research/synthetic/tests -q
+python3 -m unittest discover -s research/evidence/tests -q
+python3 -m research.synthetic v3 --output-dir research/synthetic/output/v3
+python3 -m research.evidence validate research/synthetic/output/v3/holdout/report.json
+```
+
+```text
+Ran 57 tests in 1.665s
+
+OK
+```
+
+```text
+Ran 29 tests in 0.368s
+
+OK
+```
+
+```text
+valid schema_version=1.1 report_id=synthetic-v3-holdout configurations=14 scenarios=84 horizons=336
+Descriptive differences only. This output is not a profitability verdict, a payout claim, or a trading approval.
+```
+
+Development, intraday-reserve, and close-reserve reports also validate. No result here is a riskless or robust positive expectation, and none of it is a reason to buy an account.
+

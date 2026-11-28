@@ -1,0 +1,5690 @@
+{
+  "schema_version": "1.1",
+  "report_id": "synthetic-v3-close-reserve-500",
+  "currency": "USD",
+  "units": {
+    "cash": "USD",
+    "time": "calendar_days",
+    "probability": "fraction"
+  },
+  "payout_meaning": "simulated_eligibility",
+  "fee_replacement_policy": {
+    "policy_id": "synthetic-single-account-fee",
+    "summary": "Invented profile: one activation fee is retained and the failed account is not replaced.",
+    "fee_disposition": "retained_by_provider",
+    "replacement_offered": {
+      "status": "known",
+      "value": false
+    }
+  },
+  "provenance": {
+    "data_origin": "synthetic_fixture",
+    "live_evidence": false,
+    "uncertainty": "high",
+    "actual_payment_scope": "not_applicable",
+    "limitations": [
+      "Invented prices, instruments, and account rules. Not a market sample and not a provider rulebook.",
+      "USD is only the schema currency shape for invented units. It is not a funded-account currency claim.",
+      "Payout meaning is simulated eligibility. A withdrawal in this model is not an actual cash payment.",
+      "One initial account is modeled. Failure does not open a replacement and the activation fee is retained.",
+      "Bar extremes can breach the floor. This report uses close-mark trailing, so favorable wicks do not raise the floor.",
+      "Session flattening exits at the close. A persisting signal pays another entry cost on the next session open.",
+      "Overlapping chronological starts share one path and are dependent. Repeated seeds are independent inventions.",
+      "Schema 1.1 has no sampling-interval field. A generator-conditional interval is written beside this report.",
+      "Ranking is a pipeline sanity check on invented paths. It is not evidence of an edge or a real payout.",
+      "Schema 1.1 cannot hold one cohort alias twice inside one configuration, so cost stress is a second configuration.",
+      "Trader net cash is the activation fee out plus simulated receipts. Execution costs reduce equity and are not invoiced again."
+    ]
+  },
+  "configurations": [
+    {
+      "configuration_id": "no-trade",
+      "scenarios": [
+        {
+          "scenario_name": "legacy_mixed",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-legacy_mixed",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-legacy_mixed",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 2000.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 2000.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 2000.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 2000.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            }
+          ]
+        },
+        {
+          "scenario_name": "martingale",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-martingale",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-martingale",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 2000.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 2000.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 2000.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 2000.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenarios": [
+        {
+          "scenario_name": "legacy_mixed",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-legacy_mixed",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-legacy_mixed",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 104.125
+                },
+                "total": {
+                  "status": "known",
+                  "value": 204.125
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1816.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 246.96875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 346.96875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1599.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 383.25
+                },
+                "total": {
+                  "status": "known",
+                  "value": 483.25
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1491.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 1,
+                  "probability": 0.015625
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 1,
+                  "probability": 0.015625
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 62,
+                  "probability": 0.96875
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "known",
+                "value": 116.0
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 803.6875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 903.6875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 13.203125
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -89.4375
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 987.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.015625
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.015625
+              }
+            }
+          ]
+        },
+        {
+          "scenario_name": "martingale",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-martingale",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-martingale",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 100.84375
+                },
+                "total": {
+                  "status": "known",
+                  "value": 200.84375
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1889.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 219.84375
+                },
+                "total": {
+                  "status": "known",
+                  "value": 319.84375
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1772.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 326.15625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 426.15625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1675.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 700.0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 800.0
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1285.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenarios": [
+        {
+          "scenario_name": "legacy_mixed",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-legacy_mixed",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-legacy_mixed",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 196.4375
+                },
+                "total": {
+                  "status": "known",
+                  "value": 296.4375
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1780.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 432.46875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 532.46875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1406.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 1,
+                  "probability": 0.015625
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 3,
+                  "probability": 0.046875
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 60,
+                  "probability": 0.9375
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "known",
+                "value": 84.0
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 689.5
+                },
+                "total": {
+                  "status": "known",
+                  "value": 789.5
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 12.625
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -89.90625
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1050.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.015625
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.015625
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 2,
+                  "probability": 0.03125
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 24,
+                  "probability": 0.375
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 38,
+                  "probability": 0.59375
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 1,
+                  "probability": 0.015625
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "known",
+                "value": 120.5
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 1258.25
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1358.25
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 20.0625
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -83.96875
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 296.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.03125
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.03125
+              }
+            }
+          ]
+        },
+        {
+          "scenario_name": "martingale",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-martingale",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-martingale",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 150.28125
+                },
+                "total": {
+                  "status": "known",
+                  "value": 250.28125
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1854.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 327.46875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 427.46875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1684.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 489.125
+                },
+                "total": {
+                  "status": "known",
+                  "value": 589.125
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1519.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 1020.25
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1120.25
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 972.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "scenarios": [
+        {
+          "scenario_name": "legacy_mixed",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-legacy_mixed",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-legacy_mixed",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 259.65625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 359.65625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1523.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 2,
+                  "probability": 0.03125
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 62,
+                  "probability": 0.96875
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "known",
+                "value": 43.0
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 681.625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 781.625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 20.0625
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -83.953125
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 628.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.03125
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.03125
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 3,
+                  "probability": 0.046875
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 61,
+                  "probability": 0.953125
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "known",
+                "value": 51.0
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 796.25
+                },
+                "total": {
+                  "status": "known",
+                  "value": 896.25
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 33.140625
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -73.5
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 570.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.046875
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.046875
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 3,
+                  "probability": 0.046875
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 61,
+                  "probability": 0.953125
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "known",
+                "value": 51.0
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 920.71875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1020.71875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 33.140625
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 100.0
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -73.5
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 559.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.046875
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.046875
+              }
+            }
+          ]
+        },
+        {
+          "scenario_name": "martingale",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-martingale",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-martingale",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 118.125
+                },
+                "total": {
+                  "status": "known",
+                  "value": 218.125
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1863.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 275.1875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 375.1875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1722.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 417.15625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 517.15625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1550.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 894.46875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 994.46875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1074.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "configuration_id": "trend-hysteresis",
+      "scenarios": [
+        {
+          "scenario_name": "legacy_mixed",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-legacy_mixed",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-legacy_mixed",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 229.25
+                },
+                "total": {
+                  "status": "known",
+                  "value": 329.25
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1616.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 575.96875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 675.96875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1254.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 796.25
+                },
+                "total": {
+                  "status": "known",
+                  "value": 896.25
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 593.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 1048.25
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1148.25
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 561.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            }
+          ]
+        },
+        {
+          "scenario_name": "martingale",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-martingale",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-martingale",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 229.03125
+                },
+                "total": {
+                  "status": "known",
+                  "value": 329.03125
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1745.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 514.71875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 614.71875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1448.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 772.84375
+                },
+                "total": {
+                  "status": "known",
+                  "value": 872.84375
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1226.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 1339.40625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1439.40625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 588.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "configuration_id": "range-selective",
+      "scenarios": [
+        {
+          "scenario_name": "legacy_mixed",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-legacy_mixed",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-legacy_mixed",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 72.625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 172.625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1946.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 198.40625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 298.40625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1712.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 309.96875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 409.96875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1580.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 652.75
+                },
+                "total": {
+                  "status": "known",
+                  "value": 752.75
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1128.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            }
+          ]
+        },
+        {
+          "scenario_name": "martingale",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-martingale",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-martingale",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 75.90625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 175.90625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1927.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 189.875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 289.875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1833.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 294.0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 394.0
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1724.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 639.625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 739.625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1377.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "configuration_id": "regime-alloc",
+      "scenarios": [
+        {
+          "scenario_name": "legacy_mixed",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-legacy_mixed",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-legacy_mixed",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 485.625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 585.625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1362.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 717.0625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 817.0625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1108.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 950.90625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1050.90625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 678.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 1113.21875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1213.21875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 581.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            }
+          ]
+        },
+        {
+          "scenario_name": "martingale",
+          "evidence_class": "synthetic",
+          "cohort_fingerprint": "cohort-policy-close-reserve-500-martingale",
+          "dataset_fingerprint": "dataset-policy-close-reserve-500-martingale",
+          "simulation": {
+            "assumptions_id": "assumptions-base-v1",
+            "simulator_version": "synthetic-walker-2",
+            "assumptions_summary": "Corrected walker: commission and slippage are charged per contract. Trailing floor uses the close. Withdrawals leave a 160-unit reserve above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
+          },
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 513.40625
+                },
+                "total": {
+                  "status": "known",
+                  "value": 613.40625
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1385.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 1048.6875
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1148.6875
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 818.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 1277.9375
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1377.9375
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 590.5
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            },
+            {
+              "horizon_days": 180,
+              "trial_count": 64,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 64,
+                  "probability": 1.0
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "not_applicable",
+                "reason": "No trial had a simulated withdrawal by this horizon."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 100.0
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 1366.3125
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1466.3125
+                }
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "not_applicable",
+                  "reason": "No trial had a simulated withdrawal by this horizon."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the invented activation fee is retained and the account is not replaced.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -100.0
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -100.0
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 587.0
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.0
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0.0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -152,7 +152,152 @@ def evaluation_strategies() -> tuple[NoTrade | Trend | Breakout | MeanReversion 
 
 
 def gated_strategy_names() -> frozenset[str]:
-    return frozenset({"trend-gated", "diversify-gated", "trend-vol", "diversify-vol"})
+    return frozenset(
+        {
+            "trend-gated",
+            "diversify-gated",
+            "trend-vol",
+            "diversify-vol",
+            "trend-hysteresis",
+            "range-selective",
+            "regime-alloc",
+        }
+    )
+
+
+class HysteresisTrend(Trend):
+    """Volatility-normalized trend with a confirmation cooldown.
+
+    Entry needs the completed sign to agree for ``confirm`` bars and the
+    move to be at least ``z_enter`` mean-absolute-changes. An open position
+    exits only when the opposite move clears ``z_exit``. No generator label.
+    """
+
+    def __init__(self, name: str, lookback: int, symbols: tuple[str, ...]) -> None:
+        super().__init__(name, lookback, symbols)
+        self.confirm = 5
+        self.z_enter = 1
+        self.z_exit = 1
+
+    def targets(self, history: Mapping[str, Sequence[Bar]], view: StrategyView) -> dict[str, int]:
+        desired: dict[str, int] = {}
+        for symbol in self.symbols:
+            bars = history.get(symbol, ())
+            current = view.quantity.get(symbol, 0)
+            score = _normalized_move(bars, self.lookback)
+            if score is None:
+                desired[symbol] = 0
+                continue
+            if current == 0:
+                confirmed = _sign_agrees(bars, self.lookback, self.confirm)
+                desired[symbol] = _sign(score) if confirmed and abs(score) >= self.z_enter else 0
+            elif score * current < 0 and abs(score) >= self.z_exit:
+                desired[symbol] = 0
+            else:
+                desired[symbol] = _sign(current)
+        return desired
+
+
+class SelectiveReversion(MeanReversion):
+    """Fade only when the short completed range is compressed versus a longer one."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__(name, 20, 10, (PRIMARY_SYMBOL,))
+        self.slow = 40
+
+    def targets(self, history: Mapping[str, Sequence[Bar]], view: StrategyView) -> dict[str, int]:
+        bars = history.get(PRIMARY_SYMBOL, ())
+        current = view.quantity.get(PRIMARY_SYMBOL, 0)
+        if len(bars) < self.slow:
+            return {PRIMARY_SYMBOL: 0}
+        short = _mad(bars[-self.lookback :])
+        long = _mad(bars[-self.slow :])
+        if long <= 0 or short >= 0.8 * long:
+            return {PRIMARY_SYMBOL: 0 if current == 0 else _mean_reversion(bars, current, view.bars_open.get(PRIMARY_SYMBOL, 0), self.lookback, self.max_hold)}
+        return {
+            PRIMARY_SYMBOL: _mean_reversion(
+                bars,
+                current,
+                view.bars_open.get(PRIMARY_SYMBOL, 0),
+                self.lookback,
+                self.max_hold,
+            )
+        }
+
+
+class RegimeAlloc(Trend):
+    """One shared contract on the stronger completed trend, flat when recent vol is high."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__(name, TREND_LOOKBACK, (PRIMARY_SYMBOL, SECOND_SYMBOL))
+        self.vol_cap = 12
+
+    def targets(self, history: Mapping[str, Sequence[Bar]], view: StrategyView) -> dict[str, int]:
+        del view
+        scores = {}
+        vols = {}
+        for symbol in self.symbols:
+            bars = history.get(symbol, ())
+            if len(bars) <= self.lookback:
+                return {name: 0 for name in self.symbols}
+            scores[symbol] = bars[-1].close_ticks - bars[-1 - self.lookback].close_ticks
+            vols[symbol] = _mad(bars[-self.lookback :])
+        if max(vols.values()) > self.vol_cap:
+            return {name: 0 for name in self.symbols}
+        symbol = max(scores, key=lambda name: (abs(scores[name]), name))
+        if scores[symbol] == 0:
+            return {name: 0 for name in self.symbols}
+        out = {name: 0 for name in self.symbols}
+        out[symbol] = _sign(scores[symbol])
+        return out
+
+
+def v3_strategies() -> tuple:
+    """Frozen before the v3 development run. Not chosen from holdout results."""
+
+    primary = (PRIMARY_SYMBOL,)
+    both = (PRIMARY_SYMBOL, SECOND_SYMBOL)
+    return (
+        NoTrade(),
+        Breakout("breakout-n20", BREAKOUT_LENGTH, BREAKOUT_MAX_HOLD, primary),
+        MeanReversion("meanrev-l20", MEANREV_LOOKBACK, MEANREV_MAX_HOLD, primary),
+        VolAwareTrend("diversify-vol", TREND_LOOKBACK, both, VOL_ENTRY_TICKS),
+        HysteresisTrend("trend-hysteresis", TREND_LOOKBACK, primary),
+        SelectiveReversion("range-selective"),
+        RegimeAlloc("regime-alloc"),
+    )
+
+
+def _mad(bars: Sequence[Bar]) -> float:
+    closes = [bar.close_ticks for bar in bars]
+    center = sum(closes) / len(closes)
+    return sum(abs(close - center) for close in closes) / len(closes)
+
+
+def _normalized_move(bars: Sequence[Bar], lookback: int) -> float | None:
+    if len(bars) <= lookback:
+        return None
+    delta = bars[-1].close_ticks - bars[-1 - lookback].close_ticks
+    changes = [
+        abs(bars[index].close_ticks - bars[index - 1].close_ticks)
+        for index in range(len(bars) - lookback, len(bars))
+        if index > 0
+    ]
+    scale = sum(changes) / len(changes) if changes else 0
+    if scale == 0:
+        return float(_sign(delta))
+    return delta / scale
+
+
+def _sign_agrees(bars: Sequence[Bar], lookback: int, bars_required: int) -> bool:
+    if len(bars) < lookback + bars_required:
+        return False
+    signs = []
+    for offset in range(bars_required):
+        end = len(bars) - offset
+        delta = bars[end - 1].close_ticks - bars[end - 1 - lookback].close_ticks
+        signs.append(_sign(delta))
+    return signs[0] != 0 and all(item == signs[0] for item in signs)
 
 
 def frozen_strategies() -> tuple[NoTrade | Trend | Breakout | MeanReversion, ...]:

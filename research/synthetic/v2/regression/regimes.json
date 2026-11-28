@@ -1,0 +1,95 @@
+{
+  "note": "Regime is a generator label for completed sessions. It is not an input to any signal. Session pnl is account equity change before a withdrawal.",
+  "rows": [
+    {
+      "configuration_id": "breakout-n20",
+      "regime": "range",
+      "sessions": 1020,
+      "mean_session_pnl_before_payout": -3.458823529411765
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "regime": "trend",
+      "sessions": 1189,
+      "mean_session_pnl_before_payout": -7.002523128679563
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "regime": "volatile",
+      "sessions": 1016,
+      "mean_session_pnl_before_payout": -6.669291338582677
+    },
+    {
+      "configuration_id": "diversify-l20",
+      "regime": "range",
+      "sessions": 275,
+      "mean_session_pnl_before_payout": -62.81454545454545
+    },
+    {
+      "configuration_id": "diversify-l20",
+      "regime": "trend",
+      "sessions": 268,
+      "mean_session_pnl_before_payout": -38.55223880597015
+    },
+    {
+      "configuration_id": "diversify-l20",
+      "regime": "volatile",
+      "sessions": 172,
+      "mean_session_pnl_before_payout": -92.36046511627907
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "regime": "range",
+      "sessions": 960,
+      "mean_session_pnl_before_payout": 1.3802083333333333
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "regime": "trend",
+      "sessions": 1057,
+      "mean_session_pnl_before_payout": -9.7360454115421
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "regime": "volatile",
+      "sessions": 927,
+      "mean_session_pnl_before_payout": -16.347357065803667
+    },
+    {
+      "configuration_id": "no-trade",
+      "regime": "range",
+      "sessions": 1020,
+      "mean_session_pnl_before_payout": 0.0
+    },
+    {
+      "configuration_id": "no-trade",
+      "regime": "trend",
+      "sessions": 1189,
+      "mean_session_pnl_before_payout": 0.0
+    },
+    {
+      "configuration_id": "no-trade",
+      "regime": "volatile",
+      "sessions": 1016,
+      "mean_session_pnl_before_payout": 0.0
+    },
+    {
+      "configuration_id": "trend-l20",
+      "regime": "range",
+      "sessions": 540,
+      "mean_session_pnl_before_payout": -31.874074074074073
+    },
+    {
+      "configuration_id": "trend-l20",
+      "regime": "trend",
+      "sessions": 562,
+      "mean_session_pnl_before_payout": -18.50355871886121
+    },
+    {
+      "configuration_id": "trend-l20",
+      "regime": "volatile",
+      "sessions": 463,
+      "mean_session_pnl_before_payout": -35.46652267818575
+    }
+  ]
+}

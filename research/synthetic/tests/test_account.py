@@ -534,6 +534,208 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(sized.contracts, 2)
         self.assertLessEqual(sized.max_gross_contracts, 1)
 
+    def test_a_fill_that_breaches_does_not_open_another_contract(self) -> None:
+        result = run_trial(
+            make_sessions(PRIMARY_SYMBOL, [[(100, 100, 100, 100)]]),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(commission=150),
+            make_profile(drawdown=100, max_contracts_per_symbol=2, max_contracts_total=2),
+            _Fixed({PRIMARY_SYMBOL: 2}),
+            horizons=(),
+        )
+        self.assertEqual(result.failure_reason, "floor")
+        self.assertEqual(result.max_gross_contracts, 1)
+        self.assertEqual(result.contracts, 2)
+
+    def test_open_gap_is_closed_before_a_new_symbol_is_added(self) -> None:
+        class _Shift:
+            name = "shift"
+
+            def targets(self, history: dict, view: StrategyView) -> dict[str, int]:
+                del view
+                if len(history.get(PRIMARY_SYMBOL, ())) == 0:
+                    return {PRIMARY_SYMBOL: 1}
+                return {SECOND_SYMBOL: 1}
+
+        result = run_trial(
+            make_sessions(
+                PRIMARY_SYMBOL,
+                [[(1000, 1000, 1000, 1000), (700, 700, 700, 700)]],
+                second_symbol=SECOND_SYMBOL,
+                second_rows=[[(1000, 1000, 1000, 1000), (1000, 1000, 1000, 1000)]],
+            ),
+            {PRIMARY_SYMBOL: SYN_A, SECOND_SYMBOL: SYN_B},
+            make_cost(),
+            make_profile(drawdown=1_000, stop_ticks=16, daily_loss_limit=100_000),
+            _Shift(),
+            horizons=(),
+        )
+        self.assertEqual(result.failure_reason, "floor")
+        self.assertEqual(result.contracts, 2)
+        self.assertEqual(result.max_gross_contracts, 1)
+        self.assertEqual(result.price_pnl, (700 - 1000) * 5)
+
+    def test_multiple_entries_use_exact_lot_pnl(self) -> None:
+        class _Scale:
+            name = "scale"
+
+            def targets(self, history: dict, view: StrategyView) -> dict[str, int]:
+                del view
+                if len(history.get(PRIMARY_SYMBOL, ())) == 0:
+                    return {PRIMARY_SYMBOL: 1}
+                return {PRIMARY_SYMBOL: 2}
+
+        result = run_trial(
+            make_sessions(
+                PRIMARY_SYMBOL,
+                [[(100, 100, 100, 100), (101, 110, 101, 110)]],
+            ),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            make_profile(max_contracts_per_symbol=2, max_contracts_total=2, stop_ticks=10_000),
+            _Scale(),
+            horizons=(),
+        )
+        self.assertEqual(result.price_pnl, ((110 - 100) + (110 - 101)) * 5)
+        self.assertEqual(result.commission_paid, 0)
+        self.assertEqual(
+            result.terminal.cushion,
+            2_000 + result.price_pnl,
+        )
+
+    def test_risk_budget_uses_daily_loss_and_mark_to_stop(self) -> None:
+        refused = run_trial(
+            make_sessions(PRIMARY_SYMBOL, [[(100, 100, 100, 100)]]),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            make_profile(
+                risk_gate=True,
+                drawdown=5_000,
+                daily_loss_limit=30,
+                stop_ticks=20,
+                retained_cushion=1,
+            ),
+            _Fixed({PRIMARY_SYMBOL: 1}),
+            horizons=(),
+        )
+
+        class _AddAfterRally:
+            name = "add"
+
+            def targets(self, history: dict, view: StrategyView) -> dict[str, int]:
+                del view
+                if len(history.get(PRIMARY_SYMBOL, ())) == 0:
+                    return {PRIMARY_SYMBOL: 1}
+                return {PRIMARY_SYMBOL: 2}
+
+        rallied = run_trial(
+            make_sessions(
+                PRIMARY_SYMBOL,
+                [[(100, 300, 100, 300), (300, 300, 300, 300)]],
+            ),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            make_profile(
+                risk_gate=True,
+                floor_mode="static",
+                drawdown=400,
+                daily_loss_limit=100_000,
+                stop_ticks=50,
+                retained_cushion=1,
+                max_contracts_per_symbol=2,
+                max_contracts_total=2,
+            ),
+            _AddAfterRally(),
+            horizons=(),
+        )
+        self.assertEqual(refused.contracts, 0)
+        self.assertEqual(rallied.max_gross_contracts, 1)
+        self.assertEqual(rallied.gate_refusals, 1)
+
+    def test_end_session_does_not_borrow_later_bars_and_gaps_are_rejected(self) -> None:
+        from datetime import date, timedelta
+
+        from research.synthetic.market import session_dates
+        from research.synthetic.types import Bar, Session
+
+        dates = session_dates(date(2024, 1, 2), 180)
+        sessions = []
+        for index, day in enumerate(dates):
+            bar = Bar(PRIMARY_SYMBOL, day, index, 0, 100, 100, 100, 100)
+            sessions.append(Session(day, index, {PRIMARY_SYMBOL: (bar,)}))
+        with self.assertRaises(RuntimeError):
+            run_trial(
+                tuple(sessions),
+                {PRIMARY_SYMBOL: SYN_A},
+                make_cost(),
+                make_profile(),
+                _Fixed({}),
+                end_session=8,
+                horizons=(30,),
+            )
+        hole = [
+            Session(
+                date(2024, 1, 2),
+                0,
+                {PRIMARY_SYMBOL: (Bar(PRIMARY_SYMBOL, date(2024, 1, 2), 0, 0, 100, 100, 100, 100),)},
+            ),
+            Session(
+                date(2024, 1, 20),
+                1,
+                {PRIMARY_SYMBOL: (Bar(PRIMARY_SYMBOL, date(2024, 1, 20), 1, 0, 100, 100, 100, 100),)},
+            ),
+        ]
+        with self.assertRaises(ValueError):
+            run_trial(
+                tuple(hole),
+                {PRIMARY_SYMBOL: SYN_A},
+                make_cost(),
+                make_profile(),
+                _Fixed({}),
+                horizons=(30,),
+            )
+        boundary = date(2024, 1, 2)
+        covered_day = boundary + timedelta(days=7)
+        covered = [
+            Session(
+                boundary,
+                0,
+                {PRIMARY_SYMBOL: (Bar(PRIMARY_SYMBOL, boundary, 0, 0, 100, 100, 100, 100),)},
+            ),
+            Session(
+                covered_day,
+                1,
+                {PRIMARY_SYMBOL: (Bar(PRIMARY_SYMBOL, covered_day, 1, 0, 100, 100, 100, 100),)},
+            ),
+        ]
+        # Horizon 10 ends on 2024-01-12. The second session is four days earlier and
+        # the two dates are more than three days apart, so this is a missing session.
+        with self.assertRaises(ValueError):
+            run_trial(
+                tuple(covered),
+                {PRIMARY_SYMBOL: SYN_A},
+                make_cost(),
+                make_profile(),
+                _Fixed({}),
+                horizons=(10,),
+            )
+
+    def test_ledger_matches_price_pnl_charges_and_withdrawals(self) -> None:
+        result = run_trial(
+            make_sessions(PRIMARY_SYMBOL, [[(100, 200, 100, 200)]]),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            make_profile(min_days_before_first=1),
+            _Fixed({PRIMARY_SYMBOL: 1}),
+            horizons=(),
+        )
+        self.assertEqual(result.price_pnl, 500)
+        self.assertEqual(result.commission_paid, 0)
+        self.assertEqual(result.gross_trade_pnl, 500)
+        receipt = result.terminal.gross_payout * 80 // 100
+        self.assertEqual(result.terminal.net_cash, receipt - 100)
+        self.assertEqual(sum(result.session_pnls) - result.terminal.gross_payout, result.price_pnl - result.terminal.gross_payout)
+
 
 if __name__ == "__main__":
     unittest.main()

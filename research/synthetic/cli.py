@@ -35,13 +35,17 @@ COMPARE_PAIRS = (
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="research.synthetic")
     commands = parser.add_subparsers(dest="command", required=True)
-    run = commands.add_parser("run", help="run regression, development, and evaluation")
+    run = commands.add_parser("run", help="run the v2 regression, development, and evaluation")
     run.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    v3 = commands.add_parser("v3", help="run the v3 holdout on new seeds")
+    v3.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/v3"))
     validate = commands.add_parser("validate", help="validate one schema 1.1 report")
     validate.add_argument("report", type=Path)
     args = parser.parse_args(argv)
     if args.command == "run":
         return _run(args.output_dir)
+    if args.command == "v3":
+        return _v3(args.output_dir)
     if args.command == "validate":
         return _validate(args.report)
     return 2
@@ -115,6 +119,121 @@ def _run(output_dir: Path) -> int:
         "per repeat market model\n"
     )
     return 0
+
+
+def _v3(output_dir: Path) -> int:
+    from dataclasses import replace
+
+    from research.synthetic.challenge import generate_challenge
+    from research.synthetic.diagnosis import diagnose
+    from research.synthetic.market import generate_market
+    from research.synthetic.spec import ACCOUNT, GATED_ACCOUNT, V3_DEV_SEEDS, V3_HOLDOUT_SEEDS, V3_POLICY_SEEDS
+    from research.synthetic.strategy import gated_strategy_names, v3_strategies
+
+    def market_for(kind: str, seed: int, days: int):
+        legacy = {"legacy_mixed": "mixed", "legacy_null": "null", "legacy_adverse": "adverse"}
+        if kind in legacy:
+            return generate_market(legacy[kind], seed, days)
+        return generate_challenge(kind, seed, days)
+
+    def scenarios(prefix: str, models: tuple[str, ...]) -> tuple:
+        rows = []
+        for model in models:
+            evidence = "stress" if model in {"legacy_adverse", "challenge"} else "synthetic"
+            rows.append(
+                __import__("research.synthetic.experiment", fromlist=["ScenarioSpec"]).ScenarioSpec(
+                    model,
+                    model,
+                    evidence,
+                    f"cohort-{prefix}-{model}",
+                    f"dataset-{prefix}-{model}",
+                    "repeat",
+                )
+            )
+        return tuple(rows)
+
+    models = (
+        "legacy_mixed",
+        "legacy_null",
+        "legacy_adverse",
+        "martingale",
+        "challenge",
+        "positive_control",
+    )
+    strategies = v3_strategies()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    plans = (
+        ("development", "synthetic-v3-dev", V3_DEV_SEEDS, (1,), models),
+        ("holdout", "synthetic-v3-holdout", V3_HOLDOUT_SEEDS, (1, 2), models),
+    )
+    for name, report_id, seeds, costs, plan_models in plans:
+        data = run_experiment(
+            seeds=seeds,
+            strategies=strategies,
+            scenarios=scenarios(name, plan_models),
+            include_chrono=False,
+            cost_multipliers=costs,
+            market_for=market_for,
+        )
+        documents = build_outputs(data, report_id=report_id)
+        documents["uncertainty"] = uncertainty_table(data.trials)
+        documents["diagnosis"] = diagnose(data.trials)
+        folder = output_dir / name
+        folder.mkdir(parents=True, exist_ok=True)
+        for doc_name, payload in documents.items():
+            (folder / f"{doc_name}.json").write_text(dump_json(payload), encoding="utf-8")
+        errors = validate_report(documents["report"])
+        sys.stdout.write(f"\n== v3 {name} ==\n")
+        sys.stdout.write(render_summary(documents["report"], documents["rank"]))
+        if errors:
+            sys.stdout.write(f"rejected: {len(errors)} error(s)\n")
+            for error in errors[:8]:
+                sys.stdout.write(f"- {error}\n")
+            return 1
+        sys.stdout.write(
+            f"valid schema_version=1.1 report_id={documents['report']['report_id']} "
+            f"paths={_path_count(documents['report'])}\n"
+        )
+    _policy(output_dir, market_for, strategies, scenarios)
+    return 0
+
+
+def _policy(output_dir: Path, market_for, strategies, scenarios) -> None:
+    from dataclasses import replace
+
+    from research.synthetic.spec import ACCOUNT, V3_POLICY_SEEDS
+    from research.synthetic.strategy import gated_strategy_names
+
+    gates = gated_strategy_names()
+    specs = (
+        ("intraday-reserve-160", replace(ACCOUNT, trail_mark="intraday", name="intraday-160")),
+        ("close-reserve-500", replace(ACCOUNT, retained_cushion=500, name="close-500")),
+    )
+    models = ("legacy_mixed", "martingale")
+    for label, base in specs:
+        profiles = {
+            strategy.name: replace(base, risk_gate=strategy.name in gates, name=f"{label}-{strategy.name}")
+            for strategy in strategies
+        }
+        data = run_experiment(
+            seeds=V3_POLICY_SEEDS,
+            strategies=strategies,
+            profiles=profiles,
+            scenarios=scenarios(f"policy-{label}", models),
+            include_chrono=False,
+            cost_multipliers=(1,),
+            market_for=market_for,
+        )
+        folder = output_dir / "policy" / label
+        folder.mkdir(parents=True, exist_ok=True)
+        documents = build_outputs(data, report_id=f"synthetic-v3-{label}")
+        for doc_name, payload in documents.items():
+            (folder / f"{doc_name}.json").write_text(dump_json(payload), encoding="utf-8")
+        errors = validate_report(documents["report"])
+        if errors:
+            raise RuntimeError(errors[0])
+        sys.stdout.write(f"policy {label} valid paths={_path_count(documents['report'])}\n")
+        sys.stdout.write(render_summary(documents["report"], documents["rank"]))
 
 
 def _validate(path: Path) -> int:

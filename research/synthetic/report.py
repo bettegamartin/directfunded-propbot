@@ -220,15 +220,17 @@ def build_rank(report: Mapping[str, Any]) -> dict[str, Any]:
     for configuration in report["configurations"]:
         if str(configuration["configuration_id"]).endswith("-cost2x"):
             continue
-        scenario = next(
-            item for item in configuration["scenarios"] if item["scenario_name"] == "repeat_base"
+        match = next(
+            (item for item in configuration["scenarios"] if item["scenario_name"] == "repeat_base"),
+            configuration["scenarios"][0],
         )
-        horizon = next(item for item in scenario["horizons"] if item["horizon_days"] == 180)
+        horizon = next(item for item in match["horizons"] if item["horizon_days"] == 180)
         outcomes = horizon["outcomes"]
         trials = horizon["trial_count"]
         rows.append(
             {
                 "configuration_id": configuration["configuration_id"],
+                "scenario_name": match["scenario_name"],
                 "trial_count": trials,
                 "net_cash_mean": horizon["net_cash"]["mean"]["value"],
                 "net_cash_median": horizon["net_cash"]["median"]["value"],
@@ -255,7 +257,7 @@ def build_rank(report: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "disclaimer": RANK_DISCLAIMER,
         "horizon_days": 180,
-        "scenario_name": "repeat_base",
+        "scenario_name": rows[0]["scenario_name"] if rows else "repeat_base",
         "net_cash_denominator": "per_initial_trial",
         "uncertainty": "high",
         "sort_keys": [
@@ -319,7 +321,9 @@ def render_summary(report: Mapping[str, Any], rank: Mapping[str, Any]) -> str:
                         ]
                     )
                 )
-    lines.append("sanity order at repeat_base 180 days, denominator per_initial_trial:")
+    lines.append(
+        f"sanity order at {rank['scenario_name']} 180 days, denominator per_initial_trial:"
+    )
     for row in rank["order"]:
         lines.append(
             f"{row['rank']} {row['configuration_id']} net_mean={_num(row['net_cash_mean'])} "

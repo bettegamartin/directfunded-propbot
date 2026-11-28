@@ -189,3 +189,8 @@ class TrialResult:
     max_gross_contracts: int = 0
     start_session: int = 0
     session_pnls: tuple[int, ...] = ()
+    price_pnl: int = 0
+    gross_trade_pnl: int = 0
+    commission_paid: int = 0
+    gate_refusals: int = 0
+    flat_sessions: int = 0

@@ -35,6 +35,10 @@ CHRONO_SEED = BASELINE_CHRONO_SEED
 DEV_SEEDS = tuple(range(30_000_001, 30_000_033))
 EVAL_SEEDS = tuple(range(40_000_001, 40_000_257))
 EVAL_CHRONO_SEED = 39_000_001
+# Published seeds above are development evidence only. v3 holdout uses a new range.
+V3_DEV_SEEDS = tuple(range(50_000_001, 50_000_033))
+V3_HOLDOUT_SEEDS = tuple(range(60_000_001, 60_000_257))
+V3_POLICY_SEEDS = tuple(range(60_000_001, 60_000_065))
 CHRONO_STRIDE = 15
 # Enter a fresh trend only when the completed lookback move is at least this
 # many ticks. Chosen before any development result. Not a fitted threshold.

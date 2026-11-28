@@ -127,6 +127,8 @@ def run_experiment(
     profiles: Mapping[str, AccountProfile] | None = None,
     scenarios: Sequence[ScenarioSpec] | None = None,
     include_chrono: bool = True,
+    cost_multipliers: tuple[int, ...] = (1, COST_MULTIPLIER),
+    market_for=None,
 ) -> ExperimentData:
     """Execute one frozen plan. Tests may pass a shorter seed list.
 
@@ -140,7 +142,7 @@ def run_experiment(
         chosen_scenarios = tuple(item for item in chosen_scenarios if item.mode != "chrono")
     instruments = instruments_for(("SYN-A", "SYN-B"))
     repeat_markets = {
-        (scenario.kind, seed): generate_market(scenario.kind, seed, REPEAT_CALENDAR_DAYS)
+        (scenario.kind, seed): _load_market(market_for, scenario.kind, seed)
         for scenario in chosen_scenarios
         if scenario.mode == "repeat"
         for seed in seeds
@@ -163,8 +165,9 @@ def run_experiment(
     trials: list[LabeledTrial] = []
     for strategy in chosen:
         profile = _profile_for(strategy.name, profiles)
-        for multiplier, assumptions_id in ((1, ASSUMPTIONS_BASE), (COST_MULTIPLIER, ASSUMPTIONS_COST2X)):
+        for multiplier in cost_multipliers:
             cost = _cost(multiplier)
+            assumptions_id = ASSUMPTIONS_BASE if multiplier == 1 else ASSUMPTIONS_COST2X
             configuration_id = strategy.name if multiplier == 1 else f"{strategy.name}-cost2x"
             for scenario in chosen_scenarios:
                 evidence = "stress" if multiplier != 1 else scenario.evidence_class
@@ -235,6 +238,12 @@ def run_experiment(
         chrono_starts=starts,
         slice_bounds=bounds,
     )
+
+
+def _load_market(market_for, kind: str, seed: int):
+    if market_for is not None:
+        return market_for(kind, seed, REPEAT_CALENDAR_DAYS)
+    return generate_market(kind, seed, REPEAT_CALENDAR_DAYS)
 
 
 def _profile_for(name: str, profiles: Mapping[str, AccountProfile] | None) -> AccountProfile:
