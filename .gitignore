@@ -221,3 +221,29 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Trading research: local-only inputs and sensitive outputs
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+secrets*.json
+config.local.*
+/data/
+/market_data/
+/private/
+/logs/
+/state/
+/runtime/
+/exports/
+/broker_records/
+*.sqlite
+*.sqlite3
+*.db
+*.parquet
+*.csv
+*.pkl
+*.pickle
