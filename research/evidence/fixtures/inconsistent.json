@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "report_id": "synth-inconsistent",
   "currency": "USD",
   "units": {
@@ -78,7 +78,12 @@
                 }
               },
               "net_cash": {
+                "denominator": "per_initial_trial",
                 "median": {
+                  "status": "known",
+                  "value": -1
+                },
+                "mean": {
                   "status": "known",
                   "value": -1
                 }
@@ -102,6 +107,28 @@
               "cumulative_payout_incidence": {
                 "status": "known",
                 "value": 0.5
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the fixed fee is retained and no replacement is offered.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
               }
             },
             {
@@ -148,7 +175,12 @@
                 }
               },
               "net_cash": {
+                "denominator": "per_initial_trial",
                 "median": {
+                  "status": "known",
+                  "value": 0
+                },
+                "mean": {
                   "status": "known",
                   "value": 0
                 }
@@ -172,9 +204,38 @@
               "cumulative_payout_incidence": {
                 "status": "known",
                 "value": 0.4
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the fixed fee is retained and no replacement is offered.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
               }
             }
-          ]
+          ],
+          "cohort_fingerprint": "cohort-inconsistent-baseline",
+          "dataset_fingerprint": "dataset-synth-inconsistent",
+          "simulation": {
+            "assumptions_id": "assumptions-synth-fee-retained",
+            "simulator_version": "fixture-1.1",
+            "assumptions_summary": "Synthetic assumptions alias. One retained fee and invented trials."
+          }
         }
       ]
     }

@@ -10,6 +10,7 @@ import sys
 import unittest
 from pathlib import Path
 
+from research.evidence import contract as evidence_contract
 from research.evidence.contract import (
     DISCLAIMER,
     SCHEMA_VERSION,
@@ -81,7 +82,7 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stderr, "")
         self.assertIn(
-            "valid schema_version=1.0 report_id=synth-positive configurations=2 scenarios=2 horizons=8",
+            f"valid schema_version={SCHEMA_VERSION} report_id=synth-positive configurations=2 scenarios=2 horizons=8",
             result.stdout,
         )
         self.assertIn(DISCLAIMER, result.stdout)
@@ -91,6 +92,10 @@ class ValidatorTests(unittest.TestCase):
         result = compare_configurations(report, "cfg-alpha", "cfg-beta")
         self.assertTrue(result["structurally_comparable"])
         self.assertEqual(result["disclaimer"], DISCLAIMER)
+        self.assertEqual(result["comparison_kind"], "structural_field_match")
+        self.assertIs(result["statistical_pairing"], False)
+        self.assertIn("not a statistical pairing", result["cohort_note"])
+        self.assertIn("Equal trial counts", result["cohort_note"])
         self.assertNotIn("verdict", result)
         self.assertEqual(len(result["pairs"]), 4)
         alpha = {item["horizon_days"]: item for item in report["configurations"][0]["scenarios"][0]["horizons"]}
@@ -150,6 +155,9 @@ class ValidatorTests(unittest.TestCase):
             horizon["costs_and_fees"]["variable_fees"],
             horizon["costs_and_fees"]["total"],
             horizon["net_cash"]["median"],
+            horizon["net_cash"]["mean"],
+            horizon["gross_payouts"]["mean_per_initial_trial"],
+            horizon["expected_fee_cost_per_success"]["mean"],
             horizon["repeated_payouts"]["share_with_two_or_more"],
         ]
         for node in unknown_nodes:
@@ -197,7 +205,9 @@ class ValidatorTests(unittest.TestCase):
             "remaining_cushion",
             "mean_count_per_trial",
             "share_with_two_or_more",
-            "cumulative payout incidence decreased",
+            "first-payout trial share plus the repeat share",
+            "first_eligible_payout count decreased",
+            "failure_after_payout count decreased",
         ):
             self.assertIn(snippet, joined, joined)
         result = run_cli("validate", "research/evidence/fixtures/inconsistent.json")
@@ -314,6 +324,11 @@ class ValidatorTests(unittest.TestCase):
         horizon["cumulative_payout_incidence"] = {"status": "known", "value": 0}
         horizon["repeated_payouts"]["mean_count_per_trial"] = {"status": "known", "value": 0}
         horizon["repeated_payouts"]["share_with_two_or_more"] = {"status": "known", "value": 0}
+        horizon["gross_payouts"]["mean_per_initial_trial"] = {"status": "known", "value": 0}
+        horizon["expected_fee_cost_per_success"]["mean"] = {
+            "status": "not_applicable",
+            "reason": "No trial recorded a first eligible payout.",
+        }
         self.assertEqual(validate_report(report), [])
 
         invented = copy.deepcopy(report)
@@ -388,7 +403,7 @@ class ValidatorTests(unittest.TestCase):
         later["repeated_payouts"]["mean_count_per_trial"] = {"status": "known", "value": 0.1}
         later["repeated_payouts"]["share_with_two_or_more"] = {"status": "known", "value": 0}
         errors = validate_report(shifted)
-        self.assertTrue(any("shared cohort" in error for error in errors), errors)
+        self.assertTrue(any("does not prove" in error for error in errors), errors)
         self.assertFalse(any("decreased" in error for error in errors), errors)
 
     def test_schema_currency_and_live_claims(self) -> None:
@@ -508,6 +523,159 @@ class ValidatorTests(unittest.TestCase):
                     continue
                 for module in modules:
                     self.assertIn(module, STDLIB_ROOTS | {"research"}, f"{path.name} imports {module}")
+
+    def test_count_monotonicity_and_repeat_bound(self) -> None:
+        report = load_fixture("stress_scenario.json")
+        later = report["configurations"][0]["scenarios"][0]["horizons"][1]
+        later["outcomes"]["failure"] = {"status": "known", "count": 390, "probability": 0.78}
+        later["outcomes"]["surviving_without_payout"] = {
+            "status": "known",
+            "count": 70,
+            "probability": 0.14,
+        }
+        errors = validate_report(report)
+        self.assertTrue(any("failure count decreased" in error for error in errors), errors)
+
+        report = load_fixture("stress_scenario.json")
+        later = report["configurations"][0]["scenarios"][0]["horizons"][1]
+        later["outcomes"]["first_eligible_payout"] = {
+            "status": "known",
+            "count": 20,
+            "probability": 0.04,
+        }
+        later["outcomes"]["failure"] = {"status": "known", "count": 400, "probability": 0.8}
+        later["outcomes"]["surviving_without_payout"] = {
+            "status": "known",
+            "count": 80,
+            "probability": 0.16,
+        }
+        later["cumulative_payout_incidence"] = {"status": "known", "value": 0.04}
+        later["outcomes"]["failure_after_payout"] = {
+            "status": "known",
+            "count": 5,
+            "probability": 0.01,
+        }
+        later["repeated_payouts"]["mean_count_per_trial"] = {"status": "known", "value": 0.04}
+        later["repeated_payouts"]["share_with_two_or_more"] = {"status": "known", "value": 0}
+        errors = validate_report(report)
+        self.assertTrue(
+            any("surviving_without_payout count increased" in error for error in errors),
+            errors,
+        )
+
+        report = load_fixture("stress_scenario.json")
+        later = report["configurations"][0]["scenarios"][0]["horizons"][1]
+        later["outcomes"]["failure_after_payout"] = {
+            "status": "known",
+            "count": 1,
+            "probability": 0.002,
+        }
+        errors = validate_report(report)
+        self.assertTrue(
+            any("failure_after_payout count decreased" in error for error in errors),
+            errors,
+        )
+
+        report = load_fixture("stress_scenario.json")
+        later = report["configurations"][0]["scenarios"][0]["horizons"][1]
+        later["repeated_payouts"]["mean_count_per_trial"] = {"status": "known", "value": 0.085}
+        errors = validate_report(report)
+        self.assertTrue(any("plus the repeat share" in error for error in errors), errors)
+        self.assertFalse(any("count decreased" in error for error in errors), errors)
+
+    def test_comparable_inputs_are_declared_aliases(self) -> None:
+        report = load_fixture("positive_synthetic.json")
+        beta = report["configurations"][1]["scenarios"][0]
+        beta["dataset_fingerprint"] = "dataset-other-arm"
+        self.assertEqual(validate_report(report), [])
+        with self.assertRaises(ContractError) as caught:
+            compare_configurations(report, "cfg-alpha", "cfg-beta")
+        self.assertIn("dataset_fingerprint", caught.exception.errors[0])
+
+        report = load_fixture("positive_synthetic.json")
+        beta = report["configurations"][1]["scenarios"][0]
+        beta["simulation"]["simulator_version"] = "fixture-other"
+        with self.assertRaises(ContractError) as caught:
+            compare_configurations(report, "cfg-alpha", "cfg-beta")
+        self.assertIn("simulator_version", caught.exception.errors[0])
+
+        report = load_fixture("positive_synthetic.json")
+        beta = report["configurations"][1]["scenarios"][0]
+        beta["cohort_fingerprint"] = report["configurations"][0]["scenarios"][0]["cohort_fingerprint"]
+        with self.assertRaises(ContractError) as caught:
+            compare_configurations(report, "cfg-alpha", "cfg-beta")
+        self.assertIn("statistical pairing", caught.exception.errors[0])
+
+        report = load_fixture("positive_synthetic.json")
+        copied = copy.deepcopy(report["configurations"][0]["scenarios"][0])
+        copied["scenario_name"] = "other_case"
+        report["configurations"][0]["scenarios"].append(copied)
+        errors = validate_report(report)
+        self.assertTrue(any("duplicate cohort fingerprint" in error for error in errors), errors)
+
+    def test_net_cash_mean_stays_explicit(self) -> None:
+        report = _one_horizon()
+        horizon = report["configurations"][0]["scenarios"][0]["horizons"][0]
+        del horizon["net_cash"]["mean"]
+        errors = validate_report(report)
+        self.assertTrue(any("refusing to invent a mean" in error for error in errors), errors)
+        self.assertNotIn("mean", horizon["net_cash"])
+
+        report = _one_horizon()
+        horizon = report["configurations"][0]["scenarios"][0]["horizons"][0]
+        horizon["net_cash"]["denominator"] = "per_success"
+        horizon["gross_payouts"]["denominator"] = "per_success"
+        errors = validate_report(report)
+        self.assertTrue(any("per_initial_trial" in error for error in errors), errors)
+
+        report = _one_horizon()
+        horizon = report["configurations"][0]["scenarios"][0]["horizons"][0]
+        horizon["net_cash"]["mean"] = {
+            "status": "unknown",
+            "reason": "Expected net cash was not computed.",
+        }
+        self.assertEqual(validate_report(report), [])
+        self.assertNotIn("value", horizon["net_cash"]["mean"])
+
+    def test_adversarial_numbers_reject_without_traceback(self) -> None:
+        with self.assertRaises(ContractError) as huge:
+            load_report_text('{"n": %s}' % ("9" * 40))
+        self.assertTrue(any("digit" in error or "magnitude" in error for error in huge.exception.errors))
+
+        for payload in ('{"n": 1e309}', '{"n": -1e309}', '{"n": 1e100000}', '{"n": NaN}'):
+            with self.assertRaises(ContractError) as caught:
+                load_report_text(payload)
+            self.assertTrue(caught.exception.errors)
+            self.assertNotIn("Traceback", "\n".join(caught.exception.errors))
+
+        with self.assertRaises(ContractError) as nested:
+            load_report_text("[" * 2000 + "]" * 2000)
+        self.assertTrue(any("nesting" in error or "JSON parse error" in error for error in nested.exception.errors))
+
+        report = _one_horizon()
+        report["configurations"][0]["scenarios"][0]["horizons"][0]["trial_count"] = 10**20
+        errors = validate_report(report)
+        self.assertTrue(any("trial_count" in error and "integer" in error for error in errors), errors)
+
+        report = _one_horizon()
+        horizon = report["configurations"][0]["scenarios"][0]["horizons"][0]
+        horizon["net_cash"]["mean"]["value"] = 10**30
+        errors = validate_report(report)
+        self.assertTrue(any("finite" in error or "magnitude" in error for error in errors), errors)
+
+        with self.assertRaises(ContractError) as overflow:
+            evidence_contract._safe_delta(10**400, 0)
+        self.assertIn("overflow", overflow.exception.errors[0])
+
+        bad_path = Path("/tmp/evidence-overflow.json")
+        bad_path.write_text('{"value": 1e309}', encoding="utf-8")
+        try:
+            result = run_cli("validate", str(bad_path))
+        finally:
+            bad_path.unlink(missing_ok=True)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("rejected", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_fixtures_are_public_safe(self) -> None:
         for path in FIXTURES.glob("*.json"):

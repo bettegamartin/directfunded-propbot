@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "report_id": "synth-missing-silent",
   "currency": "USD",
   "units": {
@@ -83,7 +83,14 @@
                 }
               }
             }
-          ]
+          ],
+          "cohort_fingerprint": "cohort-silent-baseline",
+          "dataset_fingerprint": "dataset-synth-silent",
+          "simulation": {
+            "assumptions_id": "assumptions-synth-fee-retained",
+            "simulator_version": "fixture-1.1",
+            "assumptions_summary": "Synthetic assumptions alias. One retained fee and invented trials."
+          }
         }
       ]
     }

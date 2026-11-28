@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "report_id": "synth-missing-explicit",
   "currency": "USD",
   "units": {
@@ -77,9 +77,14 @@
                 }
               },
               "net_cash": {
+                "denominator": "per_initial_trial",
                 "median": {
                   "status": "unknown",
                   "reason": "Net cash was not computed in the source."
+                },
+                "mean": {
+                  "status": "unknown",
+                  "reason": "Expected net cash was not computed in the source."
                 }
               },
               "remaining_cushion": {
@@ -101,6 +106,28 @@
               "cumulative_payout_incidence": {
                 "status": "known",
                 "value": 0.1
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "unknown",
+                  "reason": "Gross payouts were not in the source."
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "unknown",
+                  "reason": "Fee cost per success was not in the source."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the fixed fee is retained and no replacement is offered.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
               }
             },
             {
@@ -146,9 +173,14 @@
                 }
               },
               "net_cash": {
+                "denominator": "per_initial_trial",
                 "median": {
                   "status": "unknown",
                   "reason": "Net cash was not computed in the source."
+                },
+                "mean": {
+                  "status": "unknown",
+                  "reason": "Expected net cash was not computed in the source."
                 }
               },
               "remaining_cushion": {
@@ -170,9 +202,38 @@
               "cumulative_payout_incidence": {
                 "status": "known",
                 "value": 0.25
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "unknown",
+                  "reason": "Gross payouts were not in the source."
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "unknown",
+                  "reason": "Fee cost per success was not in the source."
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the fixed fee is retained and no replacement is offered.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
               }
             }
-          ]
+          ],
+          "cohort_fingerprint": "cohort-partial-baseline",
+          "dataset_fingerprint": "dataset-synth-partial",
+          "simulation": {
+            "assumptions_id": "assumptions-synth-fee-retained",
+            "simulator_version": "fixture-1.1",
+            "assumptions_summary": "Synthetic assumptions alias. One retained fee and invented trials."
+          }
         }
       ]
     }

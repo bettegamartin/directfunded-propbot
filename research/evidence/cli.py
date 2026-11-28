@@ -19,39 +19,44 @@ from research.evidence.contract import (
 
 def main(argv: list[str] | None = None) -> int:
     parser = _parser()
-    args = parser.parse_args(argv)
     try:
+        args = parser.parse_args(argv)
         report = load_report_path(Path(args.path))
     except UsageError as exc:
         _print_errors(exc.errors)
         return 2
-
-    if args.command == "validate":
-        errors = validate_report(report)
-        if errors:
-            _print_errors(errors)
-            return 1
-        scenario_count = sum(len(item["scenarios"]) for item in report["configurations"])
-        horizon_count = sum(
-            len(scenario["horizons"])
-            for item in report["configurations"]
-            for scenario in item["scenarios"]
-        )
-        print(
-            f"valid schema_version={report['schema_version']} "
-            f"report_id={report['report_id']} "
-            f"configurations={len(report['configurations'])} "
-            f"scenarios={scenario_count} "
-            f"horizons={horizon_count}"
-        )
-        print(DISCLAIMER)
-        return 0
+    except (RecursionError, OverflowError, MemoryError, ArithmeticError, ValueError) as exc:
+        _print_errors([f"controlled rejection: {exc.__class__.__name__}"])
+        return 2
 
     try:
+        if args.command == "validate":
+            errors = validate_report(report)
+            if errors:
+                _print_errors(errors)
+                return 1
+            scenario_count = sum(len(item["scenarios"]) for item in report["configurations"])
+            horizon_count = sum(
+                len(scenario["horizons"])
+                for item in report["configurations"]
+                for scenario in item["scenarios"]
+            )
+            print(
+                f"valid schema_version={report['schema_version']} "
+                f"report_id={report['report_id']} "
+                f"configurations={len(report['configurations'])} "
+                f"scenarios={scenario_count} "
+                f"horizons={horizon_count}"
+            )
+            print(DISCLAIMER)
+            return 0
         result = compare_configurations(report, args.left, args.right)
     except ContractError as exc:
         _print_errors(exc.errors)
         return 1
+    except (RecursionError, OverflowError, MemoryError, ArithmeticError, ValueError) as exc:
+        _print_errors([f"controlled rejection: {exc.__class__.__name__}"])
+        return 2
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0
 
