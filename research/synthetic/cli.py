@@ -41,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     v3.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/v3"))
     v4 = commands.add_parser("v4", help="run the causal holdout on untouched seeds")
     v4.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/v4"))
+    policy = commands.add_parser("policy", help="re-score frozen v4 rules under provider readings")
+    policy.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/policy"))
     validate = commands.add_parser("validate", help="validate one schema 1.1 report")
     validate.add_argument("report", type=Path)
     args = parser.parse_args(argv)
@@ -50,6 +52,8 @@ def main(argv: list[str] | None = None) -> int:
         return _v3(args.output_dir)
     if args.command == "v4":
         return _v4(args.output_dir)
+    if args.command == "policy":
+        return _provider(args.output_dir)
     if args.command == "validate":
         return _validate(args.report)
     return 2
@@ -406,6 +410,242 @@ def _mean_trading(trials) -> float:
 def _mean_net_cash(trials) -> float:
     values = [trial.result.terminal.net_cash for trial in trials]
     return sum(values) / len(values) if values else 0.0
+
+
+def _provider(output_dir: Path) -> int:
+    """Same v4 paths and rules. Only the account policy changes."""
+
+    from research.synthetic.causal import generate_causal
+    from research.synthetic.policy import (
+        futureify_spec,
+        provider_profile,
+        source_catalog,
+        tradeify_spec,
+    )
+    from research.synthetic.spec import (
+        ASSUMPTIONS_FUTUREIFY,
+        ASSUMPTIONS_TRADEIFY,
+        V4_HOLDOUT_SEEDS,
+        V4_LADDER_SEEDS,
+    )
+    from research.synthetic.strategy import CostThresholdTrend, Trend, v4_strategies
+
+    def market_for(kind: str, seed: int, days: int):
+        return generate_causal(kind.removeprefix("causal_"), seed, days)
+
+    def scenarios(prefix: str) -> tuple:
+        rows = []
+        for model in ("causal_martingale", "causal_challenge", "causal_positive"):
+            evidence = "stress" if "martingale" in model else "synthetic"
+            rows.append(
+                __import__("research.synthetic.experiment", fromlist=["ScenarioSpec"]).ScenarioSpec(
+                    model, model, evidence, f"cohort-{prefix}-{model}", f"dataset-{prefix}-{model}", "repeat"
+                )
+            )
+        return tuple(rows)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "sources.json").write_text(dump_json(source_catalog()), encoding="utf-8")
+    strategies = v4_strategies()
+    plans = (
+        ("invented", None, None, None, None, None),
+        (
+            "tradeify",
+            tradeify_spec(),
+            ASSUMPTIONS_TRADEIFY,
+            "listed-fee-tradeify-25k",
+            "Listed price 345 is retained and a failed account is not replaced. Simulated approval is not a provider payment.",
+            _provider_limitations("Tradeify Lightning 25k"),
+        ),
+        (
+            "futureify",
+            futureify_spec(),
+            ASSUMPTIONS_FUTUREIFY,
+            "listed-fee-futureify-25k",
+            "Listed price 395 is retained and a failed account is not replaced. A second payout cycle is refused because it is not stated.",
+            _provider_limitations("Futureify Direct 25k"),
+        ),
+    )
+    stored = {}
+    for label, spec, assumptions, policy_id, summary, limitations in plans:
+        profiles = None
+        options: dict[str, object] = {}
+        if spec is not None:
+            profile = provider_profile(spec)
+            profiles = {strategy.name: profile for strategy in strategies}
+            options = {
+                "listed_fee": spec.listed_fee,
+                "limitations": limitations,
+                "policy_id": policy_id,
+                "policy_summary": summary,
+            }
+        data = run_experiment(
+            seeds=V4_HOLDOUT_SEEDS,
+            strategies=strategies,
+            profiles=profiles,
+            scenarios=scenarios(label),
+            include_chrono=False,
+            cost_multipliers=(1,),
+            market_for=market_for,
+            assumptions_override=assumptions,
+        )
+        documents = build_outputs(data, report_id=f"synthetic-policy-{label}", **options)
+        folder = output_dir / label
+        folder.mkdir(parents=True, exist_ok=True)
+        for doc_name, payload in documents.items():
+            (folder / f"{doc_name}.json").write_text(dump_json(payload), encoding="utf-8")
+        errors = validate_report(documents["report"])
+        if errors:
+            for error in errors[:8]:
+                sys.stdout.write(f"- {error}\n")
+            return 1
+        sys.stdout.write(
+            f"valid schema_version=1.1 report_id={documents['report']['report_id']} "
+            f"paths={_path_count(documents['report'])}\n"
+        )
+        stored[label] = data.trials
+    comparison = _policy_comparison(stored)
+    (output_dir / "comparison.json").write_text(dump_json(comparison), encoding="utf-8")
+    sys.stdout.write(comparison["note"] + "\n")
+    for row in comparison["rows"]:
+        if row["scenario_name"] != "causal_challenge" or row["configuration_id"] not in {
+            "no-trade",
+            "trend-cost-threshold",
+            "diversify-vol",
+        }:
+            continue
+        sys.stdout.write(
+            f"{row['policy']} {row['configuration_id']} "
+            f"net_trade={row['mean_net_trading_pnl']:.1f} "
+            f"net_cash={row['mean_net_cash']:.1f} "
+            f"first={row['first_payout_paths']} repeat={row['repeat_payout_paths']} "
+            f"fail={row['failure_paths']} idle={row['inactivity_paths']}\n"
+        )
+    _provider_ladder(output_dir, market_for)
+    del Trend, CostThresholdTrend, V4_LADDER_SEEDS
+    return 0
+
+
+def _provider_limitations(name: str) -> tuple[str, ...]:
+    return (
+        f"Invented prices. The {name} numbers are a reading of public pages retrieved 2026-11-28, not a contract.",
+        "USD is only the schema currency shape. It is not a claim that a provider paid these amounts.",
+        "Payout meaning is simulated eligibility plus a labeled next-session approval. It is not an actual payment.",
+        "One account is modeled. Failure does not open a replacement. The listed purchase price is subtracted from receipts.",
+        "The floor updates from end-of-day cash. An intraday touch of the prior floor still fails the account.",
+        "Session flattening is the simulator. It is not a quoted rule about holding a position overnight.",
+        "The funded 10-second holding test cannot be measured on these bars, so it is omitted rather than passed.",
+        "SYN-A and SYN-B are not a quoted product group, so a two-symbol book is not marked as hedging.",
+        "Schema 1.1 has no sampling-interval field. Generator-conditional intervals stay beside this report.",
+        "This ordering compares account rules on unchanged signals. It is not an edge and not a reason to buy an account.",
+    )
+
+
+def _policy_comparison(stored: dict[str, object]) -> dict[str, object]:
+    rows = []
+    for label, trials in stored.items():
+        groups: dict[tuple[str, str], list] = {}
+        for trial in trials:
+            groups.setdefault((trial.configuration_id, trial.scenario_name), []).append(trial)
+        for (configuration_id, scenario_name), bucket in sorted(groups.items()):
+            count = len(bucket)
+            gross = [trial.result.gross_trade_pnl for trial in bucket]
+            price = [trial.result.price_pnl for trial in bucket]
+            fees = [trial.result.commission_paid for trial in bucket]
+            rows.append(
+                {
+                    "policy": label,
+                    "configuration_id": configuration_id,
+                    "scenario_name": scenario_name,
+                    "paths": count,
+                    "mean_gross_trade_pnl": sum(gross) / count,
+                    "mean_slippage_loss": sum(g - p for g, p in zip(gross, price)) / count,
+                    "mean_commission": sum(fees) / count,
+                    "mean_net_trading_pnl": sum(p - f for p, f in zip(price, fees)) / count,
+                    "mean_net_cash": sum(trial.result.terminal.net_cash for trial in bucket) / count,
+                    "first_payout_paths": sum(1 for trial in bucket if trial.result.terminal.payout_count >= 1),
+                    "repeat_payout_paths": sum(1 for trial in bucket if trial.result.terminal.payout_count >= 2),
+                    "mean_payout_count": sum(trial.result.terminal.payout_count for trial in bucket) / count,
+                    "failure_paths": sum(1 for trial in bucket if trial.result.failure_reason),
+                    "inactivity_paths": sum(1 for trial in bucket if trial.result.failure_reason == "inactivity"),
+                    "mean_idle_warnings": sum(trial.result.idle_warnings for trial in bucket) / count,
+                    "mean_round_trips": sum(trial.result.round_trips for trial in bucket) / count,
+                    "mean_denied": sum(trial.result.payout_denied for trial in bucket) / count,
+                }
+            )
+    return {
+        "note": (
+            "Same v4 seeds, generators, and strategy rules. "
+            "No candidate is promoted. A positive synthetic net cash would still not be a market edge."
+        ),
+        "rows": rows,
+    }
+
+
+def _provider_ladder(output_dir: Path, market_for) -> None:
+    from research.synthetic.causal import generate_causal
+    from research.synthetic.policy import futureify_spec, provider_profile, tradeify_spec
+    from research.synthetic.spec import V4_LADDER_SEEDS
+    from research.synthetic.strategy import CostThresholdTrend, Trend
+
+    strategies = (
+        Trend("trend-l20", 20, ("SYN-A",)),
+        CostThresholdTrend("trend-cost-threshold", 20, ("SYN-A",)),
+    )
+    spec = __import__("research.synthetic.experiment", fromlist=["ScenarioSpec"]).ScenarioSpec(
+        "ladder", "ladder", "synthetic", "cohort-policy-ladder", "dataset-policy-ladder", "repeat"
+    )
+    rows = []
+    for edge in (0.0, 0.25, 0.5, 1.0, 2.0):
+        def loader(kind: str, seed: int, days: int, edge_ticks: float = edge):
+            del kind
+            return generate_causal("ladder", seed, days, edge_ticks=edge_ticks)
+
+        for label, profile in (
+            ("invented", None),
+            ("tradeify", provider_profile(tradeify_spec())),
+            ("futureify", provider_profile(futureify_spec())),
+        ):
+            profiles = None if profile is None else {strategy.name: profile for strategy in strategies}
+            data = run_experiment(
+                seeds=V4_LADDER_SEEDS,
+                strategies=strategies,
+                profiles=profiles,
+                scenarios=(spec,),
+                include_chrono=False,
+                cost_multipliers=(1,),
+                market_for=loader,
+            )
+            for configuration in ("trend-l20", "trend-cost-threshold"):
+                bucket = [trial for trial in data.trials if trial.configuration_id == configuration]
+                count = len(bucket)
+                rows.append(
+                    {
+                        "policy": label,
+                        "edge_ticks": edge,
+                        "configuration_id": configuration,
+                        "paths": count,
+                        "mean_gross_trade_pnl": sum(trial.result.gross_trade_pnl for trial in bucket) / count,
+                        "mean_net_trading_pnl": sum(
+                            trial.result.price_pnl - trial.result.commission_paid for trial in bucket
+                        )
+                        / count,
+                        "mean_net_cash": sum(trial.result.terminal.net_cash for trial in bucket) / count,
+                        "first_payout_paths": sum(1 for trial in bucket if trial.result.terminal.payout_count >= 1),
+                        "repeat_payout_paths": sum(1 for trial in bucket if trial.result.terminal.payout_count >= 2),
+                        "failure_paths": sum(1 for trial in bucket if trial.result.failure_reason),
+                    }
+                )
+    payload = {
+        "seeds": "81000001-81000032",
+        "note": (
+            "The strong-edge ladder is a known synthetic drift, not a market. "
+            "Policies are paired on those same paths. Nothing was refit."
+        ),
+        "rows": rows,
+    }
+    (output_dir / "ladder.json").write_text(dump_json(payload), encoding="utf-8")
+    del market_for
 
 
 def _policy(output_dir: Path, market_for, strategies, scenarios) -> None:

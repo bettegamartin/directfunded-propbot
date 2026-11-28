@@ -159,6 +159,8 @@ POLICY_SUMMARY = (
 )
 ASSUMPTIONS_BASE = "assumptions-base-v1"
 ASSUMPTIONS_COST2X = "assumptions-cost2x-v1"
+ASSUMPTIONS_TRADEIFY = "assumptions-tradeify-25k-v1"
+ASSUMPTIONS_FUTUREIFY = "assumptions-futureify-25k-v1"
 ASSUMPTIONS_TEXT = {
     ASSUMPTIONS_BASE: (
         "Corrected walker: commission and slippage are charged per contract. "
@@ -169,6 +171,16 @@ ASSUMPTIONS_TEXT = {
         "Corrected walker with doubled per-contract commission and slippage. "
         "The activation fee stays 100. The 160-unit reserve and close-mark "
         "trailing floor are unchanged. Means are per initial trial."
+    ),
+    ASSUMPTIONS_TRADEIFY: (
+        "Public Tradeify Lightning 25k pages retrieved 2026-11-28. End-of-day "
+        "trail, no daily-loss limit, listed price 345 subtracted from simulated "
+        "receipts. Unstated rules stay fail-closed. This is not a Tradeify bot."
+    ),
+    ASSUMPTIONS_FUTUREIFY: (
+        "Public Futureify Direct 25k pages retrieved 2026-11-28. End-of-day "
+        "trail, no daily-loss limit, listed price 395 subtracted from simulated "
+        "receipts. A second payout cycle is not stated and is refused."
     ),
 }
 

@@ -111,6 +111,8 @@ class AccountProfile:
     trail_mark: str = "close"
     retained_cushion: int = 1
     risk_gate: bool = False
+    policy_id: str = ""
+    daily_loss_enabled: bool = True
 
     def __post_init__(self) -> None:
         if self.floor_mode not in {"static", "trailing"}:
@@ -199,3 +201,5 @@ class TrialResult:
     blocks_after_trade: int = 0
     terminal_capacity: int = 0
     horizon_activity: dict[int, dict[str, int]] | None = None
+    payout_denied: int = 0
+    idle_warnings: int = 0

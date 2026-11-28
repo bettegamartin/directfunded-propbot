@@ -82,6 +82,16 @@ class _Book:
     horizon_activity: dict[int, dict[str, int]] = field(default_factory=dict)
     failed: bool = False
     failure_reason: str | None = None
+    floor_locked: bool = False
+    cycle_price: int = 0
+    cycle_cash_basis: int = 0
+    cycle_best: int = 0
+    day_price_pnl: int = 0
+    pending_gross: int = 0
+    pending_on: date | None = None
+    payout_denied: int = 0
+    idle_warnings: int = 0
+    last_fill_date: date | None = None
 
 
 def payout_gross(
@@ -192,6 +202,7 @@ def run_trial(
         peak=profile.starting_equity,
         floor=profile.starting_equity - profile.drawdown,
         day_start_equity=profile.starting_equity,
+        cycle_cash_basis=profile.starting_equity,
     )
     remaining = set(horizons)
     covers = {
@@ -208,16 +219,30 @@ def run_trial(
         if book.positions:
             raise RuntimeError("a position crossed the session boundary")
         book.day_start_equity = book.cash
-        fills_before = book.fills
-        _run_session(
-            session, book, history, pending, instruments, cost, profile, symbols, strategy
-        )
+        book.day_price_pnl = book.price_pnl
+        if profile.policy_id:
+            from research.synthetic.policy import note_inactivity
+
+            note_inactivity(book, session.session_date, start_date, profile.policy_id)
         if book.failed:
             book.session_pnls.append(book.cash - book.day_start_equity)
         else:
-            _close_session(book, session.session_date, start_date, profile)
-            if book.fills == fills_before:
-                book.flat_sessions += 1
+            fills_before = book.fills
+            _run_session(
+                session, book, history, pending, instruments, cost, profile, symbols, strategy
+            )
+            if book.failed:
+                book.session_pnls.append(book.cash - book.day_start_equity)
+                if profile.policy_id and book.pending_gross:
+                    book.payout_denied += 1
+                    book.pending_gross = 0
+                    book.pending_on = None
+            else:
+                if book.fills != fills_before:
+                    book.last_fill_date = session.session_date
+                _close_session(book, session.session_date, start_date, profile)
+                if book.fills == fills_before:
+                    book.flat_sessions += 1
         _check_ledger(book, profile)
         next_date = sessions[index + 1].session_date if index + 1 < stop else None
         for horizon in sorted(remaining):
@@ -260,6 +285,8 @@ def run_trial(
         blocks_after_trade=book.blocks_after_trade,
         terminal_capacity=_terminal_capacity(book, profile),
         horizon_activity=dict(book.horizon_activity),
+        payout_denied=book.payout_denied,
+        idle_warnings=book.idle_warnings,
     )
 
 
@@ -353,7 +380,8 @@ def _run_session(
         for symbol in symbols:
             history[symbol].append(bars[symbol])
         close_marks = {symbol: bars[symbol].close_ticks for symbol in book.positions}
-        _update_peak(book, _equity(book, close_marks, instruments), profile)
+        if not profile.policy_id:
+            _update_peak(book, _equity(book, close_marks, instruments), profile)
         pending.clear()
         pending.update(_targets(strategy, history, book, symbols, profile))
 
@@ -460,6 +488,11 @@ def _apply_targets(
 def _close_session(book: _Book, session_date: date, start_date: date, profile: AccountProfile) -> None:
     day_pnl = book.cash - book.day_start_equity
     book.session_pnls.append(day_pnl)
+    if profile.policy_id:
+        from research.synthetic.policy import settle_session
+
+        settle_session(book, profile, session_date, start_date, _update_peak)
+        return
     if day_pnl > book.best_day:
         book.best_day = day_pnl
     if day_pnl >= profile.qualifying_day_profit:
@@ -584,7 +617,7 @@ def _fail_if_breach(
 ) -> bool:
     equity = _equity(book, marks, instruments)
     floor_hit = equity <= book.floor
-    daily_hit = book.day_start_equity - equity >= profile.daily_loss_limit
+    daily_hit = profile.daily_loss_enabled and book.day_start_equity - equity >= profile.daily_loss_limit
     if not floor_hit and not daily_hit:
         return False
     book.failure_reason = "floor" if floor_hit else "daily_loss"
@@ -647,6 +680,8 @@ def _risk_allows(
 
 
 def _binding_level(book: _Book, profile: AccountProfile) -> int:
+    if not profile.daily_loss_enabled:
+        return book.floor
     daily_line = book.day_start_equity - profile.daily_loss_limit
     return max(book.floor, daily_line)
 

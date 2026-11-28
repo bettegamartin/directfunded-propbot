@@ -18,9 +18,12 @@ STDLIB = {
     "argparse",
     "ast",
     "collections",
+    "csv",
     "dataclasses",
     "datetime",
+    "decimal",
     "hashlib",
+    "io",
     "json",
     "math",
     "pathlib",
@@ -28,6 +31,7 @@ STDLIB = {
     "sys",
     "typing",
     "unittest",
+    "zoneinfo",
 }
 
 

@@ -53,10 +53,10 @@ LIMITATIONS = (
 )
 
 
-def build_outputs(data: ExperimentData, report_id: str | None = None) -> dict[str, object]:
+def build_outputs(data: ExperimentData, report_id: str | None = None, **report_options: object) -> dict[str, object]:
     """Return the JSON documents written by the command line."""
 
-    report = build_report(data.trials, report_id=report_id or REPORT_ID)
+    report = build_report(data.trials, report_id=report_id or REPORT_ID, **report_options)
     return {
         "report": report,
         "paired": build_paired(data.trials),
@@ -67,7 +67,15 @@ def build_outputs(data: ExperimentData, report_id: str | None = None) -> dict[st
     }
 
 
-def build_report(trials: Sequence[LabeledTrial], report_id: str | None = None) -> dict[str, Any]:
+def build_report(
+    trials: Sequence[LabeledTrial],
+    report_id: str | None = None,
+    *,
+    listed_fee: int | None = None,
+    limitations: Sequence[str] | None = None,
+    policy_id: str | None = None,
+    policy_summary: str | None = None,
+) -> dict[str, Any]:
     grouped: dict[str, dict[str, list[LabeledTrial]]] = defaultdict(lambda: defaultdict(list))
     order: list[str] = []
     scenario_order: dict[str, list[str]] = defaultdict(list)
@@ -97,7 +105,7 @@ def build_report(trials: Sequence[LabeledTrial], report_id: str | None = None) -
                         "assumptions_summary": ASSUMPTIONS_TEXT[sample.assumptions_id],
                     },
                     "horizons": [
-                        _horizon(bucket, day) for day in sorted(sample.result.snapshots)
+                        _horizon(bucket, day, listed_fee) for day in sorted(sample.result.snapshots)
                     ],
                 }
             )
@@ -109,13 +117,13 @@ def build_report(trials: Sequence[LabeledTrial], report_id: str | None = None) -
         "currency": CURRENCY,
         "units": {"cash": CURRENCY, "time": "calendar_days", "probability": "fraction"},
         "payout_meaning": "simulated_eligibility",
-        "fee_replacement_policy": _policy(),
+        "fee_replacement_policy": _policy(policy_id, policy_summary),
         "provenance": {
             "data_origin": "synthetic_fixture",
             "live_evidence": False,
             "uncertainty": "high",
             "actual_payment_scope": "not_applicable",
-            "limitations": list(LIMITATIONS),
+            "limitations": list(limitations) if limitations is not None else list(LIMITATIONS),
         },
         "configurations": configurations,
     }
@@ -337,7 +345,7 @@ def dump_json(payload: object) -> str:
     return json.dumps(payload, indent=2, allow_nan=False) + "\n"
 
 
-def _horizon(bucket: Sequence[LabeledTrial], day: int) -> dict[str, Any]:
+def _horizon(bucket: Sequence[LabeledTrial], day: int, listed_fee: int | None = None) -> dict[str, Any]:
     shots = [trial.result.snapshots[day] for trial in bucket]
     trials = len(shots)
     payout = sum(1 for shot in shots if shot.paid)
@@ -352,8 +360,8 @@ def _horizon(bucket: Sequence[LabeledTrial], day: int) -> dict[str, Any]:
         fee_success: dict[str, Any] = {"status": "not_applicable", "reason": NO_PAYOUT_REASON}
     else:
         median_days = {"status": "known", "value": _median(days)}
-        fee_success = {"status": "known", "value": float(ACCOUNT.activation_fee)}
-    fixed = float(ACCOUNT.activation_fee)
+        fee_success = {"status": "known", "value": float(ACCOUNT.activation_fee if listed_fee is None else listed_fee)}
+    fixed = float(ACCOUNT.activation_fee if listed_fee is None else listed_fee)
     variable = _mean([shot.variable_cost for shot in shots])
     return {
         "horizon_days": day,
@@ -470,10 +478,10 @@ def _check_trial_order(bucket: Sequence[LabeledTrial]) -> None:
             previous = shot
 
 
-def _policy() -> dict[str, Any]:
+def _policy(policy_id: str | None = None, summary: str | None = None) -> dict[str, Any]:
     return {
-        "policy_id": POLICY_ID,
-        "summary": POLICY_SUMMARY,
+        "policy_id": policy_id or POLICY_ID,
+        "summary": summary or POLICY_SUMMARY,
         "fee_disposition": "retained_by_provider",
         "replacement_offered": {"status": "known", "value": False},
     }

@@ -247,7 +247,53 @@ The walker is ready as an offline synthetic check only when all of the following
 - A no-edge generator has increments with conditional mean near zero, and a known strong edge matches its no-cost payoff.
 - Failed or negative results stay in the output. A synthetic rank is not a promotion.
 
-A future real-data adapter, which this repository does not implement, would have to:
+## Fifth iteration: provider readings and a local bar contract
+
+v4 commit `29a4acd2bb335c02297033d1b7422468a391cd16` and `research/synthetic/output/v4/` are unchanged. The same v4 seeds, generators, and strategy rules were scored again. Nothing was refit. No candidate is promoted.
+
+Public pages were retrieved on 2026-11-28. The URL, page date, and status of each rule are in `research/synthetic/output/policy/sources.json`. A rule that the page does not state is not treated as fact. This repository is a generic research prototype. It is not a Tradeify bot, it is not owned by one trader, and it must not be deployed or shared across firms. Tradeify's public guidelines require sole ownership, exclusive use inside Tradeify, no high-frequency trading, and verification. Futureify allows automation only when the account rules are followed. Those prohibitions are recorded, not encoded as a trading system.
+
+The verified-subset profiles, both 25k, are offline readings:
+
+| Reading | What the retrieved pages state | What this profile refuses to invent |
+| --- | --- | --- |
+| Tradeify Lightning, post-2025-09-12 | EOD trail of 1000, intraday touch is a hard breach, no daily-loss limit, 1-mini cap, fresh goals 1500 then 1000, fixed gross request 1000, 90% split, consistency 20/25/30, lock at balance 26100 to floor 25100, list price 345, no reset. Idle time warns and does not close the account. | Next-session approval is a labeled processing scenario. The 10-second holding test cannot be measured on these bars, so it is omitted. Commission exclusion is quoted for consistency and assumed for the profit goal. |
+| Futureify Direct | EOD trail of 1000, no daily-loss limit, one-time profit goal 1500, request range 500 to 1000, 90% split, 25% of total cash profit, lock at balance 26000 to the starting balance, list price 395, no reset. No trade for 14 calendar days warns; 21 calendar days closes the account. | A second payout cycle is not stated, so a second request is refused. The diagnostic requests the 1000 cap. Intraday touch fails even though the page does not say a recovery saves the account. No 25k contract cap was stated. |
+
+On the 256 causal challenge paths, mean net trading pnl stays negative for every rule that trades, and there are no payouts. Mean net cash is the listed price with the sign flipped: -100 invented, -345 Tradeify, -395 Futureify. Futureify closes the no-trade paths for inactivity (256 of 256). Tradeify only records an idle warning. The injected 0.8-tick control is not a promotion world. Under that control, Tradeify `trend-cost-threshold` has 186 first payouts, no repeats, and mean net cash about +309; Futureify has 15 first payouts and mean net cash about -342.
+
+The strong-edge ladder is the same 32 paths as v4. At 2 ticks per bar, net trading pnl is about +5765 under all three policies. Invented net cash stays -100 because the qualifying-day rule never opens. Tradeify net cash is about +4155, with a first and a repeat payout on all 32 paths. Futureify net cash is exactly 900 - 395 = 505, one payout on all 32 paths and no repeat, because the unstated second cycle is refused. That is a known synthetic drift meeting a quoted payout rule. It is not a market result and not a reason to buy an account.
+
+`research/synthetic/adapter.py` reads only text the caller already has. It requires an offset and a named timezone, integer ticks, a contract id and roll date, and shared provenance. A bar after `as_of`, a gap, or an expired contract is rejected. No file is fetched.
+
+```bash
+python3 -m unittest discover -s research/synthetic/tests -q
+python3 -m unittest discover -s research/evidence/tests -q
+python3 -m research.synthetic policy --output-dir research/synthetic/output/policy
+python3 -m research.evidence validate research/synthetic/output/policy/invented/report.json
+python3 -m research.evidence validate research/synthetic/output/policy/tradeify/report.json
+python3 -m research.evidence validate research/synthetic/output/policy/futureify/report.json
+```
+
+```text
+Ran 74 tests in 1.663s
+
+OK
+```
+
+```text
+Ran 29 tests in 0.332s
+
+OK
+```
+
+```text
+valid schema_version=1.1 report_id=synthetic-policy-invented paths=causal_martingale=256,causal_challenge=256,causal_positive=256
+valid schema_version=1.1 report_id=synthetic-policy-tradeify paths=causal_martingale=256,causal_challenge=256,causal_positive=256
+valid schema_version=1.1 report_id=synthetic-policy-futureify paths=causal_martingale=256,causal_challenge=256,causal_positive=256
+```
+
+A future real-data adapter, which this repository does not implement beyond the local contract above, would have to:
 
 - Read only a local, already-approved bar file. No broker session, no order route, no account identifier, and no licensed feed copied into this public repo.
 - Align symbols on a shared clock, reject missing or out-of-order sessions, and refuse to fill a gap by extrapolation.
