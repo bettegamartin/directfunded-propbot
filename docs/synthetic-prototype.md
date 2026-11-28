@@ -300,4 +300,27 @@ A future real-data adapter, which this repository does not implement beyond the 
 - Expose the same cost, stop, and gap semantics the walker already tests.
 - Keep the evidence class, assumptions, and limitations explicit, and keep `live_evidence` false until a separate review says otherwise.
 
+## Sixth iteration
+
+Commit `064454b3b6aa712f9374a115cc4d6faaeaa2e676` and its outputs stay the baseline. No strategy was refit, and the 256-path policy files were not regenerated. The floor lock now refuses to move down. Those published profiles pin the floor at the first crossing, before the trail can pass that pin, so the correction does not change the saved aggregates.
+
+The loader no longer sorts before it looks for disorder. Equal bar counts are not treated as the same clock. Duplicates, a missing interior bar, and a missing whole session are rejected. A session id comes from a synthetic calendar, not from the calendar date of the bar. Overnight, holiday, early-close, and DST fixtures are in the tests. Tick size and tick value stay on the contract and must be finite and constant. A clean roll is two segments. Their price jump is not profit. An overlapping roll is rejected. A session that `as_of` has not finished is dropped rather than closed early.
+
+The preserved Tradeify ladder mean of 4155 is five 900 receipts minus the 345 list price. The repeat flag only means the count is at least two. Futureify's second cycle is unknown. Not simulating it is not a probability of zero. The 10-second Tradeify gate still cannot be measured, so a model approval is not verified eligibility. The payout and Direct pages were fetched again on 2026-11-28. The 25k figures and the October 17 and September 28 page dates were unchanged, and the second cycle was still unstated.
+
+```bash
+python3 -m research.synthetic accept
+```
+
+That command runs both test suites, validates the preserved v4 and policy reports, and prints the gate. This run was 82 synthetic tests and 29 checker tests, then four preserved reports validated.
+
+| Gate | Result |
+| --- | --- |
+| Offline software | GO. The corrected adapter and the monotonic lock are covered by tests, and the preserved reports still validate. |
+| Provider use | NO-GO. This is not a Tradeify bot. Simulated approvals are conditional on the model, not on the unevaluable 10-second rule. |
+| Futureify second cycle | Unknown. |
+| Private data | NO-GO. A later file would have to be local and bring its own calendar, tick value, and an explicit roll cut. Nothing here fetches one. |
+
+No candidate is promoted. This is not a market edge and not a reason to buy an account.
+
 

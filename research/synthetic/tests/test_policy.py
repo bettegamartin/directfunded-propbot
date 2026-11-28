@@ -6,7 +6,7 @@ import unittest
 from datetime import date
 
 from research.synthetic.account import run_trial
-from research.synthetic.policy import futureify_spec, source_catalog, spec_for, tradeify_spec
+from research.synthetic.policy import acceptance_lines, futureify_spec, source_catalog, spec_for, tradeify_spec
 from research.synthetic.policy import futureify_conditional_spec, provider_profile
 from research.synthetic.spec import PRIMARY_SYMBOL, SYN_A
 from research.synthetic.tests.support import make_cost, make_profile, make_sessions
@@ -37,6 +37,8 @@ class PolicyTests(unittest.TestCase):
             for page in catalog["pages"]
             for rule in page["rules"]
         ]
+        self.assertIn("unknown", " ".join(acceptance_lines()).lower())
+        self.assertIn("NO-GO", " ".join(acceptance_lines()))
         self.assertIn("not_stated", statuses)
         self.assertIn("fail_closed", statuses)
         self.assertIn("unevaluable", statuses)
@@ -126,13 +128,74 @@ class PolicyTests(unittest.TestCase):
 
     def test_futureify_closes_after_21_calendar_days_and_tradeify_only_warns(self) -> None:
         closed = self._gap(futureify_spec().policy_id, date(2024, 1, 23))
+        still_open = self._gap(futureify_spec().policy_id, date(2024, 1, 22))
         warned = self._gap(futureify_spec().policy_id, date(2024, 1, 16))
-        tradeify = self._gap(tradeify_spec().policy_id, date(2024, 1, 23))
+        quiet = self._gap(futureify_spec().policy_id, date(2024, 1, 15))
+        traded_too_late = self._gap(futureify_spec().policy_id, date(2024, 1, 23), trade=True)
+        tradeify_quiet = self._gap(tradeify_spec().policy_id, date(2024, 1, 8))
+        tradeify = self._gap(tradeify_spec().policy_id, date(2024, 1, 9))
         self.assertEqual(closed.failure_reason, "inactivity")
+        self.assertEqual(traded_too_late.failure_reason, "inactivity")
+        self.assertIsNone(still_open.failure_reason)
+        self.assertGreaterEqual(still_open.idle_warnings, 1)
         self.assertIsNone(warned.failure_reason)
         self.assertGreaterEqual(warned.idle_warnings, 1)
+        self.assertEqual(quiet.idle_warnings, 0)
+        self.assertEqual(tradeify_quiet.idle_warnings, 0)
         self.assertIsNone(tradeify.failure_reason)
         self.assertGreaterEqual(tradeify.idle_warnings, 1)
+
+    def test_lock_does_not_lower_a_higher_floor(self) -> None:
+        from types import SimpleNamespace
+
+        from research.synthetic.policy import _lock, settle_session
+
+        book = SimpleNamespace(floor=26_000, floor_locked=False)
+        _lock(book, tradeify_spec())
+        self.assertEqual(book.floor, 26_000)
+        self.assertTrue(book.floor_locked)
+        settling = SimpleNamespace(
+            price_pnl=2_000,
+            day_price_pnl=2_000,
+            cash=27_000,
+            day_start_equity=27_000,
+            cycle_best=0,
+            floor=26_000,
+            floor_locked=False,
+            pending_gross=0,
+            pending_on=None,
+            payouts=[],
+            gross_withdrawn=0,
+            cycle_price=0,
+            cycle_cash_basis=25_000,
+            payout_denied=0,
+            failed=False,
+            failure_reason=None,
+        )
+        settle_session(
+            settling,
+            provider_profile(tradeify_spec(), stop_ticks=100_000),
+            date(2024, 1, 2),
+            date(2024, 1, 2),
+            lambda *_args: None,
+        )
+        self.assertEqual(settling.floor, 26_000)
+
+    def test_approval_day_does_not_open_the_next_request(self) -> None:
+        tradeify = self._walk(tradeify_spec().policy_id, (60, 60, 60, 60, 60, 60, 0))
+        futureify = self._walk(futureify_conditional_spec().policy_id, (240,) + (60,) * 12 + (0, 0))
+        self.assertEqual(tradeify.terminal.payout_count, 1)
+        self.assertEqual(futureify.terminal.payout_count, 1)
+
+    def test_five_receipts_are_not_a_repeat_flag(self) -> None:
+        deltas = (60, 60, 60, 60, 60, 0) + (50, 50, 50, 50, 0) * 4
+        result = self._walk(tradeify_spec().policy_id, deltas)
+        self.assertEqual(result.terminal.payout_count, 5)
+        self.assertEqual(result.terminal.gross_payout, 5_000)
+        self.assertEqual(result.terminal.net_cash, 5 * 900 - 345)
+        self.assertGreaterEqual(result.terminal.payout_count, 2)
+        self.assertNotEqual(result.terminal.payout_count, 2)
+        self.assertEqual(result.terminal.cushion, 400)
 
     def _walk(self, policy_id: str, deltas: tuple[int, ...], commission: int = 0):
         price = 5000
@@ -153,7 +216,7 @@ class PolicyTests(unittest.TestCase):
             horizons=(),
         )
 
-    def _gap(self, policy_id: str, second: date):
+    def _gap(self, policy_id: str, second: date, trade: bool = False):
         sessions = []
         for index, day in enumerate((date(2024, 1, 2), second)):
             bar = Bar(PRIMARY_SYMBOL, day, index, 0, 5000, 5000, 5000, 5000)
@@ -164,7 +227,7 @@ class PolicyTests(unittest.TestCase):
             {PRIMARY_SYMBOL: SYN_A},
             make_cost(),
             provider_profile(spec_for(policy_id), stop_ticks=100_000),
-            _Flat(),
+            _Long() if trade else _Flat(),
             horizons=(),
         )
 

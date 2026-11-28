@@ -45,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     policy.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/policy"))
     validate = commands.add_parser("validate", help="validate one schema 1.1 report")
     validate.add_argument("report", type=Path)
+    commands.add_parser("accept", help="run tests, validate preserved reports, and print the gate")
     args = parser.parse_args(argv)
     if args.command == "run":
         return _run(args.output_dir)
@@ -56,6 +57,8 @@ def main(argv: list[str] | None = None) -> int:
         return _provider(args.output_dir)
     if args.command == "validate":
         return _validate(args.report)
+    if args.command == "accept":
+        return _accept()
     return 2
 
 
@@ -684,6 +687,37 @@ def _policy(output_dir: Path, market_for, strategies, scenarios) -> None:
             raise RuntimeError(errors[0])
         sys.stdout.write(f"policy {label} valid paths={_path_count(documents['report'])}\n")
         sys.stdout.write(render_summary(documents["report"], documents["rank"]))
+
+
+def _accept() -> int:
+    """One command: both test suites, preserved-report validation, and the gate."""
+
+    import subprocess
+
+    from research.synthetic.policy import acceptance_lines
+
+    suites = (
+        [sys.executable, "-m", "unittest", "discover", "-s", "research/synthetic/tests", "-q"],
+        [sys.executable, "-m", "unittest", "discover", "-s", "research/evidence/tests", "-q"],
+    )
+    for command in suites:
+        completed = subprocess.run(command, check=False)
+        if completed.returncode != 0:
+            sys.stdout.write("OFFLINE SOFTWARE: NO-GO. A test suite failed.\n")
+            return completed.returncode
+    preserved = (
+        Path("research/synthetic/output/policy/invented/report.json"),
+        Path("research/synthetic/output/policy/tradeify/report.json"),
+        Path("research/synthetic/output/policy/futureify/report.json"),
+        Path("research/synthetic/output/v4/report.json"),
+    )
+    for path in preserved:
+        if _validate(path) != 0:
+            sys.stdout.write("OFFLINE SOFTWARE: NO-GO. A preserved report failed validation.\n")
+            return 1
+    for line in acceptance_lines():
+        sys.stdout.write(line + "\n")
+    return 0
 
 
 def _validate(path: Path) -> int:

@@ -168,6 +168,8 @@ def tradeify_spec() -> PolicySpec:
             "An open request is approved at the next session if those tests still pass.",
             "Profit earned while a request is open does not count toward the next cycle.",
             "A floor lock never lowers a floor that is already higher.",
+        "An approval does not open another request on the same session.",
+        "A simulated approval is a conditional model step. The 10-second gate is unevaluable, so it is not verified eligibility.",
         ),
     )
 
@@ -193,6 +195,7 @@ def futureify_spec() -> PolicySpec:
             "Intraday touch fails the account. The page does not say a recovery saves it.",
             "A request is submitted at the session reconciliation and approved next session if still eligible.",
             "Contract size is the simulator cap, not a quoted Futureify cap.",
+            "A second cycle is unknown. Refusing to simulate one is not a probability of zero.",
         ),
     )
 
@@ -296,8 +299,7 @@ def settle_session(
     _note_day(book, spec)
     if not book.floor_locked:
         if book.cash >= spec.lock_balance:
-            book.floor = spec.lock_floor
-            book.floor_locked = True
+            _lock(book, spec)
         else:
             update_peak(book, book.cash, profile)
     if book.cash <= book.floor:
@@ -315,6 +317,9 @@ def settle_session(
             book.payout_denied += 1
             book.pending_gross = 0
             book.pending_on = None
+        # The day's profit was already counted in the cycle that just closed.
+        # Do not open another request on this same session.
+        return
     if book.failed or book.pending_gross:
         return
     if _eligible(book, spec):
@@ -401,10 +406,28 @@ def _payout(gross: int, receipt: int, session_date: date, start_date: date) -> o
 
 
 def _lock(book: object, spec: PolicySpec) -> None:
-    """Pin the floor at the quoted lock. Do not keep trailing past it."""
+    """Stop the trail. Never lower a floor that is already higher."""
 
-    book.floor = spec.lock_floor
+    if spec.lock_floor > book.floor:
+        book.floor = spec.lock_floor
     book.floor_locked = True
+
+
+def acceptance_lines() -> tuple[str, ...]:
+    """Software gate and the separate provider-compliance blockers.
+
+    The preserved Tradeify ladder mean of 4155 is five 900 receipts minus the
+    345 list price. A repeat flag only means the count is at least two.
+    """
+
+    return (
+        "OFFLINE SOFTWARE: GO. The adapter rejects disordered, duplicate, offset, partial, and unrolled-stitch input, and the floor lock cannot move down.",
+        "PROVIDER USE: NO-GO. This repository is not a Tradeify bot. The 10-second gate is unevaluable, so a simulated approval is not verified eligibility.",
+        "FUTUREIFY SECOND CYCLE: unknown. Refusing to simulate a second request is not a probability of zero.",
+        "PRESERVED LADDER: mean net cash 4155 equals five 900 receipts minus the 345 list price. The published repeat flag does not say five.",
+        "PRIVATE DATA: NO-GO. A later local file would need its own calendar, tick value, and an explicit roll cut. This program does not fetch one.",
+        "V5 OUTPUTS: not regenerated. The lock change cannot lower a floor, and these profiles lock before the trail can pass the quoted pin.",
+    )
 
 
 def _weekdays_after(start: date, end: date) -> int:
