@@ -1,0 +1,62 @@
+{
+  "qualified_as_real_strategy": false,
+  "worth_later_data_test": [
+    "late-follow",
+    "late-momentum",
+    "gap-reversal",
+    "lead-lag"
+  ],
+  "rows": [
+    {
+      "configuration_id": "late-follow",
+      "status": "worth_later_data_test",
+      "matching_world": "strong",
+      "null_net_trading_pnl": -571.87890625,
+      "matching_net_trading_pnl": 4230.109375,
+      "contrast_net_trading_pnl": -1589.43359375,
+      "note": "Known-mechanism control for a planted first-to-last effect."
+    },
+    {
+      "configuration_id": "late-momentum",
+      "status": "worth_later_data_test",
+      "matching_world": "strong",
+      "null_net_trading_pnl": -543.16015625,
+      "matching_net_trading_pnl": 4126.515625,
+      "contrast_net_trading_pnl": -1655.29296875,
+      "note": "Same mechanism with a pre-registered volatility floor."
+    },
+    {
+      "configuration_id": "gap-reversal",
+      "status": "worth_later_data_test",
+      "matching_world": "gap-revert",
+      "null_net_trading_pnl": -77.703125,
+      "matching_net_trading_pnl": 1524.93359375,
+      "contrast_net_trading_pnl": 924.46484375,
+      "note": "Gap fill is the matching world. Strong trend is the contrast."
+    },
+    {
+      "configuration_id": "lead-lag",
+      "status": "worth_later_data_test",
+      "matching_world": "lead",
+      "null_net_trading_pnl": -1243.39453125,
+      "matching_net_trading_pnl": 3349.91015625,
+      "contrast_net_trading_pnl": -1243.39453125,
+      "note": "Cross-instrument lead was withheld from the development grid."
+    },
+    {
+      "configuration_id": "compression-break",
+      "status": "not_identified",
+      "matching_world": null,
+      "null_net_trading_pnl": -18.59765625,
+      "matching_net_trading_pnl": 0.0,
+      "contrast_net_trading_pnl": 0.0,
+      "note": "No compression factor was planted, so this world cannot identify it."
+    }
+  ],
+  "note": "A null-world loss falsifies an unconditional edge. It is the expected result under no planted effect, not a reason to stop. Nothing here is a market edge or a reason to buy an account.",
+  "next_directions": [
+    "On a later free minute sample, test the half-hour sign with a cost filter equal to one published round trip, splitting years before looking.",
+    "Test the gap fade only where the open bucket already reversed, on the same untouched split.",
+    "Do not search another 20-bar lookback. Compression still needs a low-range state before it can be identified."
+  ]
+}

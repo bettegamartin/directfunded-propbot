@@ -130,6 +130,7 @@ def run_experiment(
     cost_multipliers: tuple[int, ...] = (1, COST_MULTIPLIER),
     market_for=None,
     assumptions_override: str | None = None,
+    instruments: Mapping[str, object] | None = None,
 ) -> ExperimentData:
     """Execute one frozen plan. Tests may pass a shorter seed list.
 
@@ -141,7 +142,7 @@ def run_experiment(
     chosen_scenarios = tuple(SCENARIOS if scenarios is None else scenarios)
     if not include_chrono:
         chosen_scenarios = tuple(item for item in chosen_scenarios if item.mode != "chrono")
-    instruments = instruments_for(("SYN-A", "SYN-B"))
+    instruments = instruments_for(("SYN-A", "SYN-B")) if instruments is None else instruments
     repeat_markets = {
         (scenario.kind, seed): _load_market(market_for, scenario.kind, seed)
         for scenario in chosen_scenarios

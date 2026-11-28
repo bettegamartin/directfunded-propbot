@@ -1,0 +1,33 @@
+{
+  "frozen_before_the_run": true,
+  "not_market_claims": true,
+  "sources": [
+    {
+      "id": "gao-2018",
+      "citation": "Gao, Han, Li, and Zhou, Journal of Financial Economics 129(2), 394-414, 2018.",
+      "doi": "10.1016/j.jfineco.2018.05.009",
+      "retrieved": "public RePEc abstract, 2026-11-28",
+      "use": "Hypothesis only: first half-hour predicts the last half-hour, stronger when volatile."
+    },
+    {
+      "id": "holmberg-2013",
+      "citation": "Holmberg, L\u00f6nnbark, and Lundstr\u00f6m, Finance Research Letters 10(1), 27-33, 2013.",
+      "doi": "10.1016/j.frl.2012.09.001",
+      "retrieved": "public RePEc record, 2026-11-28",
+      "use": "Hypothesis only: opening-range breakout on crude oil. Their test assumed no costs."
+    },
+    {
+      "id": "ssrn-7428398",
+      "citation": "SSRN abstract 7428398.",
+      "retrieved": "not retrieved this run",
+      "use": "Marked preprint. Not used as a fitted cost."
+    }
+  ],
+  "rules": [
+    "late-follow: last bucket takes the completed first-bucket sign. Known-mechanism control.",
+    "late-momentum: same sign only if the move clears max(6 ticks, one quarter of the prior session range).",
+    "gap-reversal: fade a gap of at least 6 ticks only if the open bucket already moved against it.",
+    "compression-break: break the prior session after a compressed range and an open range of at least 6 ticks.",
+    "lead-lag: SYN-A's last bucket follows SYN-B's completed first bucket. The lead world was withheld from development."
+  ]
+}

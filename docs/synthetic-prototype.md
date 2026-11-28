@@ -323,4 +323,36 @@ That command runs both test suites, validates the preserved v4 and policy report
 
 No candidate is promoted. This is not a market edge and not a reason to buy an account.
 
+## Seventh iteration
+
+Issue #7 still says synthetic data only, frozen rules, and no claim that a simulation is a market edge. Commit `c053b4d145850d7579ca43ffa147e05742d4ab57` and every earlier output stay in place. The new files are under `research/synthetic/output/session/`.
+
+The hypotheses are not claims. Gao, Han, Li, and Zhou, Journal of Financial Economics 129(2), 394-414 (2018), report that the first half-hour predicts the last half-hour in ETFs. The public RePEc abstract was read on 2026-11-28. Holmberg, Lönnbark, and Lundström, Finance Research Letters 10(1), 27-33 (2013), study an opening-range breakout on crude oil and assumed no costs. SSRN abstract 7428398 was not retrieved and is marked as a preprint. The futures papers cited in the request were not re-abstracted. QuantConnect's public docs say a Free organization has one backtest node and one research node, that its futures dataset is served free on their cloud for CBOT, CME, COMEX, ICE, and NYMEX, and that minute history is one trailing year. Second and tick data are not on the free tier. Nothing was signed up for, and that data was not copied here. Redistribution into this repo is not granted.
+
+The evaluation uses six 30-minute buckets: open, first half-hour, three middle bars, last half-hour. A 5-minute tape was not run. SYN-A keeps tick value 5. SYN-B uses an invented tick value of 25 so the same stop is a larger dollar risk. They are not listed futures. The planted coefficients are 0, 0.15, 0.8, and -0.5, plus a gap fill and a withheld lead. They were not fit to a paper. Development seeds `83000001`–`83000016` did not drop a rule. Evaluation seeds `84000001`–`84000256` are new. The lead world was withheld from development.
+
+A null loss is expected. It falsifies an unconditional edge. It does not end the research, and it is not required to be positive. On 256 paths, base cost, mean net trading pnl:
+
+| Rule | Null | Weak 0.15 | Strong 0.8 | Inverted | Own world |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| no-trade | 0 | 0 | 0 | 0 | 0 |
+| late-follow | -572 | +1033 | +4230 | -1589 | |
+| late-momentum | -543 | +1703 | +4127 | -1655 | |
+| gap-reversal | -78 | | +925 | -696 | gap-revert +1525 |
+| lead-lag | -1243 | | -711 | | lead +3350 |
+| compression-break | -19 | +26 | +234 | -132 | not planted |
+
+Doubled costs remove the weak first-to-last trading pnl (`late-follow` about -1563, `late-momentum` about -263) and leave the strong planted effect positive. The gap fill stays positive at doubled cost (about +923). Compression has no planted low-range state, so it is not identified and not rejected. Lead-lag loses wherever the lead was not planted.
+
+None of this is a real-world strategy. The mechanisms worth a later free-data test are `late-momentum` first, because the filter held up better than the unfiltered control and the inverted world went the other way, and `gap-reversal` second, because its own world survived doubled costs while the null did not pay. The later test has to include a trend control: the gap rule also made money in the strong trend world. Lead-lag is a method check until a leader is named in advance.
+
+QuantConnect is not used yet. If a later free-tier run is approved, the pre-registered test is: one liquid future, minute bars, first 30 minutes versus last 30 minutes, flat in between, cost equal to one published round trip plus one tick, and a year split frozen before the second year is scored. The same split can host the gap fade. No threshold search on the test year. A sign shuffle of the first half-hour is the null. That plan does not download data now.
+
+```bash
+python3 -m research.synthetic session --output-dir research/synthetic/output/session
+python3 -m research.synthetic accept
+```
+
+The session command validated `synthetic-session-dev` and `synthetic-session-eval`. The provider slice is 32 new seeds, not 256. On the strong planted world, the Tradeify reading pays more than once and the Futureify reading pays once, because a second cycle is still unknown. On the null, both stay at the listed fee with the sign flipped. Acceptance then ran 88 synthetic tests and 29 checker tests, and the preserved reports still validated.
+
 

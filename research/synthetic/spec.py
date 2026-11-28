@@ -42,6 +42,10 @@ V3_POLICY_SEEDS = tuple(range(60_000_001, 60_000_065))
 V4_HOLDOUT_SEEDS = tuple(range(80_000_001, 80_000_257))
 V4_LADDER_SEEDS = tuple(range(81_000_001, 81_000_033))
 V4_POLICY_SEEDS = tuple(range(82_000_001, 82_000_065))
+# Session study. Disjoint from every published range above.
+SESSION_DEV_SEEDS = tuple(range(83_000_001, 83_000_017))
+SESSION_EVAL_SEEDS = tuple(range(84_000_001, 84_000_257))
+SESSION_POLICY_SEEDS = tuple(range(85_000_001, 85_000_033))
 CHRONO_STRIDE = 15
 # Enter a fresh trend only when the completed lookback move is at least this
 # many ticks. Chosen before any development result. Not a fitted threshold.
@@ -161,6 +165,7 @@ ASSUMPTIONS_BASE = "assumptions-base-v1"
 ASSUMPTIONS_COST2X = "assumptions-cost2x-v1"
 ASSUMPTIONS_TRADEIFY = "assumptions-tradeify-25k-v1"
 ASSUMPTIONS_FUTUREIFY = "assumptions-futureify-25k-v1"
+ASSUMPTIONS_SESSION = "assumptions-session-v1"
 ASSUMPTIONS_TEXT = {
     ASSUMPTIONS_BASE: (
         "Corrected walker: commission and slippage are charged per contract. "
@@ -181,6 +186,11 @@ ASSUMPTIONS_TEXT = {
         "Public Futureify Direct 25k pages retrieved 2026-11-28. End-of-day "
         "trail, no daily-loss limit, listed price 395 subtracted from simulated "
         "receipts. A second payout cycle is not stated and is refused."
+    ),
+    ASSUMPTIONS_SESSION: (
+        "Six 30-minute buckets stand in for an open, a first half-hour, a middle, "
+        "and a last half-hour. SYN-A and SYN-B are invented. A null loss falsifies "
+        "an unconditional edge. It is not required to be profitable."
     ),
 }
 

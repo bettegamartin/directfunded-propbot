@@ -46,6 +46,8 @@ def main(argv: list[str] | None = None) -> int:
     validate = commands.add_parser("validate", help="validate one schema 1.1 report")
     validate.add_argument("report", type=Path)
     commands.add_parser("accept", help="run tests, validate preserved reports, and print the gate")
+    session = commands.add_parser("session", help="run the pre-registered session-bucket study")
+    session.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/session"))
     args = parser.parse_args(argv)
     if args.command == "run":
         return _run(args.output_dir)
@@ -59,6 +61,8 @@ def main(argv: list[str] | None = None) -> int:
         return _validate(args.report)
     if args.command == "accept":
         return _accept()
+    if args.command == "session":
+        return _session(args.output_dir)
     return 2
 
 
@@ -687,6 +691,228 @@ def _policy(output_dir: Path, market_for, strategies, scenarios) -> None:
             raise RuntimeError(errors[0])
         sys.stdout.write(f"policy {label} valid paths={_path_count(documents['report'])}\n")
         sys.stdout.write(render_summary(documents["report"], documents["rank"]))
+
+
+def _session(output_dir: Path) -> int:
+    """Pre-registered session rules. The code does not change after the dev grid."""
+
+    from dataclasses import replace
+
+    from research.synthetic.policy import futureify_spec, provider_profile, tradeify_spec
+    from research.synthetic.session_market import DEV_FAMILIES, EVAL_FAMILIES, generate_session_market
+    from research.synthetic.session_rules import research_gate, session_strategies
+    from research.synthetic.spec import (
+        ACCOUNT,
+        ASSUMPTIONS_SESSION,
+        SESSION_DEV_SEEDS,
+        SESSION_EVAL_SEEDS,
+        SESSION_POLICY_SEEDS,
+        SYN_A,
+        SYN_B,
+    )
+
+    def market_for(kind: str, seed: int, days: int):
+        return generate_session_market(kind, seed, days)
+
+    def scenarios(prefix: str, models: tuple[str, ...]) -> tuple:
+        rows = []
+        for model in models:
+            evidence = "stress" if model in {"null", "inverted"} else "synthetic"
+            rows.append(
+                __import__("research.synthetic.experiment", fromlist=["ScenarioSpec"]).ScenarioSpec(
+                    model, model, evidence, f"cohort-{prefix}-{model}", f"dataset-{prefix}-{model}", "repeat"
+                )
+            )
+        return tuple(rows)
+
+    instruments = {
+        "SYN-A": SYN_A,
+        "SYN-B": replace(
+            SYN_B,
+            tick_value=25,
+            note="Invented larger tick value for dollar-risk sizing. Not a listed future.",
+        ),
+    }
+    strategies = session_strategies()
+    gated = replace(ACCOUNT, risk_gate=True, name="session-dollar-gate")
+    profiles = {strategy.name: gated for strategy in strategies}
+    profiles["no-trade"] = ACCOUNT
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "hypotheses.json").write_text(dump_json(_hypotheses()), encoding="utf-8")
+    plans = (
+        ("development", "synthetic-session-dev", SESSION_DEV_SEEDS, DEV_FAMILIES, (1,)),
+        ("evaluation", "synthetic-session-eval", SESSION_EVAL_SEEDS, EVAL_FAMILIES, (1, 2)),
+    )
+    eval_rows = []
+    for name, report_id, seeds, models, costs in plans:
+        data = run_experiment(
+            seeds=seeds,
+            strategies=strategies,
+            profiles=profiles,
+            scenarios=scenarios(name, models),
+            include_chrono=False,
+            cost_multipliers=costs,
+            market_for=market_for,
+            assumptions_override=ASSUMPTIONS_SESSION,
+            instruments=instruments,
+        )
+        rows = _session_rows(data.trials)
+        documents = build_outputs(
+            data,
+            report_id=report_id,
+            limitations=_session_limitations(),
+            policy_summary=(
+                "Invented account fee is retained. Session buckets are not a provider contract "
+                "and a null-world loss is not a reason to stop."
+            ),
+        )
+        folder = output_dir / name
+        folder.mkdir(parents=True, exist_ok=True)
+        for doc_name, payload in documents.items():
+            (folder / f"{doc_name}.json").write_text(dump_json(payload), encoding="utf-8")
+        (folder / "session_diagnosis.json").write_text(dump_json({"rows": rows}), encoding="utf-8")
+        errors = validate_report(documents["report"])
+        if errors:
+            for error in errors[:8]:
+                sys.stdout.write(f"- {error}\n")
+            return 1
+        sys.stdout.write(
+            f"valid schema_version=1.1 report_id={documents['report']['report_id']} "
+            f"paths={_path_count(documents['report'])}\n"
+        )
+        if name == "evaluation":
+            eval_rows = rows
+    gate = research_gate(eval_rows)
+    gate["next_directions"] = [
+        "On a later free minute sample, test the half-hour sign with a cost filter equal to one published round trip, splitting years before looking.",
+        "Test the gap fade only where the open bucket already reversed, on the same untouched split.",
+        "Do not search another 20-bar lookback. Compression still needs a low-range state before it can be identified.",
+    ]
+    (output_dir / "research_gate.json").write_text(dump_json(gate), encoding="utf-8")
+    sys.stdout.write(gate["note"] + "\n")
+    for row in gate["rows"]:
+        sys.stdout.write(
+            f"{row['configuration_id']} {row['status']} "
+            f"null={row['null_net_trading_pnl']:.1f} match={row['matching_net_trading_pnl']:.1f}\n"
+        )
+    _session_provider(output_dir, market_for, strategies, instruments)
+    return 0
+
+
+def _session_provider(output_dir: Path, market_for, strategies, instruments) -> None:
+    from research.synthetic.policy import futureify_spec, provider_profile, tradeify_spec
+    from research.synthetic.spec import SESSION_POLICY_SEEDS
+
+    spec = __import__("research.synthetic.experiment", fromlist=["ScenarioSpec"]).ScenarioSpec
+    scenarios = tuple(
+        spec(model, model, "synthetic" if model == "strong" else "stress", f"cohort-provider-{model}", f"dataset-provider-{model}", "repeat")
+        for model in ("null", "strong")
+    )
+    for label, policy in (("tradeify", tradeify_spec()), ("futureify", futureify_spec())):
+        profile = provider_profile(policy)
+        profiles = {strategy.name: profile for strategy in strategies}
+        data = run_experiment(
+            seeds=SESSION_POLICY_SEEDS,
+            strategies=strategies,
+            profiles=profiles,
+            scenarios=scenarios,
+            include_chrono=False,
+            cost_multipliers=(1,),
+            market_for=market_for,
+            instruments=instruments,
+        )
+        folder = output_dir / "provider" / label
+        folder.mkdir(parents=True, exist_ok=True)
+        rows = _session_rows(data.trials)
+        (folder / "session_diagnosis.json").write_text(dump_json({"rows": rows, "paths": len(SESSION_POLICY_SEEDS)}), encoding="utf-8")
+        sys.stdout.write(f"provider {label} paths={len(SESSION_POLICY_SEEDS)} models=null,strong\n")
+
+
+def _session_rows(trials) -> list[dict[str, object]]:
+    groups: dict[tuple[str, str, int], list] = {}
+    for trial in trials:
+        cost = 2 if trial.configuration_id.endswith("-cost2x") else 1
+        name = trial.configuration_id.removesuffix("-cost2x")
+        groups.setdefault((name, trial.scenario_name, cost), []).append(trial)
+    rows = []
+    for (name, scenario_name, cost), bucket in sorted(groups.items()):
+        count = len(bucket)
+        gross = [trial.result.gross_trade_pnl for trial in bucket]
+        price = [trial.result.price_pnl for trial in bucket]
+        fees = [trial.result.commission_paid for trial in bucket]
+        net = [p - f for p, f in zip(price, fees)]
+        rows.append(
+            {
+                "configuration_id": name,
+                "scenario_name": scenario_name,
+                "cost": cost,
+                "paths": count,
+                "mean_gross_trade_pnl": sum(gross) / count,
+                "mean_slippage_loss": sum(g - p for g, p in zip(gross, price)) / count,
+                "mean_commission": sum(fees) / count,
+                "mean_net_trading_pnl": sum(net) / count,
+                "mean_net_cash": sum(trial.result.terminal.net_cash for trial in bucket) / count,
+                "first_payout_paths": sum(1 for trial in bucket if trial.result.terminal.payout_count >= 1),
+                "repeat_payout_paths": sum(1 for trial in bucket if trial.result.terminal.payout_count >= 2),
+                "mean_payout_count": sum(trial.result.terminal.payout_count for trial in bucket) / count,
+                "failure_paths": sum(1 for trial in bucket if trial.result.failure_reason),
+                "inactivity_paths": sum(1 for trial in bucket if trial.result.failure_reason == "inactivity"),
+                "mean_round_trips": sum(trial.result.round_trips for trial in bucket) / count,
+                "mean_cushion": sum(trial.result.terminal.cushion for trial in bucket) / count,
+            }
+        )
+    return rows
+
+
+def _session_limitations() -> tuple[str, ...]:
+    return (
+        "Invented session buckets, not a futures tape. SYN-A and SYN-B are not listed contracts.",
+        "Six 30-minute buckets stand in for the open, the first half-hour, the middle, and the last half-hour.",
+        "A 5-minute or 15-minute tape was not run. Minute history is reserved for a later free-data plan.",
+        "A null-world trading loss falsifies an unconditional edge. It is not a reason to stop the research.",
+        "Planted effects are sensitivity cases. They are not estimates from Gao or from Holmberg.",
+        "The lead world was withheld from the development grid. Thresholds were not changed after it.",
+        "Provider payouts in the small slice are conditional model approvals, not verified eligibility.",
+        "Schema 1.1 has no sampling-interval field. Net trading pnl is written beside the report.",
+        "This ordering is not a strategy selection, a market edge, or a reason to buy an account.",
+        "USD is only the schema currency shape. It is not a claim that anyone was paid.",
+    )
+
+
+def _hypotheses() -> dict[str, object]:
+    return {
+        "frozen_before_the_run": True,
+        "not_market_claims": True,
+        "sources": [
+            {
+                "id": "gao-2018",
+                "citation": "Gao, Han, Li, and Zhou, Journal of Financial Economics 129(2), 394-414, 2018.",
+                "doi": "10.1016/j.jfineco.2018.05.009",
+                "retrieved": "public RePEc abstract, 2026-11-28",
+                "use": "Hypothesis only: first half-hour predicts the last half-hour, stronger when volatile.",
+            },
+            {
+                "id": "holmberg-2013",
+                "citation": "Holmberg, Lönnbark, and Lundström, Finance Research Letters 10(1), 27-33, 2013.",
+                "doi": "10.1016/j.frl.2012.09.001",
+                "retrieved": "public RePEc record, 2026-11-28",
+                "use": "Hypothesis only: opening-range breakout on crude oil. Their test assumed no costs.",
+            },
+            {
+                "id": "ssrn-7428398",
+                "citation": "SSRN abstract 7428398.",
+                "retrieved": "not retrieved this run",
+                "use": "Marked preprint. Not used as a fitted cost.",
+            },
+        ],
+        "rules": [
+            "late-follow: last bucket takes the completed first-bucket sign. Known-mechanism control.",
+            "late-momentum: same sign only if the move clears max(6 ticks, one quarter of the prior session range).",
+            "gap-reversal: fade a gap of at least 6 ticks only if the open bucket already moved against it.",
+            "compression-break: break the prior session after a compressed range and an open range of at least 6 ticks.",
+            "lead-lag: SYN-A's last bucket follows SYN-B's completed first bucket. The lead world was withheld from development.",
+        ],
+    }
 
 
 def _accept() -> int:
