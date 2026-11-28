@@ -11,8 +11,8 @@ from datetime import date
 
 from research.synthetic.types import AccountProfile, CostModel, Instrument
 
-SCHEMA_SIMULATOR_VERSION = "synthetic-walker-1"
-REPORT_ID = "synthetic-prototype-v1"
+SCHEMA_SIMULATOR_VERSION = "synthetic-walker-2"
+REPORT_ID = "synthetic-eval-v2"
 CURRENCY = "USD"
 
 PRIMARY_SYMBOL = "SYN-A"
@@ -25,10 +25,20 @@ CHRONO_CALENDAR_DAYS = 360
 BARS_PER_SESSION = 6
 HORIZONS = (30, 60, 90, 180)
 
-# Sixteen independent paths. The ids are seeds, not accounts.
-REPEAT_SEEDS = tuple(range(20_261_128, 20_261_128 + 16))
-CHRONO_SEED = 20_261_128
+# Original published run. CHRONO_SEED sits inside this range. That overlap is
+# kept only so the corrected walker can be compared on the same paths. New
+# development and evaluation ranges are disjoint from each other and from it.
+BASELINE_REPEAT_SEEDS = tuple(range(20_261_128, 20_261_128 + 16))
+BASELINE_CHRONO_SEED = 20_261_128
+REPEAT_SEEDS = BASELINE_REPEAT_SEEDS
+CHRONO_SEED = BASELINE_CHRONO_SEED
+DEV_SEEDS = tuple(range(30_000_001, 30_000_033))
+EVAL_SEEDS = tuple(range(40_000_001, 40_000_257))
+EVAL_CHRONO_SEED = 39_000_001
 CHRONO_STRIDE = 15
+# Enter a fresh trend only when the completed lookback move is at least this
+# many ticks. Chosen before any development result. Not a fitted threshold.
+VOL_ENTRY_TICKS = 24
 
 REGIME_SESSIONS = 10
 MIXED_RHO = 0.6
@@ -104,6 +114,35 @@ ACCOUNT = AccountProfile(
     stop_ticks=16,
     max_contracts_per_symbol=1,
     max_contracts_total=2,
+    trail_mark="close",
+    retained_cushion=16 * 5 * 2,
+    risk_gate=False,
+)
+
+# Same invented rules, plus the stop-risk entry gate. Gap loss beyond the stop
+# is still not reserved.
+GATED_ACCOUNT = AccountProfile(
+    name="invented-risk-gate-v2",
+    starting_equity=ACCOUNT.starting_equity,
+    floor_mode=ACCOUNT.floor_mode,
+    drawdown=ACCOUNT.drawdown,
+    lock_at_start=ACCOUNT.lock_at_start,
+    daily_loss_limit=ACCOUNT.daily_loss_limit,
+    qualifying_day_profit=ACCOUNT.qualifying_day_profit,
+    qualifying_days_required=ACCOUNT.qualifying_days_required,
+    consistency_ratio=ACCOUNT.consistency_ratio,
+    payout_buffer=ACCOUNT.payout_buffer,
+    min_withdrawal=ACCOUNT.min_withdrawal,
+    min_days_before_first=ACCOUNT.min_days_before_first,
+    min_days_between=ACCOUNT.min_days_between,
+    trader_split_percent=ACCOUNT.trader_split_percent,
+    activation_fee=ACCOUNT.activation_fee,
+    stop_ticks=ACCOUNT.stop_ticks,
+    max_contracts_per_symbol=ACCOUNT.max_contracts_per_symbol,
+    max_contracts_total=ACCOUNT.max_contracts_total,
+    trail_mark="close",
+    retained_cushion=ACCOUNT.retained_cushion,
+    risk_gate=True,
 )
 
 POLICY_ID = "synthetic-single-account-fee"
@@ -115,16 +154,73 @@ ASSUMPTIONS_BASE = "assumptions-base-v1"
 ASSUMPTIONS_COST2X = "assumptions-cost2x-v1"
 ASSUMPTIONS_TEXT = {
     ASSUMPTIONS_BASE: (
-        "Invented base cost: 2 currency units of commission and 1 tick of "
-        "adverse slippage per fill. Fixed activation fee is 100 per trial. "
-        "Costs below are means per initial trial."
+        "Corrected walker: commission and slippage are charged per contract. "
+        "Trailing floor uses the close. Withdrawals leave a 160-unit reserve "
+        "above the floor. A gap beyond the stop is not reserved. Means are per initial trial."
     ),
     ASSUMPTIONS_COST2X: (
-        "Invented stress: commission and adverse slippage are doubled. The "
-        "activation fee stays 100. Costs below are means per initial trial."
+        "Corrected walker with doubled per-contract commission and slippage. "
+        "The activation fee stays 100. The 160-unit reserve and close-mark "
+        "trailing floor are unchanged. Means are per initial trial."
     ),
 }
 
+def frozen_config() -> dict[str, object]:
+    """JSON-ready copy of the assumptions. The run does not rewrite this."""
+
+    return {
+        "simulator_version": SCHEMA_SIMULATOR_VERSION,
+        "generator": {
+            "mixed_rho": MIXED_RHO,
+            "null_rho": NULL_RHO,
+            "base_vol_ticks": BASE_VOL_TICKS,
+            "trend_drift_ticks": TREND_DRIFT_TICKS,
+            "range_pull": RANGE_PULL,
+            "volatile_scale": VOLATILE_SCALE,
+            "gap_ticks": GAP_TICKS,
+            "adverse_gap_ticks": ADVERSE_GAP_TICKS,
+            "adverse_extra_wick": ADVERSE_EXTRA_WICK,
+            "adverse_wick_probability": ADVERSE_WICK_PROBABILITY,
+            "regime_sessions": REGIME_SESSIONS,
+            "bars_per_session": BARS_PER_SESSION,
+            "series_start": SERIES_START.isoformat(),
+            "repeat_calendar_days": REPEAT_CALENDAR_DAYS,
+            "chrono_calendar_days": CHRONO_CALENDAR_DAYS,
+        },
+        "strategies": {
+            "trend_lookback": TREND_LOOKBACK,
+            "breakout_length": BREAKOUT_LENGTH,
+            "breakout_max_hold": BREAKOUT_MAX_HOLD,
+            "meanrev_lookback": MEANREV_LOOKBACK,
+            "meanrev_max_hold": MEANREV_MAX_HOLD,
+            "vol_entry_ticks": VOL_ENTRY_TICKS,
+            "gated_names": sorted(("trend-gated", "diversify-gated", "trend-vol", "diversify-vol")),
+        },
+        "account": {
+            "name": ACCOUNT.name,
+            "starting_equity": ACCOUNT.starting_equity,
+            "floor_mode": ACCOUNT.floor_mode,
+            "trail_mark": ACCOUNT.trail_mark,
+            "drawdown": ACCOUNT.drawdown,
+            "daily_loss_limit": ACCOUNT.daily_loss_limit,
+            "retained_cushion": ACCOUNT.retained_cushion,
+            "payout_buffer": ACCOUNT.payout_buffer,
+            "activation_fee": ACCOUNT.activation_fee,
+            "trader_split_percent": ACCOUNT.trader_split_percent,
+            "stop_ticks": ACCOUNT.stop_ticks,
+            "risk_gate": ACCOUNT.risk_gate,
+            "gap_risk": "not reserved; a gap can lose more than stop_ticks",
+        },
+        "gated_account_risk_gate": GATED_ACCOUNT.risk_gate,
+        "seeds": {
+            "baseline_repeat": list(BASELINE_REPEAT_SEEDS),
+            "baseline_chrono": BASELINE_CHRONO_SEED,
+            "baseline_overlap": "BASELINE_CHRONO_SEED is inside BASELINE_REPEAT_SEEDS and is not reused for evaluation",
+            "development": list(DEV_SEEDS),
+            "evaluation": [EVAL_SEEDS[0], EVAL_SEEDS[-1], len(EVAL_SEEDS)],
+            "evaluation_chrono": EVAL_CHRONO_SEED,
+        },
+    }
 COHORT_REPEAT_MIXED = "cohort-repeat-mixed-v1"
 COHORT_CHRONO_MIXED = "cohort-chrono-mixed-v1"
 COHORT_REPEAT_ADVERSE = "cohort-repeat-adverse-v1"

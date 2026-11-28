@@ -70,6 +70,18 @@ class StrategyTests(unittest.TestCase):
             {"SYN-A": 1, "SYN-B": -1},
         )
 
+    def test_volatility_filter_uses_only_completed_closes(self) -> None:
+        from research.synthetic.strategy import VolAwareTrend
+
+        strategy = VolAwareTrend("trend-vol", 2, ("SYN-A",), 5)
+        small = _bars([10, 10, 12])
+        large = _bars([10, 10, 16])
+        self.assertEqual(strategy.targets({"SYN-A": small}, _view())["SYN-A"], 0)
+        self.assertEqual(strategy.targets({"SYN-A": large}, _view())["SYN-A"], 1)
+        self.assertEqual(strategy.targets({"SYN-A": small}, _view(1))["SYN-A"], 1)
+        flipped = _bars([16, 16, 10])
+        self.assertEqual(strategy.targets({"SYN-A": flipped}, _view(1))["SYN-A"], -1)
+
 
 if __name__ == "__main__":
     unittest.main()

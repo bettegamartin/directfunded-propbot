@@ -112,7 +112,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(again["paired"], self.outputs["paired"])
 
     def test_committed_report_matches_the_frozen_run(self) -> None:
-        report = json.loads((ROOT / "research/synthetic/output/report.json").read_text(encoding="utf-8"))
+        report = json.loads((ROOT / "research/synthetic/baseline/report.json").read_text(encoding="utf-8"))
         self.assertEqual(validate_report(report), [])
         self.assertEqual(len(report["configurations"]), 10)
         horizon = _horizon(report, "no-trade", "repeat_base", 180)
@@ -143,6 +143,25 @@ class ReportTests(unittest.TestCase):
                     continue
                 for name in names:
                     self.assertIn(name, STDLIB | {"research"}, path.name)
+
+    def test_new_seed_ranges_do_not_reuse_the_baseline_chrono_seed(self) -> None:
+        from research.synthetic.spec import (
+            BASELINE_CHRONO_SEED,
+            BASELINE_REPEAT_SEEDS,
+            DEV_SEEDS,
+            EVAL_CHRONO_SEED,
+            EVAL_SEEDS,
+        )
+
+        self.assertIn(BASELINE_CHRONO_SEED, BASELINE_REPEAT_SEEDS)
+        self.assertTrue(set(DEV_SEEDS).isdisjoint(EVAL_SEEDS))
+        self.assertTrue(set(DEV_SEEDS).isdisjoint(BASELINE_REPEAT_SEEDS))
+        self.assertTrue(set(EVAL_SEEDS).isdisjoint(BASELINE_REPEAT_SEEDS))
+        self.assertNotIn(EVAL_CHRONO_SEED, EVAL_SEEDS)
+        self.assertNotIn(EVAL_CHRONO_SEED, DEV_SEEDS)
+        self.assertNotIn(BASELINE_CHRONO_SEED, EVAL_SEEDS)
+        self.assertEqual(len(EVAL_SEEDS), 256)
+        self.assertEqual(len(DEV_SEEDS), 32)
 
 
 def _cohorts(report: dict, scenario_name: str) -> dict[str, str]:

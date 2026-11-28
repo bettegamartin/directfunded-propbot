@@ -301,6 +301,239 @@ class AccountTests(unittest.TestCase):
         )
         self.assertEqual(recorder.seen, [0, 1, 2, 3])
 
+    def test_stop_fill_that_leaves_zero_exposure_still_breaches(self) -> None:
+        profile = make_profile(drawdown=1_000, stop_ticks=200, daily_loss_limit=100_000)
+        result = run_trial(
+            make_sessions(PRIMARY_SYMBOL, [[(1000, 1000, 800, 1000)]]),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            profile,
+            _Fixed({PRIMARY_SYMBOL: 1}),
+            horizons=(),
+        )
+        self.assertEqual(result.failure_reason, "floor")
+        self.assertEqual(result.round_trips, 1)
+        self.assertEqual(result.terminal.cushion, 0)
+
+    def test_session_flatten_cost_is_checked_before_payout(self) -> None:
+        profile = make_profile(drawdown=100, daily_loss_limit=100_000, qualifying_days_required=99)
+        result = run_trial(
+            make_sessions(PRIMARY_SYMBOL, [[(100, 100, 100, 100)]]),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(commission=50),
+            profile,
+            _Fixed({PRIMARY_SYMBOL: 1}),
+            horizons=(),
+        )
+        self.assertEqual(result.failure_reason, "floor")
+        self.assertEqual(result.terminal.payout_count, 0)
+
+    def test_concurrent_adverse_marks_are_combined(self) -> None:
+        profile = make_profile(drawdown=1_000, daily_loss_limit=100_000)
+        both = run_trial(
+            make_sessions(
+                PRIMARY_SYMBOL,
+                [[(1000, 1000, 880, 1000)]],
+                second_symbol=SECOND_SYMBOL,
+                second_rows=[[(1000, 1000, 880, 1000)]],
+            ),
+            {PRIMARY_SYMBOL: SYN_A, SECOND_SYMBOL: SYN_B},
+            make_cost(),
+            profile,
+            _Fixed({PRIMARY_SYMBOL: 1, SECOND_SYMBOL: 1}),
+            horizons=(),
+        )
+        one = run_trial(
+            make_sessions(PRIMARY_SYMBOL, [[(1000, 1000, 880, 1000)]]),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            profile,
+            _Fixed({PRIMARY_SYMBOL: 1}),
+            horizons=(),
+        )
+        self.assertEqual(both.failure_reason, "floor")
+        self.assertIsNone(one.failure_reason)
+
+    def test_transfer_closes_before_it_opens_and_never_exceeds_the_cap(self) -> None:
+        class _Switch:
+            name = "switch"
+
+            def targets(self, history: dict, view: StrategyView) -> dict[str, int]:
+                del view
+                if len(history[PRIMARY_SYMBOL]) < 1:
+                    return {PRIMARY_SYMBOL: 1}
+                return {SECOND_SYMBOL: 1}
+
+        profile = make_profile(max_contracts_per_symbol=1, max_contracts_total=1)
+        result = run_trial(
+            make_sessions(
+                PRIMARY_SYMBOL,
+                [[(100, 100, 100, 100), (100, 100, 100, 100)]],
+                second_symbol=SECOND_SYMBOL,
+                second_rows=[[(100, 100, 100, 100), (100, 100, 100, 100)]],
+            ),
+            {PRIMARY_SYMBOL: SYN_A, SECOND_SYMBOL: SYN_B},
+            make_cost(),
+            profile,
+            _Switch(),
+            horizons=(),
+        )
+        self.assertEqual(result.max_gross_contracts, 1)
+        self.assertEqual(result.round_trips, 2)
+
+    def test_commission_scales_with_contracts(self) -> None:
+        profile = make_profile(max_contracts_per_symbol=2, max_contracts_total=2)
+        result = run_trial(
+            make_sessions(PRIMARY_SYMBOL, [[(100, 100, 100, 100)]]),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(commission=3),
+            profile,
+            _Fixed({PRIMARY_SYMBOL: 2}),
+            horizons=(),
+        )
+        self.assertEqual(result.contracts, 4)
+        self.assertEqual(result.terminal.variable_cost, 12)
+        self.assertEqual(result.terminal.cushion, 2_000 - 12)
+
+    def test_payout_reserve_is_the_configured_cushion_not_one_unit(self) -> None:
+        gross = payout_gross(
+            equity=12_000,
+            starting=10_000,
+            floor=11_000,
+            gross_withdrawn=0,
+            best_day=2_000,
+            qualifying_days=1,
+            day_index=20,
+            days_since_payout=None,
+            profile=make_profile(
+                payout_buffer=0,
+                min_withdrawal=1,
+                retained_cushion=500,
+                consistency_ratio=1.0,
+            ),
+        )
+        self.assertEqual(gross, 500)
+
+    def test_net_receipt_is_the_split_and_the_account_is_debited_the_gross(self) -> None:
+        profile = make_profile(min_days_before_first=1)
+        result = run_trial(
+            make_sessions(PRIMARY_SYMBOL, [[(100, 200, 100, 200)]]),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            profile,
+            _Fixed({PRIMARY_SYMBOL: 1}),
+            horizons=(),
+        )
+        receipt = result.terminal.net_cash + profile.activation_fee
+        self.assertEqual(receipt, result.terminal.gross_payout * 80 // 100)
+        self.assertLess(receipt, result.terminal.gross_payout)
+
+    def test_intraday_trailing_uses_a_favorable_wick_only_after_the_adverse_check(self) -> None:
+        ambiguous = make_sessions(PRIMARY_SYMBOL, [[(100, 200, 90, 100)]])
+        common = dict(floor_mode="trailing", drawdown=400, daily_loss_limit=100_000, qualifying_days_required=99)
+        intraday_same_bar = run_trial(
+            ambiguous,
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            make_profile(trail_mark="intraday", **common),
+            _Fixed({PRIMARY_SYMBOL: 1}),
+            horizons=(),
+        )
+        close_same_bar = run_trial(
+            ambiguous,
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            make_profile(trail_mark="close", **common),
+            _Fixed({PRIMARY_SYMBOL: 1}),
+            horizons=(),
+        )
+        later = make_sessions(
+            PRIMARY_SYMBOL,
+            [[(100, 200, 100, 100), (100, 100, 60, 100)]],
+        )
+        intraday = run_trial(
+            later,
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            make_profile(trail_mark="intraday", **common),
+            _Fixed({PRIMARY_SYMBOL: 1}),
+            horizons=(),
+        )
+        close_mark = run_trial(
+            later,
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            make_profile(trail_mark="close", **common),
+            _Fixed({PRIMARY_SYMBOL: 1}),
+            horizons=(),
+        )
+        self.assertEqual(intraday_same_bar.failure_reason, "floor")
+        self.assertIsNone(close_same_bar.failure_reason)
+        self.assertEqual(intraday.failure_reason, "floor")
+        self.assertIsNone(close_mark.failure_reason)
+
+    def test_incomplete_horizon_and_misaligned_bars_are_rejected(self) -> None:
+        with self.assertRaises(RuntimeError):
+            run_trial(
+                make_sessions(PRIMARY_SYMBOL, [[(100, 100, 100, 100)]]),
+                {PRIMARY_SYMBOL: SYN_A},
+                make_cost(),
+                make_profile(),
+                _Fixed({}),
+                horizons=(30,),
+            )
+        broken = make_sessions(
+            PRIMARY_SYMBOL,
+            [[(100, 100, 100, 100), (100, 100, 100, 100)]],
+            second_symbol=SECOND_SYMBOL,
+            second_rows=[[(100, 100, 100, 100)]],
+        )
+        with self.assertRaises(ValueError):
+            run_trial(
+                broken,
+                {PRIMARY_SYMBOL: SYN_A, SECOND_SYMBOL: SYN_B},
+                make_cost(),
+                make_profile(),
+                _Fixed({}),
+                horizons=(),
+            )
+
+    def test_risk_gate_skips_an_entry_that_does_not_fit_and_can_size_down(self) -> None:
+        refused = run_trial(
+            make_sessions(PRIMARY_SYMBOL, [[(100, 100, 100, 100)]]),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            make_profile(
+                risk_gate=True,
+                drawdown=50,
+                stop_ticks=100,
+                retained_cushion=1,
+                daily_loss_limit=100_000,
+            ),
+            _Fixed({PRIMARY_SYMBOL: 1}),
+            horizons=(),
+        )
+        sized = run_trial(
+            make_sessions(PRIMARY_SYMBOL, [[(100, 100, 100, 100)]]),
+            {PRIMARY_SYMBOL: SYN_A},
+            make_cost(),
+            make_profile(
+                risk_gate=True,
+                drawdown=800,
+                stop_ticks=100,
+                retained_cushion=1,
+                max_contracts_per_symbol=2,
+                max_contracts_total=2,
+                daily_loss_limit=100_000,
+            ),
+            _Fixed({PRIMARY_SYMBOL: 2}),
+            horizons=(),
+        )
+        self.assertEqual(refused.contracts, 0)
+        self.assertIsNone(refused.failure_reason)
+        self.assertEqual(sized.contracts, 2)
+        self.assertLessEqual(sized.max_gross_contracts, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import timedelta
-from typing import Sequence
+from typing import Mapping, Sequence
 
 from research.synthetic.account import run_trial
 from research.synthetic.market import generate_market, instruments_for, path_digest
@@ -19,22 +19,15 @@ from research.synthetic.spec import (
     CHRONO_CALENDAR_DAYS,
     CHRONO_SEED,
     CHRONO_STRIDE,
-    COHORT_CHRONO_MIXED,
-    COHORT_REPEAT_ADVERSE,
-    COHORT_REPEAT_MIXED,
-    COHORT_REPEAT_NULL,
     COST_MULTIPLIER,
-    DATASET_CHRONO_MIXED,
-    DATASET_REPEAT_ADVERSE,
-    DATASET_REPEAT_MIXED,
-    DATASET_REPEAT_NULL,
+    GATED_ACCOUNT,
     HORIZONS,
     REPEAT_CALENDAR_DAYS,
     REPEAT_SEEDS,
     SERIES_START,
 )
-from research.synthetic.strategy import frozen_strategies
-from research.synthetic.types import CostModel, Session, Strategy, TrialResult
+from research.synthetic.strategy import frozen_strategies, gated_strategy_names
+from research.synthetic.types import AccountProfile, CostModel, Session, Strategy, TrialResult
 
 
 @dataclass(frozen=True)
@@ -55,6 +48,7 @@ class LabeledTrial:
     cohort: str
     dataset: str
     assumptions_id: str
+    kind: str
     trial_id: str
     result: TrialResult
 
@@ -79,74 +73,100 @@ class ExperimentData:
     slice_bounds: dict[str, tuple[int, int]]
 
 
-SCENARIOS = (
-    ScenarioSpec(
-        "repeat_base",
-        "mixed",
-        "synthetic",
-        COHORT_REPEAT_MIXED,
-        DATASET_REPEAT_MIXED,
-        "repeat",
-    ),
-    ScenarioSpec(
-        "chrono_base",
-        "mixed",
-        "synthetic",
-        COHORT_CHRONO_MIXED,
-        DATASET_CHRONO_MIXED,
-        "chrono",
-    ),
-    ScenarioSpec(
-        "repeat_adverse",
-        "adverse",
-        "stress",
-        COHORT_REPEAT_ADVERSE,
-        DATASET_REPEAT_ADVERSE,
-        "repeat",
-    ),
-    ScenarioSpec(
-        "repeat_null",
-        "null",
-        "synthetic",
-        COHORT_REPEAT_NULL,
-        DATASET_REPEAT_NULL,
-        "repeat",
-    ),
-)
+def named_scenarios(prefix: str, *, chrono: bool) -> tuple[ScenarioSpec, ...]:
+    """Scenario identities for one plan. Prefixes keep cohorts from being aliased together."""
+
+    rows = [
+        ScenarioSpec(
+            "repeat_base",
+            "mixed",
+            "synthetic",
+            f"cohort-{prefix}-mixed",
+            f"dataset-{prefix}-mixed",
+            "repeat",
+        ),
+        ScenarioSpec(
+            "repeat_adverse",
+            "adverse",
+            "stress",
+            f"cohort-{prefix}-adverse",
+            f"dataset-{prefix}-adverse",
+            "repeat",
+        ),
+        ScenarioSpec(
+            "repeat_null",
+            "null",
+            "synthetic",
+            f"cohort-{prefix}-null",
+            f"dataset-{prefix}-null",
+            "repeat",
+        ),
+    ]
+    if chrono:
+        rows.insert(
+            1,
+            ScenarioSpec(
+                "chrono_base",
+                "mixed",
+                "synthetic",
+                f"cohort-{prefix}-chrono",
+                f"dataset-{prefix}-chrono",
+                "chrono",
+            ),
+        )
+    return tuple(rows)
+
+
+SCENARIOS = named_scenarios("baseline-v1", chrono=True)
 
 
 def run_experiment(
     seeds: Sequence[int] = REPEAT_SEEDS,
     chrono_seed: int = CHRONO_SEED,
     strategies: Sequence[Strategy] | None = None,
+    profiles: Mapping[str, AccountProfile] | None = None,
+    scenarios: Sequence[ScenarioSpec] | None = None,
+    include_chrono: bool = True,
 ) -> ExperimentData:
-    """Execute the frozen plan. Tests may pass a shorter seed list."""
+    """Execute one frozen plan. Tests may pass a shorter seed list.
+
+    ``profiles`` overrides the account for named strategies. Missing names use
+    the corrected close-mark account without the risk gate.
+    """
 
     chosen = tuple(frozen_strategies() if strategies is None else strategies)
+    chosen_scenarios = tuple(SCENARIOS if scenarios is None else scenarios)
+    if not include_chrono:
+        chosen_scenarios = tuple(item for item in chosen_scenarios if item.mode != "chrono")
     instruments = instruments_for(("SYN-A", "SYN-B"))
     repeat_markets = {
         (scenario.kind, seed): generate_market(scenario.kind, seed, REPEAT_CALENDAR_DAYS)
-        for scenario in SCENARIOS
+        for scenario in chosen_scenarios
         if scenario.mode == "repeat"
         for seed in seeds
     }
-    chrono = generate_market("mixed", chrono_seed, CHRONO_CALENDAR_DAYS, SERIES_START)
-    starts = _chrono_starts(chrono)
-    if not starts:
-        raise RuntimeError("chronological path has no start that finishes 180 days")
+    chrono: tuple[Session, ...] = ()
+    starts: tuple[int, ...] = ()
+    if any(scenario.mode == "chrono" for scenario in chosen_scenarios):
+        chrono = generate_market("mixed", chrono_seed, CHRONO_CALENDAR_DAYS, SERIES_START)
+        starts = _chrono_starts(chrono)
+        if not starts:
+            raise RuntimeError("chronological path has no start that finishes 180 days")
 
     digests = [
         {"kind": kind, "seed": seed, "digest": path_digest(market)}
         for (kind, seed), market in sorted(repeat_markets.items(), key=lambda item: (item[0][0], item[0][1]))
     ]
-    digests.append({"kind": "chrono-mixed", "seed": chrono_seed, "digest": path_digest(chrono)})
+    if chrono:
+        digests.append({"kind": "chrono-mixed", "seed": chrono_seed, "digest": path_digest(chrono)})
 
     trials: list[LabeledTrial] = []
     for strategy in chosen:
+        profile = _profile_for(strategy.name, profiles)
         for multiplier, assumptions_id in ((1, ASSUMPTIONS_BASE), (COST_MULTIPLIER, ASSUMPTIONS_COST2X)):
             cost = _cost(multiplier)
             configuration_id = strategy.name if multiplier == 1 else f"{strategy.name}-cost2x"
-            for scenario in SCENARIOS:
+            for scenario in chosen_scenarios:
                 evidence = "stress" if multiplier != 1 else scenario.evidence_class
                 if scenario.mode == "repeat":
                     for index, seed in enumerate(seeds):
@@ -154,10 +174,10 @@ def run_experiment(
                             repeat_markets[(scenario.kind, seed)],
                             instruments,
                             cost,
-                            _account(),
+                            profile,
                             strategy,
                             horizons=HORIZONS,
-                            trial_id=f"{scenario.name}-{index:02d}",
+                            trial_id=f"{scenario.name}-{index:04d}",
                         )
                         trials.append(
                             _label(configuration_id, scenario, evidence, assumptions_id, result)
@@ -169,43 +189,45 @@ def run_experiment(
                             chrono,
                             instruments,
                             cost,
-                            _account(),
+                            profile,
                             strategy,
                             start_session=start,
                             end_session=end,
                             horizons=HORIZONS,
-                            trial_id=f"{scenario.name}-{index:02d}",
+                            trial_id=f"{scenario.name}-{index:04d}",
                         )
                         trials.append(
                             _label(configuration_id, scenario, evidence, assumptions_id, result)
                         )
 
-    bounds = _slice_bounds(len(chrono))
+    bounds = _slice_bounds(len(chrono)) if chrono else {}
     segments: list[SegmentRow] = []
-    for strategy in chosen:
-        for name, (start, end) in bounds.items():
-            result = run_trial(
-                chrono,
-                instruments,
-                _cost(1),
-                _account(),
-                strategy,
-                start_session=start,
-                end_session=end,
-                horizons=(),
-                trial_id=f"segment-{name}-{strategy.name}",
-            )
-            segments.append(
-                SegmentRow(
-                    configuration_id=strategy.name,
-                    slice_name=name,
+    if chrono:
+        for strategy in chosen:
+            profile = _profile_for(strategy.name, profiles)
+            for name, (start, end) in bounds.items():
+                result = run_trial(
+                    chrono,
+                    instruments,
+                    _cost(1),
+                    profile,
+                    strategy,
                     start_session=start,
                     end_session=end,
-                    start_date=chrono[start].session_date.isoformat(),
-                    end_date=chrono[end - 1].session_date.isoformat(),
-                    result=result,
+                    horizons=(),
+                    trial_id=f"segment-{name}-{strategy.name}",
                 )
-            )
+                segments.append(
+                    SegmentRow(
+                        configuration_id=strategy.name,
+                        slice_name=name,
+                        start_session=start,
+                        end_session=end,
+                        start_date=chrono[start].session_date.isoformat(),
+                        end_date=chrono[end - 1].session_date.isoformat(),
+                        result=result,
+                    )
+                )
     return ExperimentData(
         trials=tuple(trials),
         segments=tuple(segments),
@@ -213,6 +235,14 @@ def run_experiment(
         chrono_starts=starts,
         slice_bounds=bounds,
     )
+
+
+def _profile_for(name: str, profiles: Mapping[str, AccountProfile] | None) -> AccountProfile:
+    if profiles is not None and name in profiles:
+        return profiles[name]
+    if name in gated_strategy_names():
+        return GATED_ACCOUNT
+    return _account()
 
 
 def _account():
@@ -241,6 +271,7 @@ def _label(
         cohort=scenario.cohort,
         dataset=scenario.dataset,
         assumptions_id=assumptions_id,
+        kind=scenario.kind,
         trial_id=result.trial_id,
         result=result,
     )

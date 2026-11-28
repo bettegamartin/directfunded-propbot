@@ -20,6 +20,7 @@ from research.synthetic.spec import (
     POLICY_SUMMARY,
     REPORT_ID,
     SCHEMA_SIMULATOR_VERSION,
+    frozen_config,
 )
 from research.synthetic.types import Snapshot
 
@@ -42,20 +43,20 @@ LIMITATIONS = (
     "USD is only the schema currency shape for invented units. It is not a funded-account currency claim.",
     "Payout meaning is simulated eligibility. A withdrawal in this model is not an actual cash payment.",
     "One initial account is modeled. Failure does not open a replacement and the activation fee is retained.",
-    "Bar extremes can breach the floor even when that print was not tradeable. Favorable wicks do not raise the floor.",
+    "Bar extremes can breach the floor. This report uses close-mark trailing, so favorable wicks do not raise the floor.",
     "Session flattening exits at the close. A persisting signal pays another entry cost on the next session open.",
     "Overlapping chronological starts share one path and are dependent. Repeated seeds are independent inventions.",
-    "Sampling error is unknown. Small trial counts stay high uncertainty and are not a confidence interval.",
+    "Schema 1.1 has no sampling-interval field. A generator-conditional interval is written beside this report.",
     "Ranking is a pipeline sanity check on invented paths. It is not evidence of an edge or a real payout.",
     "Schema 1.1 cannot hold one cohort alias twice inside one configuration, so cost stress is a second configuration.",
     "Trader net cash is the activation fee out plus simulated receipts. Execution costs reduce equity and are not invoiced again.",
 )
 
 
-def build_outputs(data: ExperimentData) -> dict[str, object]:
+def build_outputs(data: ExperimentData, report_id: str | None = None) -> dict[str, object]:
     """Return the JSON documents written by the command line."""
 
-    report = build_report(data.trials)
+    report = build_report(data.trials, report_id=report_id or REPORT_ID)
     return {
         "report": report,
         "paired": build_paired(data.trials),
@@ -66,7 +67,7 @@ def build_outputs(data: ExperimentData) -> dict[str, object]:
     }
 
 
-def build_report(trials: Sequence[LabeledTrial]) -> dict[str, Any]:
+def build_report(trials: Sequence[LabeledTrial], report_id: str | None = None) -> dict[str, Any]:
     grouped: dict[str, dict[str, list[LabeledTrial]]] = defaultdict(lambda: defaultdict(list))
     order: list[str] = []
     scenario_order: dict[str, list[str]] = defaultdict(list)
@@ -104,7 +105,7 @@ def build_report(trials: Sequence[LabeledTrial]) -> dict[str, Any]:
 
     return {
         "schema_version": "1.1",
-        "report_id": REPORT_ID,
+        "report_id": report_id or REPORT_ID,
         "currency": CURRENCY,
         "units": {"cash": CURRENCY, "time": "calendar_days", "probability": "fraction"},
         "payout_meaning": "simulated_eligibility",
@@ -169,6 +170,7 @@ def build_activity(trials: Sequence[LabeledTrial]) -> dict[str, Any]:
                 "mean_fills": sum(trial.result.fills for trial in bucket) / count,
                 "mean_round_trips": sum(trial.result.round_trips for trial in bucket) / count,
                 "mean_bars_in_market": sum(trial.result.bars_in_market for trial in bucket) / count,
+                "mean_contracts": sum(trial.result.contracts for trial in bucket) / count,
                 "failure_reasons": dict(sorted(reasons.items())),
             }
         )
@@ -278,6 +280,7 @@ def build_manifest(data: ExperimentData) -> dict[str, Any]:
         "pinned_validator_commit": "d67adfd4ba17b6567ea4c8fd0df53ec34c65fc1b",
         "parameters_frozen_in": "research/synthetic/spec.py",
         "parameter_search": "not_performed",
+        "frozen_config": frozen_config(),
         "chrono_start_sessions": list(data.chrono_starts),
         "trial_counts": counts,
         "path_digests": list(data.digests),

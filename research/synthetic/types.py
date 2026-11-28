@@ -81,6 +81,13 @@ class AccountProfile:
     falls. ``lock_at_start`` stops that ratchet at the starting balance.
     The activation fee is external cash. It is not deducted from equity.
     No replacement account is opened after failure.
+
+    ``trail_mark`` ``close`` ratchets the trailing floor from close equity only.
+    ``intraday`` may ratchet from the favorable extreme only after that bar's
+    adverse extreme has been tested against the prior floor. A gap through the
+    stop is not limited to ``stop_ticks``. ``retained_cushion`` is the currency
+    that a withdrawal must leave above the floor. ``risk_gate`` refuses an
+    added contract whose modeled stop risk does not fit in the remaining cushion.
     """
 
     name: str
@@ -101,14 +108,29 @@ class AccountProfile:
     stop_ticks: int
     max_contracts_per_symbol: int
     max_contracts_total: int
+    trail_mark: str = "close"
+    retained_cushion: int = 1
+    risk_gate: bool = False
 
     def __post_init__(self) -> None:
         if self.floor_mode not in {"static", "trailing"}:
             raise ValueError("floor_mode must be static or trailing")
+        if self.trail_mark not in {"close", "intraday"}:
+            raise ValueError("trail_mark must be close or intraday")
         if not 0 <= self.trader_split_percent <= 100:
             raise ValueError("trader split percent must be from 0 to 100")
         if self.drawdown < 0 or self.starting_equity <= self.drawdown:
             raise ValueError("drawdown must leave a positive static floor")
+        if self.retained_cushion < 1:
+            raise ValueError("retained_cushion must leave at least one currency unit above the floor")
+        if self.stop_ticks < 0 or self.daily_loss_limit < 0:
+            raise ValueError("stop and daily loss cannot be negative")
+        if self.max_contracts_per_symbol < 0 or self.max_contracts_total < 0:
+            raise ValueError("contract caps cannot be negative")
+        if not 0 <= self.consistency_ratio <= 1:
+            raise ValueError("consistency ratio must be from 0 to 1")
+        if not isinstance(self.risk_gate, bool):
+            raise ValueError("risk_gate must be a boolean")
 
 
 @dataclass(frozen=True)
@@ -163,3 +185,7 @@ class TrialResult:
     round_trips: int
     bars_in_market: int
     failure_reason: str | None
+    contracts: int = 0
+    max_gross_contracts: int = 0
+    start_session: int = 0
+    session_pnls: tuple[int, ...] = ()

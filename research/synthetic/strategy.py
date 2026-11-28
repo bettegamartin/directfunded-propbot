@@ -17,6 +17,7 @@ from research.synthetic.spec import (
     PRIMARY_SYMBOL,
     SECOND_SYMBOL,
     TREND_LOOKBACK,
+    VOL_ENTRY_TICKS,
 )
 from research.synthetic.types import Bar, StrategyView
 
@@ -100,8 +101,62 @@ class MeanReversion:
         return desired
 
 
+class VolAwareTrend(Trend):
+    """Trend that stays flat until a completed move clears a frozen size.
+
+    An open position is held while the sign still agrees, even if the move
+    later shrinks. A flip requires the same minimum move. The threshold is
+    not read from a future regime label.
+    """
+
+    def __init__(self, name: str, lookback: int, symbols: tuple[str, ...], minimum_move: int) -> None:
+        super().__init__(name, lookback, symbols)
+        if minimum_move < 1:
+            raise ValueError("minimum move must be positive")
+        self.minimum_move = minimum_move
+
+    def targets(self, history: Mapping[str, Sequence[Bar]], view: StrategyView) -> dict[str, int]:
+        desired = super().targets(history, view)
+        for symbol in self.symbols:
+            bars = history.get(symbol, ())
+            if len(bars) <= self.lookback:
+                desired[symbol] = 0
+                continue
+            delta = bars[-1].close_ticks - bars[-1 - self.lookback].close_ticks
+            current = view.quantity.get(symbol, 0)
+            if current == 0 and abs(delta) < self.minimum_move:
+                desired[symbol] = 0
+            elif current != 0 and _sign(delta) == _sign(current):
+                desired[symbol] = _sign(current)
+            elif current != 0 and abs(delta) < self.minimum_move:
+                desired[symbol] = 0
+        return desired
+
+
+def evaluation_strategies() -> tuple[NoTrade | Trend | Breakout | MeanReversion | VolAwareTrend, ...]:
+    """Controls plus the three predeclared risk treatments. Not fit on a result."""
+
+    primary = (PRIMARY_SYMBOL,)
+    both = (PRIMARY_SYMBOL, SECOND_SYMBOL)
+    return (
+        NoTrade(),
+        Breakout("breakout-n20", BREAKOUT_LENGTH, BREAKOUT_MAX_HOLD, primary),
+        MeanReversion("meanrev-l20", MEANREV_LOOKBACK, MEANREV_MAX_HOLD, primary),
+        Trend("trend-l20", TREND_LOOKBACK, primary),
+        Trend("diversify-l20", TREND_LOOKBACK, both),
+        Trend("trend-gated", TREND_LOOKBACK, primary),
+        Trend("diversify-gated", TREND_LOOKBACK, both),
+        VolAwareTrend("trend-vol", TREND_LOOKBACK, primary, VOL_ENTRY_TICKS),
+        VolAwareTrend("diversify-vol", TREND_LOOKBACK, both, VOL_ENTRY_TICKS),
+    )
+
+
+def gated_strategy_names() -> frozenset[str]:
+    return frozenset({"trend-gated", "diversify-gated", "trend-vol", "diversify-vol"})
+
+
 def frozen_strategies() -> tuple[NoTrade | Trend | Breakout | MeanReversion, ...]:
-    """The five candidates. Lookbacks are the short end of the public menu."""
+    """The five baseline candidates. Lookbacks are the short end of the public menu."""
 
     primary = (PRIMARY_SYMBOL,)
     return (
