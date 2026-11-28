@@ -329,7 +329,12 @@ def shadow_mean(
     commission: int = 2,
     slippage: int = 1,
 ) -> dict[str, float]:
-    """Next-open fill. Gross ignores costs. Net subtracts commission and slippage."""
+    """Deprecated diagnostic. The decision reads the bar and fills that bar's open.
+
+    That is lookahead, and a position can cross the session boundary. The
+    phase 8 shadow file was produced by this function. ``shadow_pending`` is
+    the corrected clock. Do not use this one for a new claim.
+    """
 
     history: list[Bar] = []
     position = 0
@@ -364,7 +369,11 @@ def shadow_mean(
 
 
 def martingale_shadow(seed: int, days: int = 60) -> dict[str, float]:
-    """Sign of the previous causal-martingale bar. Mean zero is the null check."""
+    """Deprecated. No terminal close, and a position can cross sessions.
+
+    ``martingale_pending`` marks the leftover position and flattens at the
+    session close. This copy stays so the phase 8 number can be reproduced.
+    """
 
     sessions = generate_causal("martingale", seed, days)
     history: list[Bar] = []
@@ -383,6 +392,157 @@ def martingale_shadow(seed: int, days: int = 60) -> dict[str, float]:
                 position = desired
             history.append(bar)
     return {"gross": float(gross)}
+
+
+def shadow_pending(
+    sessions: tuple[Session, ...],
+    strategy: object,
+    *,
+    tick_value: int,
+    commission: int,
+    slippage: int,
+    stop_ticks: int | None = None,
+    symbol: str = SYN_M,
+) -> dict[str, float]:
+    """Fill the target chosen on the previous completed bar.
+
+    The position is flat at each session close. A stop, when requested, exits
+    at the stop or at the open if the open is already through it. Gross is
+    price movement in the same integer unit as ``tick_value``. Net subtracts
+    commission and one tick of slippage on each fill.
+    """
+
+    history: dict[str, list[Bar]] = {}
+    pending = 0
+    position = 0
+    entry = 0
+    bars_open = 0
+    gross = 0
+    net = 0
+    trips = 0
+    stops = 0
+    for session in sessions:
+        series = session.bars[symbol]
+        for bar in series:
+            session_close = bar is series[-1]
+            if pending != position:
+                if position != 0:
+                    gross, net, trips = _exit_open(gross, net, trips, position, entry, bar.open_ticks, tick_value, commission, slippage)
+                if pending != 0:
+                    entry = bar.open_ticks
+                    net -= _fill_cost(pending, commission, slippage, tick_value)
+                    bars_open = 0
+                position = pending
+            if position != 0 and stop_ticks is not None:
+                stopped_at = _stop_fill(position, entry, bar, stop_ticks)
+                if stopped_at is not None:
+                    gross, net, trips = _exit_open(gross, net, trips, position, entry, stopped_at, tick_value, commission, slippage)
+                    position = 0
+                    pending = 0
+                    stops += 1
+                    bars_open = 0
+            if session_close or bar.bar_index == LAST_BAR:
+                if position != 0:
+                    gross, net, trips = _exit_open(gross, net, trips, position, entry, bar.close_ticks, tick_value, commission, slippage)
+                position = 0
+                pending = 0
+                bars_open = 0
+                history.setdefault(symbol, []).append(bar)
+                continue
+            history.setdefault(symbol, []).append(bar)
+            if position != 0:
+                bars_open += 1
+            view = StrategyView({symbol: position}, {symbol: bars_open})
+            desired = strategy.targets(history, view).get(symbol, 0)
+            pending = desired
+    if position != 0:
+        last = history[symbol][-1]
+        gross, net, trips = _exit_open(gross, net, trips, position, entry, last.close_ticks, tick_value, commission, slippage)
+    return {
+        "gross": float(gross),
+        "net": float(net),
+        "round_trips": float(trips),
+        "stops": float(stops),
+        "per_contract_gross": float(gross),
+        "per_contract_net": float(net),
+    }
+
+
+def martingale_pending(seed: int, days: int = 60, tick_value: int = 5) -> dict[str, float]:
+    """Sign of a completed bar, filled on the next open, flat at the session close.
+
+    ``gross_ticks`` is the price change. ``gross`` multiplies by ``tick_value``
+    so the currency unit is explicit. The causal martingale uses SYN-A, whose
+    tick value is 5. The leftover position is marked at the last close.
+    """
+
+    sessions = generate_causal("martingale", seed, days)
+    pending = 0
+    position = 0
+    entry = 0
+    gross_ticks = 0
+    for session in sessions:
+        bars = session.bars["SYN-A"]
+        for bar in bars:
+            if pending != position:
+                if position != 0:
+                    gross_ticks += position * (bar.open_ticks - entry)
+                if pending != 0:
+                    entry = bar.open_ticks
+                position = pending
+            if bar.bar_index == len(bars) - 1:
+                if position != 0:
+                    gross_ticks += position * (bar.close_ticks - entry)
+                position = 0
+                pending = 0
+                continue
+            pending = _sign(bar.close_ticks - bar.open_ticks)
+    if position != 0:
+        last = sessions[-1].bars["SYN-A"][-1]
+        gross_ticks += position * (last.close_ticks - entry)
+        position = 0
+    return {
+        "gross_ticks": float(gross_ticks),
+        "gross": float(gross_ticks * tick_value),
+        "open_at_end": float(position),
+    }
+
+
+def _exit_open(
+    gross: int,
+    net: int,
+    trips: int,
+    position: int,
+    entry: int,
+    exit_ticks: int,
+    tick_value: int,
+    commission: int,
+    slippage: int,
+) -> tuple[int, int, int]:
+    move = exit_ticks - entry
+    gross += position * move * tick_value
+    net += position * move * tick_value - _fill_cost(position, commission, slippage, tick_value)
+    return gross, net, trips + 1
+
+
+def _fill_cost(quantity: int, commission: int, slippage: int, tick_value: int) -> int:
+    return abs(quantity) * (commission + slippage * tick_value)
+
+
+def _stop_fill(position: int, entry: int, bar: Bar, stop_ticks: int) -> int | None:
+    if position > 0:
+        stop = entry - stop_ticks
+        if bar.open_ticks <= stop:
+            return bar.open_ticks
+        if bar.low_ticks <= stop:
+            return stop
+        return None
+    stop = entry + stop_ticks
+    if bar.open_ticks >= stop:
+        return bar.open_ticks
+    if bar.high_ticks >= stop:
+        return stop
+    return None
 
 
 def _shadow_desired(rule: str, history: list[Bar]) -> int:

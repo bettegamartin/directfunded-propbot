@@ -131,6 +131,8 @@ def run_experiment(
     market_for=None,
     assumptions_override: str | None = None,
     instruments: Mapping[str, object] | None = None,
+    base_cost: CostModel | None = None,
+    assumptions_for_cost: Mapping[int, str] | None = None,
 ) -> ExperimentData:
     """Execute one frozen plan. Tests may pass a shorter seed list.
 
@@ -168,14 +170,17 @@ def run_experiment(
     for strategy in chosen:
         profile = _profile_for(strategy.name, profiles)
         for multiplier in cost_multipliers:
-            cost = _cost(multiplier)
-            assumptions_id = (
-                assumptions_override
-                if assumptions_override is not None and multiplier == 1
-                else ASSUMPTIONS_BASE
-                if multiplier == 1
-                else ASSUMPTIONS_COST2X
-            )
+            cost = _cost(multiplier, base_cost)
+            if assumptions_for_cost is not None:
+                assumptions_id = assumptions_for_cost[multiplier]
+            else:
+                assumptions_id = (
+                    assumptions_override
+                    if assumptions_override is not None and multiplier == 1
+                    else ASSUMPTIONS_BASE
+                    if multiplier == 1
+                    else ASSUMPTIONS_COST2X
+                )
             configuration_id = strategy.name if multiplier == 1 else f"{strategy.name}-cost2x"
             for scenario in chosen_scenarios:
                 evidence = "stress" if multiplier != 1 else scenario.evidence_class
@@ -268,10 +273,11 @@ def _account():
     return ACCOUNT
 
 
-def _cost(multiplier: int) -> CostModel:
+def _cost(multiplier: int, base_cost: CostModel | None = None) -> CostModel:
+    base = BASE_COST if base_cost is None else base_cost
     if multiplier == 1:
-        return BASE_COST
-    return BASE_COST.scaled(multiplier, "cost2x")
+        return base
+    return base.scaled(multiplier, "cost2x")
 
 
 def _label(

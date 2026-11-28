@@ -1,0 +1,66 @@
+{
+  "qualified_as_real_strategy": false,
+  "research_leads": [],
+  "rows": [
+    {
+      "configuration_id": "late-m30",
+      "status": "not_yet",
+      "matching_world": "late-weak",
+      "matching_net_trading_pnl": 2085.9375,
+      "null_net_trading_pnl": -15523.2421875,
+      "adverse_net_trading_pnl": -15523.2421875,
+      "matching_net_trading_pnl_cost2x": -23659.1796875,
+      "control_net_trading_pnl": 89756.25,
+      "note": "Opening half-hour versus the last half-hour."
+    },
+    {
+      "configuration_id": "gap-hold",
+      "status": "not_yet",
+      "matching_world": "gap-persist",
+      "matching_net_trading_pnl": 9364.453125,
+      "null_net_trading_pnl": 5142.96875,
+      "adverse_net_trading_pnl": 9364.453125,
+      "matching_net_trading_pnl_cost2x": -19175.1953125,
+      "control_net_trading_pnl": 9364.453125,
+      "note": "Hold the fade on a mixture of fill, zero, and continuation."
+    },
+    {
+      "configuration_id": "trend-break",
+      "status": "not_yet",
+      "matching_world": "trend-weak",
+      "matching_net_trading_pnl": 4404.4921875,
+      "null_net_trading_pnl": 315.625,
+      "adverse_net_trading_pnl": 35223.828125,
+      "matching_net_trading_pnl_cost2x": -12879.4921875,
+      "control_net_trading_pnl": 93992.1875,
+      "note": "Compressed prior session, then one delayed break."
+    },
+    {
+      "configuration_id": "orb-hold",
+      "status": "not_yet",
+      "matching_world": "orb-weak",
+      "matching_net_trading_pnl": 31644.3359375,
+      "null_net_trading_pnl": -5066.796875,
+      "adverse_net_trading_pnl": 23663.28125,
+      "matching_net_trading_pnl_cost2x": -12887.109375,
+      "control_net_trading_pnl": 31644.3359375,
+      "note": "Opening range with a longer hold and a cost-sized target."
+    },
+    {
+      "configuration_id": "switch",
+      "status": "not_yet",
+      "matching_world": "gap-persist",
+      "matching_net_trading_pnl": -464.6484375,
+      "null_net_trading_pnl": -696.484375,
+      "adverse_net_trading_pnl": -696.484375,
+      "matching_net_trading_pnl_cost2x": -26540.625,
+      "control_net_trading_pnl": -464.6484375,
+      "note": "Prior session chooses fade or break. No generator label."
+    }
+  ],
+  "futureify_cap": "unknown",
+  "futureify_second_cycle": "unknown",
+  "tradeify_ten_second_gate": "unevaluable",
+  "tradeify_micro_cap": 10,
+  "note": "A research lead is a conditional synthetic result, not a market edge and not a payment. Scaling multiplies price and cost. It does not create the edge. Futureify's contract cap and second payout cycle are unknown. The Tradeify 10-second gate is not measured."
+}

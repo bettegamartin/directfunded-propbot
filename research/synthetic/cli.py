@@ -50,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     session.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/session"))
     rth = commands.add_parser("rth", help="run the 13-bar half-hour study")
     rth.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/rth"))
+    book = commands.add_parser("book", help="run the cents size and regime study")
+    book.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/book"))
     args = parser.parse_args(argv)
     if args.command == "run":
         return _run(args.output_dir)
@@ -67,6 +69,8 @@ def main(argv: list[str] | None = None) -> int:
         return _session(args.output_dir)
     if args.command == "rth":
         return _rth(args.output_dir)
+    if args.command == "book":
+        return _book(args.output_dir)
     return 2
 
 
@@ -1171,6 +1175,312 @@ def _rth_limitations() -> tuple[str, ...]:
         "Free minute history is one trailing year. A two-year split does not fit that entitlement.",
         "This ordering is not a market edge, a strategy promotion, or a reason to buy an account.",
         "USD is only the schema currency shape.",
+    )
+
+
+def _book(output_dir: Path) -> int:
+    """Cents book. The phase 8 RTH outputs are not rewritten."""
+
+    from research.synthetic.book import (
+        BOOK_CENTS,
+        CENTS_COST,
+        DEV_FAMILIES,
+        EVAL_FAMILIES,
+        MICRO_CENTS,
+        MINI_EQUIVALENT_TICK_CENTS,
+        SHORTLIST,
+        SIZE_GRID,
+        TRADEIFY_MICRO_CAP,
+        WIDE_CENTS,
+        WIDE_COST,
+        book_rank,
+        book_strategies,
+        cents_account,
+        full_pins,
+        generate_book,
+        paired_provider,
+        sized,
+    )
+    from research.synthetic.rth import martingale_pending, shadow_mean, shadow_pending
+    from research.synthetic.spec import (
+        ASSUMPTIONS_BOOK,
+        ASSUMPTIONS_BOOK_2X,
+        BOOK_DEV_SEEDS,
+        BOOK_EVAL_SEEDS,
+        BOOK_POLICY_SEEDS,
+        BOOK_SIZE_SEEDS,
+    )
+
+    def market_for(kind: str, seed: int, days: int):
+        return generate_book(kind, seed, days)
+
+    def scenarios(prefix: str, models: tuple[str, ...]) -> tuple:
+        spec = __import__("research.synthetic.experiment", fromlist=["ScenarioSpec"]).ScenarioSpec
+        return tuple(
+            spec(
+                model,
+                model,
+                "stress" if model in {"flat", "trend-inverted", "orb-inverted"} else "synthetic",
+                f"cohort-{prefix}-{model}",
+                f"dataset-{prefix}-{model}",
+                "repeat",
+            )
+            for model in models
+        )
+
+    instruments = {MICRO_CENTS.symbol: MICRO_CENTS, BOOK_CENTS.symbol: BOOK_CENTS}
+    rules = book_strategies()
+    gated = cents_account(risk_gate=True)
+    profiles = {rule.name: gated for rule in rules}
+    assumptions = {1: ASSUMPTIONS_BOOK, 2: ASSUMPTIONS_BOOK_2X}
+    output_dir.mkdir(parents=True, exist_ok=True)
+    plans = (
+        ("development", "synthetic-book-dev", BOOK_DEV_SEEDS, DEV_FAMILIES, (1,)),
+        ("evaluation", "synthetic-book-eval", BOOK_EVAL_SEEDS, EVAL_FAMILIES, (1, 2)),
+    )
+    eval_rows: list[dict[str, object]] = []
+    for name, report_id, seeds, models, costs in plans:
+        data = run_experiment(
+            seeds=seeds,
+            strategies=rules,
+            profiles=profiles,
+            scenarios=scenarios(name, models),
+            include_chrono=False,
+            cost_multipliers=costs,
+            market_for=market_for,
+            assumptions_for_cost=assumptions,
+            instruments=instruments,
+            base_cost=CENTS_COST,
+        )
+        if not _write_book(output_dir / name, report_id, data):
+            return 1
+        if name == "evaluation":
+            eval_rows = _rth_rows(data.trials)
+    rank = book_rank(eval_rows)
+    (output_dir / "research_gate.json").write_text(dump_json(rank), encoding="utf-8")
+    for row in rank["rows"]:
+        match = row["matching_net_trading_pnl"]
+        null = row["null_net_trading_pnl"]
+        doubled = row["matching_net_trading_pnl_cost2x"]
+        sys.stdout.write(
+            f"{row['configuration_id']} {row['status']} "
+            f"flat={null} match={match} x2={doubled}\n"
+        )
+    _book_shadow(output_dir, BOOK_EVAL_SEEDS[:32], rules, shadow_pending, shadow_mean, martingale_pending, generate_book, full_pins)
+    _book_sizes(output_dir, market_for, rules, instruments, scenarios, gated, assumptions, sized)
+    _book_provider(output_dir, market_for, rules, instruments, scenarios, assumptions, sized, paired_provider)
+    _book_wide(output_dir, market_for, rules, scenarios, sized, paired_provider, WIDE_CENTS, WIDE_COST, MINI_EQUIVALENT_TICK_CENTS)
+    (output_dir / "shortlist.json").write_text(
+        dump_json({"frozen": SHORTLIST, "rank": rank, "paths": {"evaluation": len(BOOK_EVAL_SEEDS), "size": len(BOOK_SIZE_SEEDS), "provider": len(BOOK_POLICY_SEEDS)}}),
+        encoding="utf-8",
+    )
+    del TRADEIFY_MICRO_CAP, SIZE_GRID
+    return 0
+
+
+def _write_book(folder: Path, report_id: str, data: object) -> bool:
+    documents = build_outputs(
+        data,
+        report_id=report_id,
+        limitations=_book_limitations(),
+        policy_summary=(
+            "Cents book. One dollar is 100 cents. The schema code USD is that cent unit. "
+            "Null losses are expected. A receipt is not a payment."
+        ),
+    )
+    folder.mkdir(parents=True, exist_ok=True)
+    for doc_name, payload in documents.items():
+        (folder / f"{doc_name}.json").write_text(dump_json(payload), encoding="utf-8")
+    (folder / "book_diagnosis.json").write_text(dump_json({"rows": _rth_rows(data.trials)}), encoding="utf-8")
+    errors = validate_report(documents["report"])
+    if errors:
+        for error in errors[:8]:
+            sys.stdout.write(f"- {error}\n")
+        return False
+    sys.stdout.write(f"valid schema_version=1.1 report_id={documents['report']['report_id']}\n")
+    return True
+
+
+def _book_shadow(output_dir, seeds, rules, shadow_pending, shadow_mean, martingale_pending, generate_book, full_pins) -> None:
+    from research.synthetic.book import EVAL_FAMILIES, MICRO_TICK_CENTS, COMMISSION_CENTS, STOP_TICKS
+
+    pins = 0
+    rows = []
+    for index, seed in enumerate(seeds):
+        if index < 8:
+            pins += full_pins("flat", seed, 180)
+        for family in EVAL_FAMILIES:
+            sessions = generate_book(family, seed, 180)
+            for rule in rules:
+                if rule.name == "no-trade":
+                    continue
+                plain = shadow_pending(sessions, rule, tick_value=MICRO_TICK_CENTS, commission=COMMISSION_CENTS, slippage=1)
+                stopped = shadow_pending(
+                    sessions, rule, tick_value=MICRO_TICK_CENTS, commission=COMMISSION_CENTS, slippage=1, stop_ticks=STOP_TICKS
+                )
+                rows.append(
+                    {
+                        "family": family,
+                        "rule": rule.name,
+                        "gross": plain["per_contract_gross"],
+                        "net": plain["per_contract_net"],
+                        "stopped_net": stopped["per_contract_net"],
+                        "stops": stopped["stops"],
+                    }
+                )
+    sample = generate_book("flat", seeds[0], 30)
+    late = next(rule for rule in rules if rule.name == "late-m30")
+    deprecated = shadow_mean(sample, "late-m30", tick_value=MICRO_TICK_CENTS, commission=COMMISSION_CENTS)
+    corrected = shadow_pending(sample, late, tick_value=MICRO_TICK_CENTS, commission=COMMISSION_CENTS, slippage=1)
+    martingale = [martingale_pending(seed, days=60, tick_value=5) for seed in seeds[:32]]
+    summary = {
+        "paths": len(seeds),
+        "price_floor_pins_full_horizon_flat_8": pins,
+        "deprecated_flat_30d_gross": deprecated["gross"],
+        "corrected_flat_30d_gross": corrected["gross"],
+        "martingale_gross_ticks_mean": _mean([row["gross_ticks"] for row in martingale]),
+        "martingale_open_at_end_max": max(row["open_at_end"] for row in martingale),
+        "rules": [],
+    }
+    for rule in rules:
+        if rule.name == "no-trade":
+            continue
+        for family in ("flat", "late-weak", "late-strong", "trend-weak", "trend-inverted", "orb-weak", "orb-inverted", "gap-persist"):
+            chosen = [row for row in rows if row["rule"] == rule.name and row["family"] == family]
+            summary["rules"].append(
+                {
+                    "rule": rule.name,
+                    "family": family,
+                    "per_contract_gross": _mean([row["gross"] for row in chosen]),
+                    "per_contract_net": _mean([row["net"] for row in chosen]),
+                    "per_contract_net_with_stop": _mean([row["stopped_net"] for row in chosen]),
+                    "scaled_by_4_no_gate": _mean([row["net"] for row in chosen]) * 4,
+                    "scaled_by_6_no_gate": _mean([row["net"] for row in chosen]) * 6,
+                }
+            )
+    (output_dir / "shadow.json").write_text(dump_json(summary), encoding="utf-8")
+    sys.stdout.write(f"shadow paths={len(seeds)} flat_pins={pins}\n")
+
+
+def _book_sizes(output_dir, market_for, rules, instruments, scenarios, gated, assumptions, sized) -> None:
+    from research.synthetic.book import CENTS_COST, DEV_FAMILIES
+    from research.synthetic.spec import BOOK_SIZE_SEEDS
+
+    traders = [rule for rule in rules if rule.name != "no-trade"]
+    flat = [rule for rule in rules if rule.name == "no-trade"]
+    strategies = flat + [sized(rule, count) for rule in traders for count in (1, 2, 4, 6)]
+    profiles = {strategy.name: gated for strategy in strategies}
+    data = run_experiment(
+        seeds=BOOK_SIZE_SEEDS,
+        strategies=strategies,
+        profiles=profiles,
+        scenarios=scenarios("size", DEV_FAMILIES),
+        include_chrono=False,
+        cost_multipliers=(1,),
+        market_for=market_for,
+        assumptions_for_cost=assumptions,
+        instruments=instruments,
+        base_cost=CENTS_COST,
+    )
+    if not _write_book(output_dir / "size", "synthetic-book-size", data):
+        raise RuntimeError("size report failed validation")
+    open_gate = cents_account_open()
+    contrast = flat + [sized(rule, count) for rule in traders for count in (1, 6)]
+    profiles = {strategy.name: open_gate for strategy in contrast}
+    data = run_experiment(
+        seeds=BOOK_SIZE_SEEDS,
+        strategies=contrast,
+        profiles=profiles,
+        scenarios=scenarios("size-open", ("flat", "trend-weak")),
+        include_chrono=False,
+        cost_multipliers=(1,),
+        market_for=market_for,
+        assumptions_for_cost=assumptions,
+        instruments=instruments,
+        base_cost=CENTS_COST,
+    )
+    if not _write_book(output_dir / "size-open", "synthetic-book-size-open", data):
+        raise RuntimeError("open size report failed validation")
+
+
+def cents_account_open():
+    from research.synthetic.book import cents_account
+
+    return cents_account(risk_gate=False)
+
+
+def _book_provider(output_dir, market_for, rules, instruments, scenarios, assumptions, sized, paired_provider) -> None:
+    from research.synthetic.book import CENTS_COST, TRADEIFY_MICRO_CAP
+    from research.synthetic.spec import BOOK_POLICY_SEEDS
+
+    models = ("flat", "late-strong", "trend-weak")
+    for label, cap in (("tradeify", TRADEIFY_MICRO_CAP), ("futureify", 6)):
+        plain, gated = paired_provider(label, cap)
+        for mode, profile in (("unchanged", plain), ("cushion", gated)):
+            traders = [rule for rule in rules if rule.name != "no-trade"]
+            strategies = [rule for rule in rules if rule.name == "no-trade"] + [
+                sized(rule, count) for rule in traders for count in (1, 4)
+            ]
+            profiles = {strategy.name: profile for strategy in strategies}
+            data = run_experiment(
+                seeds=BOOK_POLICY_SEEDS,
+                strategies=strategies,
+                profiles=profiles,
+                scenarios=scenarios(f"{label}-{mode}", models),
+                include_chrono=False,
+                cost_multipliers=(1, 2),
+                market_for=market_for,
+                assumptions_for_cost=assumptions,
+                instruments=instruments,
+                base_cost=CENTS_COST,
+            )
+            folder = output_dir / "provider" / label / mode
+            if not _write_book(folder, f"synthetic-book-{label}-{mode}", data):
+                raise RuntimeError(f"provider report failed {label} {mode}")
+
+
+def _book_wide(output_dir, market_for, rules, scenarios, sized, paired_provider, wide, wide_cost, tick) -> None:
+    from research.synthetic.book import BOOK_CENTS
+    from dataclasses import replace
+
+    from research.synthetic.spec import BOOK_POLICY_SEEDS
+    from research.synthetic.types import Instrument
+
+    wide_book = Instrument(BOOK_CENTS.symbol, 1.0, tick, "USD", BOOK_CENTS.session_label, "Wide book partner at the mini-equivalent tick. Not a listed contract.")
+    plain, _gated = paired_provider("tradeify", 10)
+    traders = [rule for rule in rules if rule.name != "no-trade"]
+    strategies = [rule for rule in rules if rule.name == "no-trade"] + [
+        sized(rule, count) for rule in traders for count in (1, 4)
+    ]
+    gated = replace(plain, risk_gate=True, name=plain.name + "-wide-gate")
+    data = run_experiment(
+        seeds=BOOK_POLICY_SEEDS[:32],
+        strategies=strategies,
+        profiles={strategy.name: gated for strategy in strategies},
+        scenarios=scenarios("wide", ("flat", "trend-weak")),
+        include_chrono=False,
+        cost_multipliers=(1,),
+        market_for=market_for,
+        assumptions_for_cost={1: "assumptions-book-wide-v1"},
+        instruments={wide.symbol: wide, wide_book.symbol: wide_book},
+        base_cost=wide_cost,
+    )
+    if not _write_book(output_dir / "wide", "synthetic-book-wide", data):
+        raise RuntimeError("wide report failed validation")
+
+
+def _book_limitations() -> tuple[str, ...]:
+    return (
+        "Every integer in this book is one cent. The schema currency code stays USD and is not a dollar claim.",
+        "SYN-M is 125 cents per tick, an invented micro-like unit. It is not MES. The 1250-cent book is ten such ticks and is not a listed mini.",
+        "Orders fill on the next open. The session ends flat. The deprecated shadow, which fills the bar it reads, is not used for these ranks.",
+        "Sizes 1, 2, 4, and 6 were frozen. Tradeify's quoted cap is 10 micro equivalents. Futureify's cap is unknown and is not set to 10.",
+        "The same 8-tick stop is used with the gate on and off. A null loss is expected. Scaling does not create an edge.",
+        "The strong and inverted regimes were withheld from development. They are controls, not a fitted market.",
+        "A model receipt is a simulated withdrawal option, not a provider payment. The 10-second gate is unevaluable.",
+        "Futureify's second payout cycle is unknown. Refusing a second request is not a probability of zero.",
+        "Free minute history is one trailing year. No file was downloaded and no paper order was sent.",
+        "This ordering is a research lead at most. It is not a market edge and not a reason to buy an account.",
     )
 
 

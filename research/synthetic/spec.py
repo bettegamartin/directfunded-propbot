@@ -51,6 +51,11 @@ RTH_DEV_SEEDS = tuple(range(86_000_001, 86_000_017))
 RTH_EVAL_SEEDS = tuple(range(87_000_001, 87_000_257))
 RTH_POLICY_SEEDS = tuple(range(88_000_001, 88_000_065))
 RTH_SHADOW_SEEDS = tuple(range(89_000_001, 89_000_033))
+# Cents book. Disjoint from the phase 8 RTH seeds.
+BOOK_DEV_SEEDS = tuple(range(90_000_001, 90_000_017))
+BOOK_EVAL_SEEDS = tuple(range(91_000_001, 91_000_129))
+BOOK_SIZE_SEEDS = tuple(range(92_000_001, 92_000_065))
+BOOK_POLICY_SEEDS = tuple(range(93_000_001, 93_000_065))
 CHRONO_STRIDE = 15
 # Enter a fresh trend only when the completed lookback move is at least this
 # many ticks. Chosen before any development result. Not a fitted threshold.
@@ -172,6 +177,8 @@ ASSUMPTIONS_TRADEIFY = "assumptions-tradeify-25k-v1"
 ASSUMPTIONS_FUTUREIFY = "assumptions-futureify-25k-v1"
 ASSUMPTIONS_SESSION = "assumptions-session-v1"
 ASSUMPTIONS_RTH = "assumptions-rth-v1"
+ASSUMPTIONS_BOOK = "assumptions-book-v1"
+ASSUMPTIONS_BOOK_2X = "assumptions-book-cost2x-v1"
 ASSUMPTIONS_TEXT = {
     ASSUMPTIONS_BASE: (
         "Corrected walker: commission and slippage are charged per contract. "
@@ -202,6 +209,19 @@ ASSUMPTIONS_TEXT = {
         "Thirteen 30-minute buckets. The first and the last are each one half-hour. "
         "SYN-M is an invented micro-like unit, one currency unit per tick, not MES. "
         "A null loss is expected. Provider cash is a conditional model, not a payment."
+    ),
+    ASSUMPTIONS_BOOK: (
+        "Every integer is one cent. One dollar is 100 cents. The schema code stays USD. "
+        "SYN-M here is 125 cents per tick, an invented micro-like unit, not MES. "
+        "A null loss is expected. Scaling does not create an edge."
+    ),
+    ASSUMPTIONS_BOOK_2X: (
+        "Cents book with doubled commission and slippage. The activation fee stays "
+        "10000 cents. Tick value stays 125 cents. A null loss is expected."
+    ),
+    "assumptions-book-wide-v1": (
+        "Wide book. Tick value is 1250 cents, ten micro ticks. Commission is 500 cents "
+        "per fill. Not a listed mini. The schema code USD is the cent unit."
     ),
 }
 

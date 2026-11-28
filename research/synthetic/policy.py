@@ -225,12 +225,42 @@ def futureify_conditional_spec() -> PolicySpec:
     )
 
 
+def cents_spec(spec: PolicySpec) -> PolicySpec:
+    """Same quoted rules, with every dollar stored as 100 cents.
+
+    This does not add a provider rule. The original spec is unchanged.
+    """
+
+    return PolicySpec(
+        policy_id=f"{spec.policy_id}-cents",
+        listed_fee=spec.listed_fee * 100,
+        split_percent=spec.split_percent,
+        request_gross=spec.request_gross * 100,
+        request_basis=spec.request_basis,
+        goals=tuple(goal * 100 for goal in spec.goals),
+        consistency_millionths=spec.consistency_millionths,
+        profit_basis=spec.profit_basis,
+        reset_cycle=spec.reset_cycle,
+        subsequent=spec.subsequent,
+        lock_balance=spec.lock_balance * 100,
+        lock_floor=spec.lock_floor * 100,
+        lock_on=spec.lock_on,
+        inactivity=spec.inactivity,
+        assumptions=spec.assumptions + (
+            "Every quoted dollar in this copy is 100 cents. No rule was added.",
+        ),
+    )
+
+
 def spec_for(policy_id: str) -> PolicySpec:
     specs = {
         tradeify_spec().policy_id: tradeify_spec(),
         futureify_spec().policy_id: futureify_spec(),
         futureify_conditional_spec().policy_id: futureify_conditional_spec(),
     }
+    for base in (tradeify_spec(), futureify_spec()):
+        scaled = cents_spec(base)
+        specs[scaled.policy_id] = scaled
     if policy_id not in specs:
         raise KeyError(policy_id)
     return specs[policy_id]

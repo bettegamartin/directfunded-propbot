@@ -388,4 +388,37 @@ python3 -m research.synthetic accept
 
 Acceptance after this run: 92 synthetic tests and 29 checker tests. The rth command had already validated `synthetic-rth-dev` and `synthetic-rth-eval`.
 
+## Ninth iteration
+
+The phase 8 files stay in `research/synthetic/output/rth/`. Its shadow read a bar and filled that same bar's open, and a position could cross the session. That function is now marked deprecated. `shadow_pending` fills the target from the previous completed bar and is flat at the session close. A hand fixture of a 4-tick move at 125 cents per tick is 500 cents gross and 150 cents net. The same path with an 8-tick stop is -1000 cents gross. The old shadow is not used for the ranks below.
+
+Every integer in this book is one cent. One dollar is 100. The schema code remains USD because the checker requires a three-letter code. SYN-M is 125 cents per tick, an invented micro-like unit, not MES. A second book uses 1250 cents per tick, ten of those ticks, and is not a listed mini. Commission is 50 cents per micro fill and 500 cents on the wide book. Sizes 1, 2, 4, and 6 were frozen. Tradeify's quoted cap is 10 micro equivalents. Futureify's cap is unknown, so that profile uses 6 only as the study grid.
+
+The old mixed family was not changed. The new regimes are separate: a flat martingale, a persistent weak or strong drift, an inverted continuation, an opening-range drift, and a Markov gap mixture that includes zero and adverse fills. Development seeds `90000001`–`90000016` did not include the strong or inverted controls. Evaluation is 128 paths, not 256. The shadow is 32 paths. The size and provider slices are 64 paths. The wide book is 32.
+
+On 128 paths at one micro, mean net trading pnl in cents, with the generator interval:
+
+| Rule | Flat | Matching world | Strong control | Doubled cost on the match |
+| --- | ---: | ---: | ---: | ---: |
+| late-m30 | -15523 [-17041, -14005] | late-weak +2086 [465, 3706] | +89756 [87378, 92134] | -23659 |
+| gap-hold | +5143 [1114, 9171] | gap-persist +9364 [5638, 13091] | | -19175 |
+| trend-break | +316 [-2830, 3462] | trend-weak +4404 [1807, 7002] | +93992, and +74104 at doubled cost | -12879 |
+| orb-hold | -5067 [-7645, -2489] | orb-weak +31644 [28873, 34416] | | -12887 |
+| switch | -696 [-3628, 2235] | gap-persist -465 | | -26541 |
+
+Every median net cash at one micro is -10000 cents, the fee. No rule is a research lead. The doubled-cost test removes the weak results. The corrected shadow, with no stop, puts `gap-hold` on the flat world at about -10067 cents per contract. The same shadow with the 8-tick stop is about +4213. The account's positive null is the stop, not the signal. `orb-hold` on the inverted world is negative without the stop and positive with it. Full-horizon price-floor pins on eight flat paths are 0. A causal-martingale sign rule ends flat, and its mean gross is about 3 ticks.
+
+Size does not create the edge. On 64 paths, `late-m30` per contract stays about -14015 cents on the flat world at 1, 2, 4, and 6. The gate-off profile is within a few hundred cents of the gate-on profile, so six micros do not use the cushion. Six micros on the weak effect produce 4 first payouts out of 64 and a mean net cash of -5589 cents. The median is still -10000. Six micros of `gap-hold` on the flat world produce a mean net cash of +35838 cents and 24 first payouts. That is the stop, scaled. It is not a signal.
+
+On the Tradeify cents profile, one micro of `late-m30` on the strong control makes about 91937 cents and pays nothing. Four micros make about 367747 cents. All 64 paths pay, the mean receipt count is 2.69, and mean net cash is 207375 cents. Doubled costs leave 49 repeats and 12 failures. The same stop with the cushion gate cuts that to one receipt, mean net cash 55500 cents, and no repeat. Futureify pays once, mean net cash 50500 cents, and refuses the unknown second cycle. After that receipt the cushion gate leaves many of those paths idle, and the inactivity rule then closes them. The wide 1250-cent book asks for four contracts and is filled as one: the x1 and x4 `late-m30` results match. None of these receipts is a payment. The strong control is a planted coefficient of 0.8, not a market.
+
+No finalist. The useful gap is not another threshold. `late-m30` is the empirical pilot because the null is negative, the weak effect is small and dies at doubled cost, and the strong control is signed in the no-stop shadow. `trend-break` is the second pilot only where a compression state is actually present; its weak result dies at doubled cost, and the account stop makes the inverted world look profitable. Do not scale `gap-hold`. A later free-data check, not run, stays inside one trailing minute year: six months, then three, then three. That sample cannot separate a weak half-hour effect from costs. No file was downloaded and no paper order was sent.
+
+```bash
+python3 -m research.synthetic book --output-dir research/synthetic/output/book
+python3 -m research.synthetic accept
+```
+
+Acceptance after this run: 99 synthetic tests and 29 checker tests. The book command validated the development, evaluation, size, provider, and wide reports.
+
 
