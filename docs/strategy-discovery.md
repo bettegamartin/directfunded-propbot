@@ -308,7 +308,7 @@ Map fields by the adapter steps in `docs/evidence-contract.md` at the pinned com
 Paste the following as one local Cursor task in the private workspace that already holds the simulator. Included usage only. No extra agents.
 
 ```text
-Execute the first local run of the public strategy-discovery protocol for direct-funded research. Read docs/strategy-discovery.md from git commit on branch cursor/strategy-discovery-protocol-bfae in the public repository bettegamartin/directfunded-propbot (the draft pull request for issue 5). Follow that file. Do not merge it, and do not merge PR 4.
+Execute the first local run of the public strategy-discovery protocol for direct-funded research. Read docs/strategy-discovery.md at the head of branch cursor/strategy-discovery-protocol-bfae in the public repository bettegamartin/directfunded-propbot (the draft pull request for issue 5). Follow that file. Do not merge it, and do not merge PR 4.
 
 Work only in the private research workspace. Use the existing feasibility simulator. Do not reimplement it, do not modify the public repository, and do not copy bars, account ids, paths, or results into the public repository.
 
