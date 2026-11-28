@@ -1,0 +1,51 @@
+{
+  "schema_version": "2.0",
+  "report_id": "bad id",
+  "currency": "usd",
+  "units": {
+    "cash": "usd",
+    "time": "days",
+    "probability": "percent"
+  },
+  "payout_meaning": "live_payout",
+  "fee_replacement_policy": {
+    "policy_id": "Bad_Policy",
+    "summary": "fee",
+    "fee_disposition": "maybe",
+    "replacement_offered": {
+      "status": "known",
+      "value": 1
+    }
+  },
+  "provenance": {
+    "data_origin": "live_feed",
+    "live_evidence": true,
+    "uncertainty": "none",
+    "actual_payment_scope": "live",
+    "limitations": []
+  },
+  "configurations": [
+    {
+      "configuration_id": "../acct",
+      "scenarios": [
+        {
+          "scenario_name": "Live Results",
+          "evidence_class": "live",
+          "horizons": [
+            {
+              "horizon_days": 45,
+              "trial_count": true,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": -1,
+                  "probability": 1.2
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

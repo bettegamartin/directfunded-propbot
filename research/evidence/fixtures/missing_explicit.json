@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "report_id": "synth-missing-explicit",
+  "currency": "USD",
+  "units": {
+    "cash": "USD",
+    "time": "calendar_days",
+    "probability": "fraction"
+  },
+  "payout_meaning": "simulated_eligibility",
+  "fee_replacement_policy": {
+    "policy_id": "single-fee-retained",
+    "summary": "One fixed fee is charged up front and retained on failure. No replacement is offered.",
+    "fee_disposition": "retained_by_provider",
+    "replacement_offered": {
+      "status": "known",
+      "value": false
+    }
+  },
+  "provenance": {
+    "data_origin": "synthetic_fixture",
+    "live_evidence": false,
+    "uncertainty": "unknown",
+    "actual_payment_scope": "not_applicable",
+    "limitations": [
+      "Synthetic fixture with explicit unknown metrics. Missing numbers are not filled in."
+    ]
+  },
+  "configurations": [
+    {
+      "configuration_id": "cfg-partial",
+      "scenarios": [
+        {
+          "scenario_name": "baseline",
+          "evidence_class": "synthetic",
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 100,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 10,
+                  "probability": 0.1
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 40,
+                  "probability": 0.4
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 50,
+                  "probability": 0.5
+                },
+                "failure_after_payout": {
+                  "status": "unknown",
+                  "reason": "Failure after payout was not in the source."
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "unknown",
+                "reason": "Payout timestamps were not in the source."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 50
+                },
+                "variable_fees": {
+                  "status": "unknown",
+                  "reason": "Variable fees were not in the source."
+                },
+                "total": {
+                  "status": "unknown",
+                  "reason": "Total fees were not in the source."
+                }
+              },
+              "net_cash": {
+                "median": {
+                  "status": "unknown",
+                  "reason": "Net cash was not computed in the source."
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1000
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.12
+                },
+                "share_with_two_or_more": {
+                  "status": "unknown",
+                  "reason": "Repeat counts were not in the source."
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.1
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 100,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 25,
+                  "probability": 0.25
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 60,
+                  "probability": 0.6
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 15,
+                  "probability": 0.15
+                },
+                "failure_after_payout": {
+                  "status": "unknown",
+                  "reason": "Failure after payout was not in the source."
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "unknown",
+                "reason": "Payout timestamps were not in the source."
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 50
+                },
+                "variable_fees": {
+                  "status": "unknown",
+                  "reason": "Variable fees were not in the source."
+                },
+                "total": {
+                  "status": "unknown",
+                  "reason": "Total fees were not in the source."
+                }
+              },
+              "net_cash": {
+                "median": {
+                  "status": "unknown",
+                  "reason": "Net cash was not computed in the source."
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 100
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.3
+                },
+                "share_with_two_or_more": {
+                  "status": "unknown",
+                  "reason": "Repeat counts were not in the source."
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.25
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
