@@ -1,0 +1,1085 @@
+{
+  "note": "Net trading pnl is price pnl after slippage minus commission. Net cash is the withdrawal-option payoff after the activation fee. Slippage loss is gross trade pnl minus slipped price pnl. A blocked entry after the account has already traded is stalled, not only a path that never traded. This is not a market edge.",
+  "rows": [
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "causal_challenge",
+      "paths": 256,
+      "mean_gross_trade_pnl": 189.0234375,
+      "mean_slippage_loss": 352.578125,
+      "mean_commission": 141.03125,
+      "mean_net_trading_pnl": -304.5859375,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 35.2578125,
+      "trades_per_week": 1.3711371527777778,
+      "mean_flat_sessions": 98.01953125,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 9026,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 1506.0,
+      "cushion_p50": 1677.0,
+      "mean_terminal_capacity": 587.41796875,
+      "mean_net_pnl_per_trade": -8.638821183248394,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 30.21484375,
+          "mean_net_trading_pnl": -46.56640625,
+          "mean_round_trips": 5.484375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 587.375
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 64.00390625,
+          "mean_net_trading_pnl": -97.65234375,
+          "mean_round_trips": 11.546875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 588.73828125
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 93.828125,
+          "mean_net_trading_pnl": -144.6640625,
+          "mean_round_trips": 17.03515625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 587.83203125
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 189.0234375,
+          "mean_net_trading_pnl": -304.5859375,
+          "mean_round_trips": 35.2578125,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 587.41796875
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "causal_martingale",
+      "paths": 256,
+      "mean_gross_trade_pnl": -0.5078125,
+      "mean_slippage_loss": 86.640625,
+      "mean_commission": 34.65625,
+      "mean_net_trading_pnl": -121.8046875,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 8.6640625,
+      "trades_per_week": 0.33693576388888885,
+      "mean_flat_sessions": 120.7734375,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 2218,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 1813.0,
+      "cushion_p50": 1885.5,
+      "mean_terminal_capacity": 589.21484375,
+      "mean_net_pnl_per_trade": -14.058611361587015,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -0.09765625,
+          "mean_net_trading_pnl": -16.94140625,
+          "mean_round_trips": 1.203125,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 589.20703125
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -0.3125,
+          "mean_net_trading_pnl": -38.9765625,
+          "mean_round_trips": 2.76171875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 589.03125
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -0.625,
+          "mean_net_trading_pnl": -59.03125,
+          "mean_round_trips": 4.171875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 588.82421875
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -0.5078125,
+          "mean_net_trading_pnl": -121.8046875,
+          "mean_round_trips": 8.6640625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 589.21484375
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "causal_positive",
+      "paths": 256,
+      "mean_gross_trade_pnl": 478.1640625,
+      "mean_slippage_loss": 880.1953125,
+      "mean_commission": 352.078125,
+      "mean_net_trading_pnl": -754.109375,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 88.01953125,
+      "trades_per_week": 3.422981770833333,
+      "mean_flat_sessions": 58.8984375,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 22533,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 1118.5,
+      "cushion_p50": 1238.5,
+      "mean_terminal_capacity": 584.078125,
+      "mean_net_pnl_per_trade": -8.567523188212844,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 67.8125,
+          "mean_net_trading_pnl": -109.8125,
+          "mean_round_trips": 12.6875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 584.08984375
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 157.34375,
+          "mean_net_trading_pnl": -241.21875,
+          "mean_round_trips": 28.46875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 583.0546875
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 230.390625,
+          "mean_net_trading_pnl": -358.3203125,
+          "mean_round_trips": 42.05078125,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 584.1015625
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 478.1640625,
+          "mean_net_trading_pnl": -754.109375,
+          "mean_round_trips": 88.01953125,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 584.078125
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "scenario_name": "causal_challenge",
+      "paths": 256,
+      "mean_gross_trade_pnl": 130.7421875,
+      "mean_slippage_loss": 255.0390625,
+      "mean_commission": 102.015625,
+      "mean_net_trading_pnl": -226.3125,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 25.50390625,
+      "trades_per_week": 0.9918185763888888,
+      "mean_flat_sessions": 106.55859375,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 1,
+      "entry_requests": 6552,
+      "entry_blocks": 23,
+      "fraction_entries_blocked": 0.0035103785103785105,
+      "cushion_p10": 1365.0,
+      "cushion_p50": 1840.5,
+      "mean_terminal_capacity": 585.37109375,
+      "mean_net_pnl_per_trade": -8.873640680042886,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 27.2265625,
+          "mean_net_trading_pnl": -27.7890625,
+          "mean_round_trips": 3.9296875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 588.89453125
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 48.41796875,
+          "mean_net_trading_pnl": -70.30859375,
+          "mean_round_trips": 8.48046875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 588.921875
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 67.4609375,
+          "mean_net_trading_pnl": -105.0234375,
+          "mean_round_trips": 12.3203125,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 589.171875
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 130.7421875,
+          "mean_net_trading_pnl": -226.3125,
+          "mean_round_trips": 25.50390625,
+          "mean_entry_blocks": 0.08984375,
+          "mean_capacity": 585.37109375
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "scenario_name": "causal_martingale",
+      "paths": 256,
+      "mean_gross_trade_pnl": 0.0,
+      "mean_slippage_loss": 0.0,
+      "mean_commission": 0.0,
+      "mean_net_trading_pnl": 0.0,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 0.0,
+      "trades_per_week": 0.0,
+      "mean_flat_sessions": 129.0,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 0,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 2000.0,
+      "cushion_p50": 2000.0,
+      "mean_terminal_capacity": 590.0,
+      "mean_net_pnl_per_trade": null,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "scenario_name": "causal_positive",
+      "paths": 256,
+      "mean_gross_trade_pnl": 646.484375,
+      "mean_slippage_loss": 341.2890625,
+      "mean_commission": 136.515625,
+      "mean_net_trading_pnl": 168.6796875,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 34.12890625,
+      "trades_per_week": 1.3272352430555554,
+      "mean_flat_sessions": 97.31640625,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 8737,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 1948.0,
+      "cushion_p50": 1985.0,
+      "mean_terminal_capacity": 592.046875,
+      "mean_net_pnl_per_trade": 4.942428751287627,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 83.359375,
+          "mean_net_trading_pnl": 20.796875,
+          "mean_round_trips": 4.46875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.671875
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 211.6796875,
+          "mean_net_trading_pnl": 58.3359375,
+          "mean_round_trips": 10.953125,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 592.0
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 300.859375,
+          "mean_net_trading_pnl": 79.15625,
+          "mean_round_trips": 15.8359375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.5234375
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 646.484375,
+          "mean_net_trading_pnl": 168.6796875,
+          "mean_round_trips": 34.12890625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 592.046875
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "causal_challenge",
+      "paths": 256,
+      "mean_gross_trade_pnl": -290.80078125,
+      "mean_slippage_loss": 692.8515625,
+      "mean_commission": 277.140625,
+      "mean_net_trading_pnl": -1260.79296875,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 69.28515625,
+      "trades_per_week": 2.6944227430555556,
+      "mean_flat_sessions": 61.17578125,
+      "mean_sessions": 127.45703125,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 17737,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 133.0,
+      "cushion_p50": 793.0,
+      "mean_terminal_capacity": 449.49609375,
+      "mean_net_pnl_per_trade": -18.197158482268705,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -48.7109375,
+          "mean_net_trading_pnl": -196.2578125,
+          "mean_round_trips": 10.5390625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 579.08203125
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -101.40625,
+          "mean_net_trading_pnl": -418.6484375,
+          "mean_round_trips": 22.66015625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 577.17578125
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -142.109375,
+          "mean_net_trading_pnl": -617.3984375,
+          "mean_round_trips": 33.94921875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 575.390625
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -290.80078125,
+          "mean_net_trading_pnl": -1260.79296875,
+          "mean_round_trips": 69.28515625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 449.49609375
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "causal_martingale",
+      "paths": 256,
+      "mean_gross_trade_pnl": 1.03515625,
+      "mean_slippage_loss": 733.59375,
+      "mean_commission": 293.4375,
+      "mean_net_trading_pnl": -1025.99609375,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 73.359375,
+      "trades_per_week": 2.852864583333333,
+      "mean_flat_sessions": 56.89453125,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 18780,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 836.0,
+      "cushion_p50": 974.0,
+      "mean_terminal_capacity": 581.9765625,
+      "mean_net_pnl_per_trade": -13.985889243876464,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 2.421875,
+          "mean_net_trading_pnl": -153.109375,
+          "mean_round_trips": 11.109375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 580.6484375
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 1.93359375,
+          "mean_net_trading_pnl": -331.87890625,
+          "mean_round_trips": 23.84375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 582.13671875
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.80078125,
+          "mean_net_trading_pnl": -498.55078125,
+          "mean_round_trips": 35.66796875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 581.21484375
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 1.03515625,
+          "mean_net_trading_pnl": -1025.99609375,
+          "mean_round_trips": 73.359375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 581.9765625
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "causal_positive",
+      "paths": 256,
+      "mean_gross_trade_pnl": -1150.01953125,
+      "mean_slippage_loss": 615.8203125,
+      "mean_commission": 246.328125,
+      "mean_net_trading_pnl": -2012.16796875,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 61.58203125,
+      "trades_per_week": 2.394856770833333,
+      "mean_flat_sessions": 32.5078125,
+      "mean_sessions": 93.921875,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 15765,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 0.0,
+      "cushion_p50": 0.0,
+      "mean_terminal_capacity": 0.0,
+      "mean_net_pnl_per_trade": -32.674595623215986,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -241.796875,
+          "mean_net_trading_pnl": -424.1796875,
+          "mean_round_trips": 13.02734375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 569.3125
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -524.140625,
+          "mean_net_trading_pnl": -913.078125,
+          "mean_round_trips": 27.78125,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 567.41015625
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -771.25,
+          "mean_net_trading_pnl": -1348.3125,
+          "mean_round_trips": 41.21875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 477.5703125
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -1150.01953125,
+          "mean_net_trading_pnl": -2012.16796875,
+          "mean_round_trips": 61.58203125,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 0.0
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "causal_challenge",
+      "paths": 256,
+      "mean_gross_trade_pnl": 0.0,
+      "mean_slippage_loss": 0.0,
+      "mean_commission": 0.0,
+      "mean_net_trading_pnl": 0.0,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 0.0,
+      "trades_per_week": 0.0,
+      "mean_flat_sessions": 129.0,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 0,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 2000.0,
+      "cushion_p50": 2000.0,
+      "mean_terminal_capacity": 590.0,
+      "mean_net_pnl_per_trade": null,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "causal_martingale",
+      "paths": 256,
+      "mean_gross_trade_pnl": 0.0,
+      "mean_slippage_loss": 0.0,
+      "mean_commission": 0.0,
+      "mean_net_trading_pnl": 0.0,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 0.0,
+      "trades_per_week": 0.0,
+      "mean_flat_sessions": 129.0,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 0,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 2000.0,
+      "cushion_p50": 2000.0,
+      "mean_terminal_capacity": 590.0,
+      "mean_net_pnl_per_trade": null,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "causal_positive",
+      "paths": 256,
+      "mean_gross_trade_pnl": 0.0,
+      "mean_slippage_loss": 0.0,
+      "mean_commission": 0.0,
+      "mean_net_trading_pnl": 0.0,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 0.0,
+      "trades_per_week": 0.0,
+      "mean_flat_sessions": 129.0,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 0,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 2000.0,
+      "cushion_p50": 2000.0,
+      "mean_terminal_capacity": 590.0,
+      "mean_net_pnl_per_trade": null,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.0,
+          "mean_net_trading_pnl": 0.0,
+          "mean_round_trips": 0.0,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 590.0
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "slow-turnover",
+      "scenario_name": "causal_challenge",
+      "paths": 256,
+      "mean_gross_trade_pnl": 100.52734375,
+      "mean_slippage_loss": 1016.09375,
+      "mean_commission": 406.4375,
+      "mean_net_trading_pnl": -1322.00390625,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 101.609375,
+      "trades_per_week": 3.9514756944444445,
+      "mean_flat_sessions": 28.88671875,
+      "mean_sessions": 128.69140625,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 26012,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 282.5,
+      "cushion_p50": 665.0,
+      "mean_terminal_capacity": 429.58984375,
+      "mean_net_pnl_per_trade": -13.010648931262494,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 14.140625,
+          "mean_net_trading_pnl": -119.2421875,
+          "mean_round_trips": 9.52734375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 580.765625
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 20.5078125,
+          "mean_net_trading_pnl": -382.2109375,
+          "mean_round_trips": 28.765625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 579.94140625
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 34.23828125,
+          "mean_net_trading_pnl": -609.37890625,
+          "mean_round_trips": 45.97265625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 576.6796875
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 100.52734375,
+          "mean_net_trading_pnl": -1322.00390625,
+          "mean_round_trips": 101.609375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 429.58984375
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "slow-turnover",
+      "scenario_name": "causal_martingale",
+      "paths": 256,
+      "mean_gross_trade_pnl": -1.30859375,
+      "mean_slippage_loss": 912.9296875,
+      "mean_commission": 365.171875,
+      "mean_net_trading_pnl": -1279.41015625,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 91.29296875,
+      "trades_per_week": 3.5502821180555553,
+      "mean_flat_sessions": 37.70703125,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 23371,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 585.0,
+      "cushion_p50": 715.0,
+      "mean_terminal_capacity": 526.40625,
+      "mean_net_pnl_per_trade": -14.014334003679775,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.703125,
+          "mean_net_trading_pnl": -115.5625,
+          "mean_round_trips": 8.3046875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 580.1640625
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 3.18359375,
+          "mean_net_trading_pnl": -351.24609375,
+          "mean_round_trips": 25.31640625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 579.609375
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.13671875,
+          "mean_net_trading_pnl": -570.63671875,
+          "mean_round_trips": 40.76953125,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 579.4609375
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -1.30859375,
+          "mean_net_trading_pnl": -1279.41015625,
+          "mean_round_trips": 91.29296875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 526.40625
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "slow-turnover",
+      "scenario_name": "causal_positive",
+      "paths": 256,
+      "mean_gross_trade_pnl": 2765.25390625,
+      "mean_slippage_loss": 1177.5,
+      "mean_commission": 471.0,
+      "mean_net_trading_pnl": 1116.75390625,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 117.75,
+      "trades_per_week": 4.579166666666667,
+      "mean_flat_sessions": 11.25390625,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 30144,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 1973.5,
+      "cushion_p50": 1993.0,
+      "mean_terminal_capacity": 599.984375,
+      "mean_net_pnl_per_trade": 9.484109607218684,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 242.36328125,
+          "mean_net_trading_pnl": 88.80078125,
+          "mean_round_trips": 10.96875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 598.01171875
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 769.98046875,
+          "mean_net_trading_pnl": 308.96484375,
+          "mean_round_trips": 32.9296875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 598.8828125
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 1229.90234375,
+          "mean_net_trading_pnl": 489.59765625,
+          "mean_round_trips": 52.87890625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 599.4921875
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 2765.25390625,
+          "mean_net_trading_pnl": 1116.75390625,
+          "mean_round_trips": 117.75,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 599.984375
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "trend-cost-threshold",
+      "scenario_name": "causal_challenge",
+      "paths": 256,
+      "mean_gross_trade_pnl": 244.12109375,
+      "mean_slippage_loss": 1005.3515625,
+      "mean_commission": 402.140625,
+      "mean_net_trading_pnl": -1163.37109375,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 100.53515625,
+      "trades_per_week": 3.9097005208333333,
+      "mean_flat_sessions": 32.96484375,
+      "mean_sessions": 128.90234375,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 25737,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 321.5,
+      "cushion_p50": 843.0,
+      "mean_terminal_capacity": 467.2265625,
+      "mean_net_pnl_per_trade": -11.57178381318724,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 43.8671875,
+          "mean_net_trading_pnl": -170.9453125,
+          "mean_round_trips": 15.34375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 582.96875
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 79.609375,
+          "mean_net_trading_pnl": -380.859375,
+          "mean_round_trips": 32.890625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 582.33203125
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 102.8125,
+          "mean_net_trading_pnl": -579.578125,
+          "mean_round_trips": 48.7421875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 578.4140625
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 244.12109375,
+          "mean_net_trading_pnl": -1163.37109375,
+          "mean_round_trips": 100.53515625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 467.2265625
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "trend-cost-threshold",
+      "scenario_name": "causal_martingale",
+      "paths": 256,
+      "mean_gross_trade_pnl": 0.8203125,
+      "mean_slippage_loss": 523.4375,
+      "mean_commission": 209.375,
+      "mean_net_trading_pnl": -731.9921875,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 52.34375,
+      "trades_per_week": 2.0355902777777777,
+      "mean_flat_sessions": 76.671875,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 13400,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 1138.0,
+      "cushion_p50": 1263.5,
+      "mean_terminal_capacity": 584.91796875,
+      "mean_net_pnl_per_trade": -13.984328358208955,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -0.05859375,
+          "mean_net_trading_pnl": -105.98828125,
+          "mean_round_trips": 7.56640625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 583.94921875
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -0.05859375,
+          "mean_net_trading_pnl": -237.45703125,
+          "mean_round_trips": 16.95703125,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 584.26953125
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": -3.0078125,
+          "mean_net_trading_pnl": -356.9453125,
+          "mean_round_trips": 25.28125,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 583.171875
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 0.8203125,
+          "mean_net_trading_pnl": -731.9921875,
+          "mean_round_trips": 52.34375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 584.91796875
+        }
+      },
+      "reconciles": true
+    },
+    {
+      "configuration_id": "trend-cost-threshold",
+      "scenario_name": "causal_positive",
+      "paths": 256,
+      "mean_gross_trade_pnl": 2965.8203125,
+      "mean_slippage_loss": 1244.6875,
+      "mean_commission": 497.875,
+      "mean_net_trading_pnl": 1223.2578125,
+      "mean_net_cash": -100.0,
+      "mean_round_trips": 124.46875,
+      "trades_per_week": 4.840451388888889,
+      "mean_flat_sessions": 4.5625,
+      "mean_sessions": 129.0,
+      "stranded_never_traded_paths": 0,
+      "stalled_after_activity_paths": 0,
+      "entry_requests": 31864,
+      "entry_blocks": 0,
+      "fraction_entries_blocked": 0.0,
+      "cushion_p10": 1975.0,
+      "cushion_p50": 1993.0,
+      "mean_terminal_capacity": 600.8125,
+      "mean_net_pnl_per_trade": 9.827830780818479,
+      "repeat_payout_paths": 0,
+      "repeat_payout_share": 0.0,
+      "activity_by_horizon": {
+        "30": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 418.0859375,
+          "mean_net_trading_pnl": 164.8828125,
+          "mean_round_trips": 18.0859375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 598.43359375
+        },
+        "60": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 950.60546875,
+          "mean_net_trading_pnl": 390.82421875,
+          "mean_round_trips": 39.984375,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 599.51171875
+        },
+        "90": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 1417.55859375,
+          "mean_net_trading_pnl": 579.63671875,
+          "mean_round_trips": 59.8515625,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 599.59375
+        },
+        "180": {
+          "paths": 256.0,
+          "mean_gross_trade_pnl": 2965.8203125,
+          "mean_net_trading_pnl": 1223.2578125,
+          "mean_round_trips": 124.46875,
+          "mean_entry_blocks": 0.0,
+          "mean_capacity": 600.8125
+        }
+      },
+      "reconciles": true
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "decision": "no candidate promoted: none had positive net trading pnl and positive expected net cash on the causal martingale and the causal challenge, at base cost and at cost stress",
+  "promoted": [],
+  "worlds": [
+    "causal_martingale",
+    "causal_challenge"
+  ],
+  "cost_stress": [
+    1,
+    2
+  ]
+}

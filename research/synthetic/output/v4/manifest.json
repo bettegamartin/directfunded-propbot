@@ -1,0 +1,4000 @@
+{
+  "simulator_version": "synthetic-walker-2",
+  "pinned_validator_commit": "d67adfd4ba17b6567ea4c8fd0df53ec34c65fc1b",
+  "parameters_frozen_in": "research/synthetic/spec.py",
+  "parameter_search": "not_performed",
+  "frozen_config": {
+    "simulator_version": "synthetic-walker-2",
+    "generator": {
+      "mixed_rho": 0.6,
+      "null_rho": 0.0,
+      "base_vol_ticks": 8,
+      "trend_drift_ticks": 1,
+      "range_pull": 0.35,
+      "volatile_scale": 2,
+      "gap_ticks": 8,
+      "adverse_gap_ticks": 12,
+      "adverse_extra_wick": 18,
+      "adverse_wick_probability": 0.35,
+      "regime_sessions": 10,
+      "bars_per_session": 6,
+      "series_start": "2024-01-02",
+      "repeat_calendar_days": 180,
+      "chrono_calendar_days": 360
+    },
+    "strategies": {
+      "trend_lookback": 20,
+      "breakout_length": 20,
+      "breakout_max_hold": 10,
+      "meanrev_lookback": 20,
+      "meanrev_max_hold": 10,
+      "vol_entry_ticks": 24,
+      "gated_names": [
+        "diversify-gated",
+        "diversify-vol",
+        "trend-gated",
+        "trend-vol"
+      ]
+    },
+    "account": {
+      "name": "invented-single-account-v1",
+      "starting_equity": 50000,
+      "floor_mode": "trailing",
+      "trail_mark": "close",
+      "drawdown": 2000,
+      "daily_loss_limit": 750,
+      "retained_cushion": 160,
+      "payout_buffer": 250,
+      "activation_fee": 100,
+      "trader_split_percent": 80,
+      "stop_ticks": 16,
+      "risk_gate": false,
+      "gap_risk": "not reserved; a gap can lose more than stop_ticks"
+    },
+    "gated_account_risk_gate": true,
+    "seeds": {
+      "baseline_repeat": [
+        20261128,
+        20261129,
+        20261130,
+        20261131,
+        20261132,
+        20261133,
+        20261134,
+        20261135,
+        20261136,
+        20261137,
+        20261138,
+        20261139,
+        20261140,
+        20261141,
+        20261142,
+        20261143
+      ],
+      "baseline_chrono": 20261128,
+      "baseline_overlap": "BASELINE_CHRONO_SEED is inside BASELINE_REPEAT_SEEDS and is not reused for evaluation",
+      "development": [
+        30000001,
+        30000002,
+        30000003,
+        30000004,
+        30000005,
+        30000006,
+        30000007,
+        30000008,
+        30000009,
+        30000010,
+        30000011,
+        30000012,
+        30000013,
+        30000014,
+        30000015,
+        30000016,
+        30000017,
+        30000018,
+        30000019,
+        30000020,
+        30000021,
+        30000022,
+        30000023,
+        30000024,
+        30000025,
+        30000026,
+        30000027,
+        30000028,
+        30000029,
+        30000030,
+        30000031,
+        30000032
+      ],
+      "evaluation": [
+        40000001,
+        40000256,
+        256
+      ],
+      "evaluation_chrono": 39000001
+    }
+  },
+  "chrono_start_sessions": [],
+  "trial_counts": {
+    "no-trade:causal_martingale": 256,
+    "no-trade:causal_challenge": 256,
+    "no-trade:causal_positive": 256,
+    "no-trade-cost2x:causal_martingale": 256,
+    "no-trade-cost2x:causal_challenge": 256,
+    "no-trade-cost2x:causal_positive": 256,
+    "breakout-n20:causal_martingale": 256,
+    "breakout-n20:causal_challenge": 256,
+    "breakout-n20:causal_positive": 256,
+    "breakout-n20-cost2x:causal_martingale": 256,
+    "breakout-n20-cost2x:causal_challenge": 256,
+    "breakout-n20-cost2x:causal_positive": 256,
+    "meanrev-l20:causal_martingale": 256,
+    "meanrev-l20:causal_challenge": 256,
+    "meanrev-l20:causal_positive": 256,
+    "meanrev-l20-cost2x:causal_martingale": 256,
+    "meanrev-l20-cost2x:causal_challenge": 256,
+    "meanrev-l20-cost2x:causal_positive": 256,
+    "diversify-vol:causal_martingale": 256,
+    "diversify-vol:causal_challenge": 256,
+    "diversify-vol:causal_positive": 256,
+    "diversify-vol-cost2x:causal_martingale": 256,
+    "diversify-vol-cost2x:causal_challenge": 256,
+    "diversify-vol-cost2x:causal_positive": 256,
+    "trend-cost-threshold:causal_martingale": 256,
+    "trend-cost-threshold:causal_challenge": 256,
+    "trend-cost-threshold:causal_positive": 256,
+    "trend-cost-threshold-cost2x:causal_martingale": 256,
+    "trend-cost-threshold-cost2x:causal_challenge": 256,
+    "trend-cost-threshold-cost2x:causal_positive": 256,
+    "slow-turnover:causal_martingale": 256,
+    "slow-turnover:causal_challenge": 256,
+    "slow-turnover:causal_positive": 256,
+    "slow-turnover-cost2x:causal_martingale": 256,
+    "slow-turnover-cost2x:causal_challenge": 256,
+    "slow-turnover-cost2x:causal_positive": 256
+  },
+  "path_digests": [
+    {
+      "kind": "causal_challenge",
+      "seed": 80000001,
+      "digest": "1a961336537fc309"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000002,
+      "digest": "4bdea0a2610ea37a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000003,
+      "digest": "d3725759fffc40da"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000004,
+      "digest": "3c2782ff518bd83c"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000005,
+      "digest": "14df3e14d9d43a77"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000006,
+      "digest": "3d576e815c04d43c"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000007,
+      "digest": "5e1d4e4f13ccdd16"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000008,
+      "digest": "712a2a5fc96a1ad6"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000009,
+      "digest": "2b3cf33f144a951b"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000010,
+      "digest": "ccd59f4b0f95c794"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000011,
+      "digest": "b64aad989bf60635"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000012,
+      "digest": "090fc15a1ade7fa3"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000013,
+      "digest": "904d4de27b7c06b8"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000014,
+      "digest": "c0a63ed3dfa299c1"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000015,
+      "digest": "961066ed5b86376a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000016,
+      "digest": "f8c720bb3655b34a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000017,
+      "digest": "a1834ba8df033a5f"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000018,
+      "digest": "b4a3a43f2513c7c6"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000019,
+      "digest": "434b2e1676e4b087"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000020,
+      "digest": "cd410974a993e13e"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000021,
+      "digest": "289d60bf92a747be"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000022,
+      "digest": "fdb5dfab53636c6f"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000023,
+      "digest": "7f1155d4db8e7b49"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000024,
+      "digest": "22e7d6d98d4bd2e7"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000025,
+      "digest": "4ef3cc283c78ccb1"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000026,
+      "digest": "4ad0b29c5547dd76"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000027,
+      "digest": "2e4b2b67f9a1996c"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000028,
+      "digest": "aefd9dda9c2d2a25"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000029,
+      "digest": "95ac615b1ab9df19"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000030,
+      "digest": "c11c5395b6d720df"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000031,
+      "digest": "85b31a145b8e4b16"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000032,
+      "digest": "6be46ee7a816c65b"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000033,
+      "digest": "843ef588350ca99e"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000034,
+      "digest": "87febaf358f37146"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000035,
+      "digest": "ca55285491768ea7"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000036,
+      "digest": "305b66c458613417"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000037,
+      "digest": "920f8f1f1275d280"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000038,
+      "digest": "a49be6ba3d8c61c6"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000039,
+      "digest": "e932b968d4cddea8"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000040,
+      "digest": "33e0c9ef4bca3350"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000041,
+      "digest": "6e8dd13816c29fc8"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000042,
+      "digest": "71dec6bdb1f58cda"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000043,
+      "digest": "13ce91f75f232640"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000044,
+      "digest": "6c8d9f561f932501"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000045,
+      "digest": "04a9b00a4f43cba4"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000046,
+      "digest": "f42aabf407e62ab3"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000047,
+      "digest": "685e0d83fd490f42"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000048,
+      "digest": "c15abffbe35e1525"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000049,
+      "digest": "9a30a762ad8e35cf"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000050,
+      "digest": "d97440429cb986af"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000051,
+      "digest": "b60dbcaaf9c08716"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000052,
+      "digest": "c9c8c31232b60d67"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000053,
+      "digest": "ddbc9fd876113e7d"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000054,
+      "digest": "51286e38356f97be"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000055,
+      "digest": "6427c76b7f975f69"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000056,
+      "digest": "b5c3b8875ab4fdb8"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000057,
+      "digest": "b2120e40d3daf184"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000058,
+      "digest": "a0a9960db370c4dc"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000059,
+      "digest": "c1b417cd0077cb40"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000060,
+      "digest": "39070e4356bbb7cc"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000061,
+      "digest": "85c2c304fe15e176"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000062,
+      "digest": "22fcba5c4f66552b"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000063,
+      "digest": "05b147f3b364b765"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000064,
+      "digest": "dadc7d1bb5fc82db"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000065,
+      "digest": "ca54c9c7103bab8c"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000066,
+      "digest": "116c940b41818525"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000067,
+      "digest": "172348ba1bd58a13"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000068,
+      "digest": "7c628cd706a2d058"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000069,
+      "digest": "abdb1c869b23bf59"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000070,
+      "digest": "0020b7d7eaf69fa7"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000071,
+      "digest": "318fd7f6a4ec7eba"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000072,
+      "digest": "1ae9cca9a2b1f7e5"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000073,
+      "digest": "57e940f3960297ce"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000074,
+      "digest": "978d2ee8e7d2c0e7"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000075,
+      "digest": "b75d8c49db61db29"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000076,
+      "digest": "cde96ce3d0aff5ae"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000077,
+      "digest": "9d8ac2dea028196a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000078,
+      "digest": "3bd3ef23ae108b58"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000079,
+      "digest": "e1db241b6f434424"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000080,
+      "digest": "81127f90c94ab8b0"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000081,
+      "digest": "5aa80ea737d8431a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000082,
+      "digest": "b8abb07b1d92ff42"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000083,
+      "digest": "1f3dd6e4c6276534"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000084,
+      "digest": "769322c39eb7996a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000085,
+      "digest": "ec913b56f9adfc18"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000086,
+      "digest": "f3c250497770eb37"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000087,
+      "digest": "dfaaf2a70b63b818"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000088,
+      "digest": "41b8e320c667da3d"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000089,
+      "digest": "bf5923a0314971a7"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000090,
+      "digest": "2df8cbf2d2ee1bcd"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000091,
+      "digest": "77e28d1d627b0e05"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000092,
+      "digest": "8f1dc9000593d495"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000093,
+      "digest": "feff14d4436c9f70"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000094,
+      "digest": "e86096115961a8dc"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000095,
+      "digest": "719b847ea72f080d"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000096,
+      "digest": "681395acfcec238b"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000097,
+      "digest": "2c77d51b6d2c9a5d"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000098,
+      "digest": "e5357b261d24c873"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000099,
+      "digest": "91f1ed373957faa2"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000100,
+      "digest": "efeef0262d58938f"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000101,
+      "digest": "86a1fff0fa702e7c"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000102,
+      "digest": "88aec1918fc62625"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000103,
+      "digest": "d16851034039da8b"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000104,
+      "digest": "33a3fd3bf8e61d2f"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000105,
+      "digest": "02bb9d7962412422"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000106,
+      "digest": "0ad77709c0748662"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000107,
+      "digest": "58004e96a2e5d51a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000108,
+      "digest": "2c237749a46c5e97"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000109,
+      "digest": "5021b48695a182df"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000110,
+      "digest": "5f487e53d5e41efe"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000111,
+      "digest": "87452ab97c7dc2e4"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000112,
+      "digest": "dbf9304a01abdf6a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000113,
+      "digest": "b919083f0affcd0d"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000114,
+      "digest": "3dc45fc629cde3b7"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000115,
+      "digest": "afbedacb8ad9aecc"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000116,
+      "digest": "c9508780af1226bf"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000117,
+      "digest": "6cd22c2cf34435b6"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000118,
+      "digest": "5b7b9c0dedbbb940"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000119,
+      "digest": "836f11e8476d6923"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000120,
+      "digest": "78e6b5ee9fe9559f"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000121,
+      "digest": "edff4088f6fa3d99"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000122,
+      "digest": "4270c7c74e78e923"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000123,
+      "digest": "6d6fe5aa6179c29a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000124,
+      "digest": "58cc51a2bb0cc51f"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000125,
+      "digest": "5dae30a0628671d5"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000126,
+      "digest": "dfd8295caade8bc9"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000127,
+      "digest": "0969cb383e3f40ea"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000128,
+      "digest": "69fc0d4fbefa98a9"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000129,
+      "digest": "67e47cafc4da55e8"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000130,
+      "digest": "362f9bea30c5135b"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000131,
+      "digest": "d08a4d753ea25cc8"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000132,
+      "digest": "18699903e17edd3d"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000133,
+      "digest": "ba9da373aafa0a51"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000134,
+      "digest": "254551cf5c8da1e9"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000135,
+      "digest": "b4ad1b324b123c7a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000136,
+      "digest": "2c61656449ac90d3"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000137,
+      "digest": "40b7f1d4c0b341d2"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000138,
+      "digest": "250150cd84b4bcc4"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000139,
+      "digest": "118c40c3d354df14"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000140,
+      "digest": "c5a2f67d9f4be74c"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000141,
+      "digest": "9f4611217f27bc44"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000142,
+      "digest": "5f51cedd4bea0adf"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000143,
+      "digest": "3b9034dff7d736c8"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000144,
+      "digest": "059653f37a163ce5"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000145,
+      "digest": "c1efbacd2ff760c7"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000146,
+      "digest": "ef8088ab4bcdf9bc"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000147,
+      "digest": "7a1cc894b37a33da"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000148,
+      "digest": "cf24736fc6b57bb9"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000149,
+      "digest": "d9536dd2fdfce9d1"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000150,
+      "digest": "77b52848eb08fe15"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000151,
+      "digest": "a68d02368ca4b701"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000152,
+      "digest": "ab822a6cd132f2d0"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000153,
+      "digest": "4508720d614d3787"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000154,
+      "digest": "f4a7813f3193c396"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000155,
+      "digest": "691f5fd6f9e722d7"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000156,
+      "digest": "23ab759fb2553abf"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000157,
+      "digest": "477ac963e06f511d"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000158,
+      "digest": "87e2f266cc4ee608"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000159,
+      "digest": "3cc35516712e3fa8"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000160,
+      "digest": "6b79bfd4e65401a8"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000161,
+      "digest": "12813624d2afcdfc"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000162,
+      "digest": "62c9d1c6f2a7711e"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000163,
+      "digest": "fa1d84d3215193fc"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000164,
+      "digest": "dcc313d66330b5ff"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000165,
+      "digest": "894919f8618bbae0"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000166,
+      "digest": "b7a9c7f2960b5442"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000167,
+      "digest": "239ebf9f3b10077e"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000168,
+      "digest": "50ee691ffa2fd3e0"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000169,
+      "digest": "28676bbafbfec034"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000170,
+      "digest": "1aab2d8e547479a8"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000171,
+      "digest": "19b7dc21d72b1065"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000172,
+      "digest": "acd6a0a19f1ade09"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000173,
+      "digest": "2d5ed7ca773c6ed1"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000174,
+      "digest": "e8ebf8e77ebdf384"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000175,
+      "digest": "87df3b66ff035ddb"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000176,
+      "digest": "7a70f4d98c0215b4"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000177,
+      "digest": "9db5202b388ee392"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000178,
+      "digest": "4fd1fcadb0f353d3"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000179,
+      "digest": "bf5daa83b89170eb"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000180,
+      "digest": "1584c3a55505d4d4"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000181,
+      "digest": "f981feac7ee6bd6d"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000182,
+      "digest": "56dce49b080c3b5a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000183,
+      "digest": "1c74b5076bf55b69"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000184,
+      "digest": "a1ccce09cd7df682"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000185,
+      "digest": "f6d65e165ccec1f5"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000186,
+      "digest": "8fb0abaa1ac10225"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000187,
+      "digest": "ac47540e4a5d03b0"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000188,
+      "digest": "bb09aa8ee97eb351"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000189,
+      "digest": "e37dec4e0d8f3744"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000190,
+      "digest": "d51c34e06b3053d7"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000191,
+      "digest": "046f07aee5948248"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000192,
+      "digest": "1f8f63ecfef959fc"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000193,
+      "digest": "e83e520bcc527221"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000194,
+      "digest": "7be87362d7fd1a8b"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000195,
+      "digest": "1b9497b2048f5fe7"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000196,
+      "digest": "ee8258298f2e1206"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000197,
+      "digest": "3de91ce07df32244"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000198,
+      "digest": "dec1e64e1ebbc836"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000199,
+      "digest": "a40a5023f00d8989"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000200,
+      "digest": "eeb736f6857bac6e"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000201,
+      "digest": "9f54917590bce196"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000202,
+      "digest": "04b78c72f693eccb"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000203,
+      "digest": "1d9bc2aeb083b2bd"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000204,
+      "digest": "66b009d13e49eb09"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000205,
+      "digest": "e3c18caee2b6f13c"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000206,
+      "digest": "58c0bee21c12a261"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000207,
+      "digest": "783beccf18b8fbf2"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000208,
+      "digest": "ec79b6645a927803"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000209,
+      "digest": "cab28d561a716e77"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000210,
+      "digest": "c97fb9dc92613274"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000211,
+      "digest": "e1ab397f9fa4433a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000212,
+      "digest": "af6330ab3d2acecc"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000213,
+      "digest": "ab416d84d6aee15f"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000214,
+      "digest": "544592b788708f8e"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000215,
+      "digest": "0a3fc0341ac01476"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000216,
+      "digest": "d398109ce3973b2d"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000217,
+      "digest": "54989b36ede6a05c"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000218,
+      "digest": "02497a3fae6fd1eb"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000219,
+      "digest": "e179968ec4516ae3"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000220,
+      "digest": "821a0e3a7b35530b"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000221,
+      "digest": "f3131fd5971c37ef"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000222,
+      "digest": "b86521dac0dc0582"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000223,
+      "digest": "b4324ce70002b70c"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000224,
+      "digest": "aed50d004e623d39"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000225,
+      "digest": "5016dcd1380fb0d3"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000226,
+      "digest": "f9673d42abcd4ea3"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000227,
+      "digest": "c38cfa7042f7432a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000228,
+      "digest": "042675bc3cbdd05f"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000229,
+      "digest": "2166506e49b94fba"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000230,
+      "digest": "c1a41c675abd9267"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000231,
+      "digest": "bbeba144fa35169a"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000232,
+      "digest": "4b3ace5923e84847"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000233,
+      "digest": "d209f873d5c8696e"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000234,
+      "digest": "c58d33850fe9adb0"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000235,
+      "digest": "08ff0777f2added2"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000236,
+      "digest": "809a53c637b8f69c"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000237,
+      "digest": "d890c887f3770690"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000238,
+      "digest": "b102b23f6c89a337"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000239,
+      "digest": "325b8d387f92f5f2"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000240,
+      "digest": "c0c996fcfd499a51"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000241,
+      "digest": "c977c558ff9944e6"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000242,
+      "digest": "a628637007574d11"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000243,
+      "digest": "99925242b61c93c9"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000244,
+      "digest": "9b2bec35c2525396"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000245,
+      "digest": "1cc11df8440adeca"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000246,
+      "digest": "bef0487e0cea6674"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000247,
+      "digest": "6c7b90cb760a219e"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000248,
+      "digest": "d3a50fba52c21e3e"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000249,
+      "digest": "695960c01e170b71"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000250,
+      "digest": "a8f5c2fb614dac09"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000251,
+      "digest": "7c0284c523295aa2"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000252,
+      "digest": "dafb965b6cff48b5"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000253,
+      "digest": "0877c7ed66876eaa"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000254,
+      "digest": "695f3df20ad15bb5"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000255,
+      "digest": "d722bcc6e24b32fd"
+    },
+    {
+      "kind": "causal_challenge",
+      "seed": 80000256,
+      "digest": "b51cbaa9ca5ba485"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000001,
+      "digest": "876f3039e66b989e"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000002,
+      "digest": "5f10501ce0b36cb5"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000003,
+      "digest": "5bb96f296ead7c97"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000004,
+      "digest": "0aac6834f15678b0"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000005,
+      "digest": "3251a6117fcaff4b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000006,
+      "digest": "5402a600516467b4"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000007,
+      "digest": "8ccfe6fcdecaba9f"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000008,
+      "digest": "7bcb40e4e22b1642"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000009,
+      "digest": "eed75d2985011ebb"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000010,
+      "digest": "f99235610716e762"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000011,
+      "digest": "85a8b7a5ce7418a4"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000012,
+      "digest": "d35cacd807b444ad"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000013,
+      "digest": "5dfd675a375baccb"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000014,
+      "digest": "546abc0c96ce12d8"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000015,
+      "digest": "2c71f10afeca82f1"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000016,
+      "digest": "deebd38c13eb8e0d"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000017,
+      "digest": "b0fab7b59adfb274"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000018,
+      "digest": "55d52798ca62790d"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000019,
+      "digest": "4cba19b7eabf1c09"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000020,
+      "digest": "908898b92e64dc30"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000021,
+      "digest": "723b931eb7be6d03"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000022,
+      "digest": "db5bbda914b96fee"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000023,
+      "digest": "e432f049422bba9f"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000024,
+      "digest": "27385af5ec20de49"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000025,
+      "digest": "000a33903607edf8"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000026,
+      "digest": "6819c960b9c5ee84"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000027,
+      "digest": "d898d57735d282b7"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000028,
+      "digest": "448cbc7ffa1a7f24"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000029,
+      "digest": "897e0e7d92e03051"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000030,
+      "digest": "074bb65ea883726d"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000031,
+      "digest": "1e0791b008226331"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000032,
+      "digest": "a56fca877b2ef3dc"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000033,
+      "digest": "dd7ca2fdcb387593"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000034,
+      "digest": "b31364564a2dca0e"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000035,
+      "digest": "b8822cfe403d2d39"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000036,
+      "digest": "ce614e1f600bf291"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000037,
+      "digest": "5617ba668e478459"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000038,
+      "digest": "c3685d3a8738851c"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000039,
+      "digest": "bbf7cc9beeae6949"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000040,
+      "digest": "800250ccf87a623d"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000041,
+      "digest": "bc6496c8556f3cc5"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000042,
+      "digest": "06669e0b3b634bc5"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000043,
+      "digest": "a6e9b1189eca131a"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000044,
+      "digest": "ba5a6c10a45a53b1"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000045,
+      "digest": "2ea2af07390fb3f7"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000046,
+      "digest": "f737a0bb4d942274"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000047,
+      "digest": "333beeb1f69a1320"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000048,
+      "digest": "953c0c0904e11157"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000049,
+      "digest": "38e4b48a7593c12b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000050,
+      "digest": "32b723ca39357335"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000051,
+      "digest": "d9be8b0f60522047"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000052,
+      "digest": "efeddff3b248f425"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000053,
+      "digest": "631aecf4387dc410"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000054,
+      "digest": "c32921306024be78"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000055,
+      "digest": "9a56f5d88abbcdf9"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000056,
+      "digest": "99d6b0b213665b6f"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000057,
+      "digest": "07e86ce3bab59cfa"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000058,
+      "digest": "eeca8857e3e5d01b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000059,
+      "digest": "33c8668ca7748b7c"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000060,
+      "digest": "bf2be92c00c08cba"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000061,
+      "digest": "429d4ffab2b503ab"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000062,
+      "digest": "cdfa58af774d7f27"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000063,
+      "digest": "1d6a266c5eecf717"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000064,
+      "digest": "05e33985ba2d7904"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000065,
+      "digest": "d5d7ec00b8ace23e"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000066,
+      "digest": "04a1c1e594234cab"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000067,
+      "digest": "48b27b9c2aadd099"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000068,
+      "digest": "bbfc9c0b585b6283"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000069,
+      "digest": "fa574e102f26ae05"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000070,
+      "digest": "a79a4df765682d1a"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000071,
+      "digest": "ade4a6aa843ba18f"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000072,
+      "digest": "44efc40c77bd5cc8"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000073,
+      "digest": "c2d39e1a27afb198"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000074,
+      "digest": "dd8aa91915d99c7b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000075,
+      "digest": "953cff49fb8c3cfe"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000076,
+      "digest": "48315ae54d2bae6c"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000077,
+      "digest": "b218c4afd3e368ed"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000078,
+      "digest": "3ce75dea9a222125"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000079,
+      "digest": "691b3a50a1e55fff"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000080,
+      "digest": "43851613ae0aff7c"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000081,
+      "digest": "e2f794f4ef930274"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000082,
+      "digest": "7c91fb7cb3586c9b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000083,
+      "digest": "4be2c01539e225ae"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000084,
+      "digest": "2031d8c009af7896"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000085,
+      "digest": "6832dc3e308eb223"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000086,
+      "digest": "ed23e45e4f6d6754"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000087,
+      "digest": "5dcf85e5f7c1dee2"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000088,
+      "digest": "be3b31ba9769ed22"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000089,
+      "digest": "301676dc95259e70"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000090,
+      "digest": "6ca41d5970fafea0"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000091,
+      "digest": "caf46f53d405a70d"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000092,
+      "digest": "227a2ad303d6f32b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000093,
+      "digest": "9bae291931c7b970"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000094,
+      "digest": "68d2339a67368f58"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000095,
+      "digest": "413e7fd0c3070168"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000096,
+      "digest": "f3bd2a8d43af95fe"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000097,
+      "digest": "d3d4f2a4ae3c7e6f"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000098,
+      "digest": "1c792e7b439ef730"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000099,
+      "digest": "81e91b99dd100c47"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000100,
+      "digest": "95ff2bf5861a6574"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000101,
+      "digest": "439fe0f484caa470"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000102,
+      "digest": "2cfa0afbb99bd295"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000103,
+      "digest": "47d03e288db20e5a"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000104,
+      "digest": "e38e1193413cffd7"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000105,
+      "digest": "11d1f079879e24a0"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000106,
+      "digest": "a5899cf9cf57aea9"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000107,
+      "digest": "0136340768606d41"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000108,
+      "digest": "d4adedba01d68ba1"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000109,
+      "digest": "f5aab688d6a6515a"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000110,
+      "digest": "7d006614b6267f95"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000111,
+      "digest": "3f25a70ec47928b7"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000112,
+      "digest": "522e826098dee2c0"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000113,
+      "digest": "ea155cee00695466"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000114,
+      "digest": "60cd848bb10276c6"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000115,
+      "digest": "c9630161a14704ee"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000116,
+      "digest": "2b1dc8303caf254b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000117,
+      "digest": "2b7236a73095f24f"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000118,
+      "digest": "a202d89e4fc079ff"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000119,
+      "digest": "8afd4ef93dd852aa"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000120,
+      "digest": "f1a427520bdfffcd"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000121,
+      "digest": "0f21993ec7004cf1"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000122,
+      "digest": "08990778f243cf43"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000123,
+      "digest": "fa49f37a8b07134e"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000124,
+      "digest": "ddd2c8897b3d5a92"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000125,
+      "digest": "2b2ab2cf22d17c6a"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000126,
+      "digest": "179c2a2b38bac66d"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000127,
+      "digest": "09e00ee364db95bf"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000128,
+      "digest": "6a4eb0c0adf8091f"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000129,
+      "digest": "69b9f68082d41152"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000130,
+      "digest": "28aed3d46870ddfd"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000131,
+      "digest": "4f5efc9fb946fe48"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000132,
+      "digest": "c65a42168515e088"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000133,
+      "digest": "73d9364f846285ab"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000134,
+      "digest": "8bde39b51281188d"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000135,
+      "digest": "a57fb82940421ac5"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000136,
+      "digest": "1fa6dfe965244a3d"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000137,
+      "digest": "6cb1434dfabf3ba6"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000138,
+      "digest": "2bfe7d7bec7904d0"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000139,
+      "digest": "8703d938d5329a95"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000140,
+      "digest": "0b714822860ac9c4"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000141,
+      "digest": "e4e382d556b16ee1"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000142,
+      "digest": "9ed8a1c43ba200f0"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000143,
+      "digest": "20f694006fa3ecee"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000144,
+      "digest": "2226de7948889347"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000145,
+      "digest": "5a007d2255b64070"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000146,
+      "digest": "c196d712a34efb45"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000147,
+      "digest": "608abe56b1ba3d75"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000148,
+      "digest": "2fb21cbee6901db5"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000149,
+      "digest": "6c5549470dc8ac3c"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000150,
+      "digest": "9611abd1924ab85f"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000151,
+      "digest": "9518eb643e299821"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000152,
+      "digest": "3bc20d9c9b8e8f58"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000153,
+      "digest": "5cd8276b5955ec44"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000154,
+      "digest": "851805cc4387a19c"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000155,
+      "digest": "7cd956603fb6c294"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000156,
+      "digest": "eeb1910afeaf0b07"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000157,
+      "digest": "9f856eb16cdfc5cf"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000158,
+      "digest": "2e0a23af3586f189"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000159,
+      "digest": "24ce6ef2ac4c83ed"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000160,
+      "digest": "d414f1e594802aa3"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000161,
+      "digest": "dfc0382e214652d8"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000162,
+      "digest": "ccb7c21dedc4f2a4"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000163,
+      "digest": "34d729c298efb7d0"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000164,
+      "digest": "8b56494954a1763c"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000165,
+      "digest": "4615405f1198e733"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000166,
+      "digest": "4eff0f0d845f618b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000167,
+      "digest": "a67cb8442a9c87b2"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000168,
+      "digest": "a40c5bf055ce486e"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000169,
+      "digest": "cbf162a4a7b9752b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000170,
+      "digest": "77340ab16f224cb6"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000171,
+      "digest": "e91c531273f912a4"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000172,
+      "digest": "3793dae51a7ee7f4"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000173,
+      "digest": "b61d1e7eac87a6d6"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000174,
+      "digest": "6963da078d4d683a"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000175,
+      "digest": "03868bc2aa45ca7c"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000176,
+      "digest": "74c0fe369980cbf5"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000177,
+      "digest": "34c38613129ea1c3"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000178,
+      "digest": "1f4c31f94cab7be4"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000179,
+      "digest": "04b7bdccef7d078a"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000180,
+      "digest": "1ef265cb36ba7793"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000181,
+      "digest": "c23fc097b8f7c0d1"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000182,
+      "digest": "0c6f572b9cce851b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000183,
+      "digest": "d5af6b6b21b710d4"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000184,
+      "digest": "21620eb043b78ddf"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000185,
+      "digest": "df60a584f2177b0a"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000186,
+      "digest": "750cdd059b6f67e7"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000187,
+      "digest": "6359e8263eea16cb"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000188,
+      "digest": "3facdd4e1cd59b93"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000189,
+      "digest": "f981470f60234bc3"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000190,
+      "digest": "88006dbde21c2e9d"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000191,
+      "digest": "163175eceb0c90d8"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000192,
+      "digest": "c059f7c82f548da6"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000193,
+      "digest": "1f79951fb79861c2"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000194,
+      "digest": "9b7818ec6430a9c9"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000195,
+      "digest": "5c84f8ca8203e4d1"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000196,
+      "digest": "bde9551a503b303c"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000197,
+      "digest": "f309dceeda352a06"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000198,
+      "digest": "2a68d8b33d521592"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000199,
+      "digest": "3beb0711dc897211"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000200,
+      "digest": "3d273a25f10e4b87"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000201,
+      "digest": "5677e780a958eca0"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000202,
+      "digest": "1259cbda823099a0"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000203,
+      "digest": "3bcd8e76416f03e3"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000204,
+      "digest": "b62d99573d4b61c2"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000205,
+      "digest": "377f5c5384506f48"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000206,
+      "digest": "702af89772d2d72e"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000207,
+      "digest": "cc9d2a70767ad218"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000208,
+      "digest": "97f831264286af05"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000209,
+      "digest": "469ef72731797db9"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000210,
+      "digest": "4685df8d58d4ffbf"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000211,
+      "digest": "921ad1aca2ccaec5"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000212,
+      "digest": "62c57d6db2b7fd1b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000213,
+      "digest": "e41db295673d2b06"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000214,
+      "digest": "c2d4146f8e2288d7"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000215,
+      "digest": "6d6203d99aeee383"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000216,
+      "digest": "7575acf96dcef85a"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000217,
+      "digest": "c3fe8303b585ef8d"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000218,
+      "digest": "430375c2e1e92d52"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000219,
+      "digest": "de32294886d4cc36"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000220,
+      "digest": "38a5a5e783840a2e"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000221,
+      "digest": "8b055e61a88d5620"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000222,
+      "digest": "35d6e310537631a1"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000223,
+      "digest": "7df3595d9cdd2ead"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000224,
+      "digest": "417798652ce67bc7"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000225,
+      "digest": "236e41d6387df470"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000226,
+      "digest": "c2c27657da005950"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000227,
+      "digest": "f7ca69a4e03ecc54"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000228,
+      "digest": "8209152ffe6a1441"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000229,
+      "digest": "5de321edef8859de"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000230,
+      "digest": "7a42e03fac68d365"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000231,
+      "digest": "020b7fbf932470e3"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000232,
+      "digest": "cda5dae3085d0837"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000233,
+      "digest": "39068a582d6b5c42"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000234,
+      "digest": "9eb09dd94017cade"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000235,
+      "digest": "94a058f2be2aad4f"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000236,
+      "digest": "2090fcc13b348635"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000237,
+      "digest": "748be7dfa8238107"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000238,
+      "digest": "96adc063c1475bb4"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000239,
+      "digest": "99ecdd1db19335f8"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000240,
+      "digest": "29e30a603b68d8e3"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000241,
+      "digest": "462e12c7b77a185b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000242,
+      "digest": "db24354d0f2c2d3b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000243,
+      "digest": "dbf597779a9e0d9b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000244,
+      "digest": "21eae99dbc8ce872"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000245,
+      "digest": "ebebd34fd323f7a1"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000246,
+      "digest": "5e441e639b55690c"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000247,
+      "digest": "afdbf3b8c74cf308"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000248,
+      "digest": "039ab4ebed669ee7"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000249,
+      "digest": "445db6b0b3421250"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000250,
+      "digest": "65aeec64217910e4"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000251,
+      "digest": "9bb2925dd2fe0d9b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000252,
+      "digest": "c37d3cee8a74e594"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000253,
+      "digest": "df284724a6140b8b"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000254,
+      "digest": "28a1b6ad7e7de261"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000255,
+      "digest": "f517b630b03f71ba"
+    },
+    {
+      "kind": "causal_martingale",
+      "seed": 80000256,
+      "digest": "6b371145bc8d3bd0"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000001,
+      "digest": "171fde3acf17af62"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000002,
+      "digest": "a75b70460bb0302b"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000003,
+      "digest": "dd85849033754ada"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000004,
+      "digest": "a9e2ab49e47b506e"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000005,
+      "digest": "802577607da78260"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000006,
+      "digest": "fb3a249b2164bec2"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000007,
+      "digest": "4f59d4cd92e28426"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000008,
+      "digest": "f6b6e5d1e07f940c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000009,
+      "digest": "221bc9ca0533a163"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000010,
+      "digest": "841d5e42e7c6a567"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000011,
+      "digest": "baac6449628f46c4"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000012,
+      "digest": "8a01c7b516c7e925"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000013,
+      "digest": "dd9a5f77d94194c6"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000014,
+      "digest": "a1c0b963ac5c73f3"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000015,
+      "digest": "b9d58496c2da8d4e"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000016,
+      "digest": "c13196342b7db0e8"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000017,
+      "digest": "040ec5350cbe6ab6"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000018,
+      "digest": "465f12180ef8c819"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000019,
+      "digest": "18670b9f106ef297"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000020,
+      "digest": "4cfbcfe825835bf9"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000021,
+      "digest": "13932c66c0da0751"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000022,
+      "digest": "48698de6f6934543"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000023,
+      "digest": "d13ba88db15b36a2"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000024,
+      "digest": "98dadb5fa405132e"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000025,
+      "digest": "86c18985f9ab7f6e"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000026,
+      "digest": "38701552c3620498"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000027,
+      "digest": "17fb10e247423293"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000028,
+      "digest": "2ceb62a129b7a173"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000029,
+      "digest": "5b86784d41672acc"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000030,
+      "digest": "5c8abbc4f8f2e586"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000031,
+      "digest": "99ef8005f1e8469f"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000032,
+      "digest": "fd2ba070a2c38fbf"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000033,
+      "digest": "7a48212d0e8f874c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000034,
+      "digest": "758c13a87407173f"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000035,
+      "digest": "4d2dc6e1fb47cc8a"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000036,
+      "digest": "571dc15552767dfb"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000037,
+      "digest": "0518d23d2d827bf1"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000038,
+      "digest": "385981a34c55cf94"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000039,
+      "digest": "9bcc880cfbb4f1b0"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000040,
+      "digest": "4ed4e9f6d4a2fdcc"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000041,
+      "digest": "d16daa6769969717"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000042,
+      "digest": "f284f074a04c2410"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000043,
+      "digest": "3fd60e402b729ea6"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000044,
+      "digest": "d7202a10fc446215"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000045,
+      "digest": "85d3d4594a88d460"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000046,
+      "digest": "291f547e8bfabee5"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000047,
+      "digest": "fbfc6e9aac1447b6"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000048,
+      "digest": "e1995f298ee8382e"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000049,
+      "digest": "6ffd823070a76a36"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000050,
+      "digest": "091970391a008f59"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000051,
+      "digest": "afbca1c238325579"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000052,
+      "digest": "83db4563db2275fa"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000053,
+      "digest": "73182be16289a94a"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000054,
+      "digest": "4e1992f399ef8185"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000055,
+      "digest": "6220a8fcca6b51f9"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000056,
+      "digest": "cfbefef9dfe7def2"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000057,
+      "digest": "d1b765efd4ce90fd"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000058,
+      "digest": "ea892bf696432b91"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000059,
+      "digest": "d78918ecb9107bcc"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000060,
+      "digest": "b4c678d17221c59f"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000061,
+      "digest": "f80f549733654492"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000062,
+      "digest": "951f852987e4c2d8"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000063,
+      "digest": "e4f4a763a1acedfb"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000064,
+      "digest": "3753b9f6bf60c5e8"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000065,
+      "digest": "2a38e262ecbbba91"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000066,
+      "digest": "873fb46c7a4275aa"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000067,
+      "digest": "c0a2d92f0094d5f3"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000068,
+      "digest": "dada5a0b315a4565"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000069,
+      "digest": "c79ef44d26a9bc03"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000070,
+      "digest": "60216ae06644574a"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000071,
+      "digest": "26a97b2d05d7e352"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000072,
+      "digest": "54e316ca65b321a3"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000073,
+      "digest": "ae5d986b5d196918"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000074,
+      "digest": "db505292cb09142c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000075,
+      "digest": "c238e58028470417"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000076,
+      "digest": "26a4fdce7284683c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000077,
+      "digest": "e1f244025b469b8d"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000078,
+      "digest": "e96b2b83b75646c5"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000079,
+      "digest": "dbebce8b1a6776cd"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000080,
+      "digest": "ed28d6086647e6d8"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000081,
+      "digest": "f820aa3002a23267"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000082,
+      "digest": "7750a2a5fbd18395"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000083,
+      "digest": "c12ee15c1ec24d1c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000084,
+      "digest": "4221c75e79c806c2"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000085,
+      "digest": "4fd51a76f32eeee8"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000086,
+      "digest": "affc512396239360"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000087,
+      "digest": "87cd49221e023d60"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000088,
+      "digest": "58ded96b6ac4223d"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000089,
+      "digest": "4ddd1847ade163d2"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000090,
+      "digest": "2403c3644d3aca62"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000091,
+      "digest": "f6470752f678d31a"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000092,
+      "digest": "af9c142627983f7e"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000093,
+      "digest": "59713b0841cc7004"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000094,
+      "digest": "34864975b5f4c4c6"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000095,
+      "digest": "4bcf481d3c8ea335"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000096,
+      "digest": "36574a954b73c321"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000097,
+      "digest": "0819b853508f6c51"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000098,
+      "digest": "e957f9b8d5a74980"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000099,
+      "digest": "a77589b46ecdae05"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000100,
+      "digest": "3cc9aaf1bda2ffac"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000101,
+      "digest": "cab3d0a96b096eb4"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000102,
+      "digest": "878002cbb5327fe8"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000103,
+      "digest": "50e54954589a09dd"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000104,
+      "digest": "afb8162303e941a7"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000105,
+      "digest": "6b95ea4a3b0e437e"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000106,
+      "digest": "88820b8d4db8c89d"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000107,
+      "digest": "ce9bc52207b94b13"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000108,
+      "digest": "c904c4c75b5dd1dc"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000109,
+      "digest": "1c053a8c5efe421f"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000110,
+      "digest": "a3ff872c6dc0853b"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000111,
+      "digest": "7f1364f1d1eac3f2"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000112,
+      "digest": "9acc20473b1d14e0"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000113,
+      "digest": "1a921e0bb31d812b"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000114,
+      "digest": "517fc7aaa5abecfd"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000115,
+      "digest": "27b89e90736d396c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000116,
+      "digest": "dfa481cb2d3a8e9c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000117,
+      "digest": "fceff0dc1177e165"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000118,
+      "digest": "1168b16c73d6f95f"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000119,
+      "digest": "36e6b4e3bd5cdb93"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000120,
+      "digest": "993e71a74b0ee1d0"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000121,
+      "digest": "944876b6f0b59a22"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000122,
+      "digest": "7fac34b12f9fd22b"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000123,
+      "digest": "d1c13b3265661742"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000124,
+      "digest": "3d957db70c360d46"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000125,
+      "digest": "d98bb6e0f97a75ab"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000126,
+      "digest": "393b84fb0f806191"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000127,
+      "digest": "a979f59e4696f016"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000128,
+      "digest": "ec165263688fa9c5"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000129,
+      "digest": "473fb10e7a846de5"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000130,
+      "digest": "c185c544c3d0f42a"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000131,
+      "digest": "d56119162d91ca5a"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000132,
+      "digest": "d44daef08f11a60b"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000133,
+      "digest": "fec8f41bd78ece90"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000134,
+      "digest": "0af2a6a4afa2821f"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000135,
+      "digest": "defef83a8abd441c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000136,
+      "digest": "b4d54b5d2b242a41"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000137,
+      "digest": "78011a6409af42d5"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000138,
+      "digest": "d5709d6381cec5d9"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000139,
+      "digest": "057f1f19f3915a2b"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000140,
+      "digest": "d368798e1e4e2474"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000141,
+      "digest": "127ce8708411c01f"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000142,
+      "digest": "e45142215efb2127"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000143,
+      "digest": "a576240f92bd3996"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000144,
+      "digest": "4cfc7fe369dfa9ac"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000145,
+      "digest": "2d28e2f8c941f885"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000146,
+      "digest": "20c1632c855082c7"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000147,
+      "digest": "975d7b0444e5de02"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000148,
+      "digest": "f0fbb20ae1c8ff4e"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000149,
+      "digest": "e4e83ff3c41ac1d6"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000150,
+      "digest": "524f3f0aa4094ad4"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000151,
+      "digest": "80ca5ec224292c12"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000152,
+      "digest": "4c02665b7c14baea"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000153,
+      "digest": "d41398439bf63ec7"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000154,
+      "digest": "9c9e7a499aaa58c4"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000155,
+      "digest": "cee7668b2d302839"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000156,
+      "digest": "d81258916c6bb43f"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000157,
+      "digest": "b71b48e0f663ebc1"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000158,
+      "digest": "4e53273a547ea733"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000159,
+      "digest": "ac6a12b27f4e01a7"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000160,
+      "digest": "5a72acae04fa7025"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000161,
+      "digest": "a7937e60c684fe50"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000162,
+      "digest": "51d8278bfeffbd5c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000163,
+      "digest": "7f1a543ac64abbb8"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000164,
+      "digest": "30b3d94ecf58c4cd"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000165,
+      "digest": "06951c56068867a8"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000166,
+      "digest": "fde555cdfe87e0d7"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000167,
+      "digest": "d4bcd038c2bbbf29"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000168,
+      "digest": "0183449bd9ec1683"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000169,
+      "digest": "d8afc63e4ce7bef1"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000170,
+      "digest": "75b4b4a1d95af2f2"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000171,
+      "digest": "51df9014d04d11f4"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000172,
+      "digest": "71cc564b030413a7"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000173,
+      "digest": "f64159f0b09c94a5"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000174,
+      "digest": "0820490637bd7ff0"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000175,
+      "digest": "600583d307d46f1f"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000176,
+      "digest": "9862f3d88cdc7a6c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000177,
+      "digest": "01d7a31d2933e9ed"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000178,
+      "digest": "eb472d36b74089f4"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000179,
+      "digest": "cd1515fd3e1927f1"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000180,
+      "digest": "100a906a2ccc3c5d"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000181,
+      "digest": "d201f060b571b9da"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000182,
+      "digest": "f3eba958d1cbc962"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000183,
+      "digest": "d5fcbcfe289c44b1"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000184,
+      "digest": "535eb36502588d13"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000185,
+      "digest": "ee87d02321600801"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000186,
+      "digest": "24bcd841fcb792e7"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000187,
+      "digest": "ccaa77e0933e109e"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000188,
+      "digest": "96d92a1ab3874734"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000189,
+      "digest": "7896b15bbad1fbff"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000190,
+      "digest": "fc094f126f08d676"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000191,
+      "digest": "deb54f5bf0d9e54d"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000192,
+      "digest": "cc15cc8ff4efce70"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000193,
+      "digest": "f741bd6388dfe5fa"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000194,
+      "digest": "3bed9a4d557001ed"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000195,
+      "digest": "4d0d02529a5e87a8"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000196,
+      "digest": "84cf4b3db75c2d08"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000197,
+      "digest": "3cefdef6ec1500ed"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000198,
+      "digest": "832a742e0f5abd04"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000199,
+      "digest": "a8af4e96f4a0a301"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000200,
+      "digest": "581f3ae537cfae11"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000201,
+      "digest": "35ac0870ef41cc62"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000202,
+      "digest": "79abee4c5811e909"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000203,
+      "digest": "86e5e60a1f300413"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000204,
+      "digest": "a82eab909245d5e9"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000205,
+      "digest": "39dc72af1c43bf66"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000206,
+      "digest": "3bd505d0e5e5bc62"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000207,
+      "digest": "76f5a089597d073a"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000208,
+      "digest": "889902f517f1d154"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000209,
+      "digest": "cffd16817cef4c9b"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000210,
+      "digest": "d60fc0b66398babb"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000211,
+      "digest": "970cf922b253fac2"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000212,
+      "digest": "71d3cccfa546a066"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000213,
+      "digest": "3257027e77e00bd0"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000214,
+      "digest": "31247bb12291f5ee"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000215,
+      "digest": "5bb1083febcd01f4"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000216,
+      "digest": "d0344cea80a8ac5b"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000217,
+      "digest": "2de285f8c4874f57"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000218,
+      "digest": "27cc15888c2f5983"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000219,
+      "digest": "1d0c8dcaa556c4c5"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000220,
+      "digest": "d73a742a2b4f0798"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000221,
+      "digest": "6c3f1811517c5d7c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000222,
+      "digest": "f7ce3c8556aeae19"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000223,
+      "digest": "3ad004ad171a5d1e"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000224,
+      "digest": "1a9b230544626c53"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000225,
+      "digest": "f9d3bcd1b78ba932"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000226,
+      "digest": "2875821aa34f2a10"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000227,
+      "digest": "839fc9d2fa93c2f7"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000228,
+      "digest": "29bf90616e1f8826"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000229,
+      "digest": "6aa483dab828b3dd"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000230,
+      "digest": "14a37b18bf0b301e"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000231,
+      "digest": "285bc9553e62061c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000232,
+      "digest": "2aa329c5f71665e5"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000233,
+      "digest": "efc851feea04ac35"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000234,
+      "digest": "fb2712bec161f8ee"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000235,
+      "digest": "488099ef92c97db7"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000236,
+      "digest": "cf46e05fc2137938"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000237,
+      "digest": "139f95139e2d3197"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000238,
+      "digest": "5f3893458c951175"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000239,
+      "digest": "9079a88f2ec2c10f"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000240,
+      "digest": "56f1e8e876bf7586"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000241,
+      "digest": "3151f5d595a0e666"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000242,
+      "digest": "f4093475249ddcb3"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000243,
+      "digest": "fc398f65ffce1004"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000244,
+      "digest": "044718b818dce5df"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000245,
+      "digest": "ddfba6744ed4f0f4"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000246,
+      "digest": "bed4d3b3eacbfd64"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000247,
+      "digest": "dfbb23e2e6d24133"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000248,
+      "digest": "c329a3d80761ab79"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000249,
+      "digest": "b211b90d6926728d"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000250,
+      "digest": "e492884ae5eb5332"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000251,
+      "digest": "0f773988cff25dc3"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000252,
+      "digest": "017cfe23f96bbf6c"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000253,
+      "digest": "52059fe250ac4e72"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000254,
+      "digest": "1323a6cd8c9f8203"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000255,
+      "digest": "9a758caf363fc5e0"
+    },
+    {
+      "kind": "causal_positive",
+      "seed": 80000256,
+      "digest": "bd706acb8f39c64c"
+    }
+  ],
+  "schema_note": "A repeated cohort fingerprint is unique inside one configuration and shared across configurations that walked the same paths. compare rejects that share. Cost stress uses a different assumptions id, so it is not given a new cohort alias."
+}

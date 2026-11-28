@@ -268,6 +268,64 @@ def v3_strategies() -> tuple:
     )
 
 
+def v4_strategies() -> tuple:
+    """Two cost-aware alternatives plus controls. Thresholds are predeclared, not fit."""
+
+    primary = (PRIMARY_SYMBOL,)
+    both = (PRIMARY_SYMBOL, SECOND_SYMBOL)
+    return (
+        NoTrade(),
+        Breakout("breakout-n20", BREAKOUT_LENGTH, BREAKOUT_MAX_HOLD, primary),
+        MeanReversion("meanrev-l20", MEANREV_LOOKBACK, MEANREV_MAX_HOLD, primary),
+        VolAwareTrend("diversify-vol", TREND_LOOKBACK, both, VOL_ENTRY_TICKS),
+        CostThresholdTrend("trend-cost-threshold", TREND_LOOKBACK, primary),
+        SlowTurnover("slow-turnover"),
+    )
+
+
+class CostThresholdTrend(Trend):
+    """Enter only when the completed move is at least six ticks.
+
+    Six ticks is about two round trips of the frozen base cost (14 currency
+    units, tick value 5) and was set before this run. It is not a searched value.
+    """
+
+    def __init__(self, name: str, lookback: int, symbols: tuple[str, ...]) -> None:
+        super().__init__(name, lookback, symbols)
+        self.minimum_ticks = 6
+
+    def targets(self, history: Mapping[str, Sequence[Bar]], view: StrategyView) -> dict[str, int]:
+        desired: dict[str, int] = {}
+        for symbol in self.symbols:
+            bars = history.get(symbol, ())
+            current = view.quantity.get(symbol, 0)
+            if len(bars) <= self.lookback:
+                desired[symbol] = 0
+                continue
+            delta = bars[-1].close_ticks - bars[-1 - self.lookback].close_ticks
+            if abs(delta) < self.minimum_ticks:
+                desired[symbol] = _sign(current) if current and _sign(delta) == _sign(current) else 0
+            else:
+                desired[symbol] = _sign(delta)
+        return desired
+
+
+class SlowTurnover(Trend):
+    """Sixty-bar direction that changes only after ten agreeing completed bars."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__(name, 60, (PRIMARY_SYMBOL,))
+        self.budget = 10
+
+    def targets(self, history: Mapping[str, Sequence[Bar]], view: StrategyView) -> dict[str, int]:
+        bars = history.get(PRIMARY_SYMBOL, ())
+        current = view.quantity.get(PRIMARY_SYMBOL, 0)
+        if len(bars) <= self.lookback or not _sign_agrees(bars, self.lookback, self.budget):
+            return {PRIMARY_SYMBOL: current}
+        delta = bars[-1].close_ticks - bars[-1 - self.lookback].close_ticks
+        return {PRIMARY_SYMBOL: _sign(delta)}
+
+
 def _mad(bars: Sequence[Bar]) -> float:
     closes = [bar.close_ticks for bar in bars]
     center = sum(closes) / len(closes)

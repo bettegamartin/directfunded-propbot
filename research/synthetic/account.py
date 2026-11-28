@@ -76,6 +76,10 @@ class _Book:
     commission_paid: int = 0
     gate_refusals: int = 0
     flat_sessions: int = 0
+    entry_requests: int = 0
+    entry_blocks: int = 0
+    blocks_after_trade: int = 0
+    horizon_activity: dict[int, dict[str, int]] = field(default_factory=dict)
     failed: bool = False
     failure_reason: str | None = None
 
@@ -226,6 +230,7 @@ def run_trial(
                 covers[horizon],
             ):
                 snapshots[horizon] = _snapshot(book, profile)
+                book.horizon_activity[horizon] = _activity_snapshot(book, profile)
                 remaining.remove(horizon)
 
     if remaining:
@@ -250,6 +255,11 @@ def run_trial(
         commission_paid=book.commission_paid,
         gate_refusals=book.gate_refusals,
         flat_sessions=book.flat_sessions,
+        entry_requests=book.entry_requests,
+        entry_blocks=book.entry_blocks,
+        blocks_after_trade=book.blocks_after_trade,
+        terminal_capacity=_terminal_capacity(book, profile),
+        horizon_activity=dict(book.horizon_activity),
     )
 
 
@@ -431,8 +441,13 @@ def _apply_targets(
             if _gross(book) + 1 > profile.max_contracts_total:
                 break
             if not _risk_allows(book, symbol, opens, instruments, cost, profile):
+                book.entry_requests += 1
+                book.entry_blocks += 1
                 book.gate_refusals += 1
+                if book.fills > 0:
+                    book.blocks_after_trade += 1
                 break
+            book.entry_requests += 1
             held.add(symbol)
             _open_one(book, symbol, step, opens[symbol], instruments, cost, profile)
             _note_exposure(book, profile)
@@ -782,6 +797,27 @@ def _calendar_problem(
     if not reached:
         return "horizon boundary not reached"
     return None
+
+
+def _activity_snapshot(book: _Book, profile: AccountProfile) -> dict[str, int]:
+    return {
+        "gross_trade_pnl": book.gross_trade_pnl,
+        "price_pnl": book.price_pnl,
+        "commission_paid": book.commission_paid,
+        "fills": book.fills,
+        "round_trips": book.round_trips,
+        "entry_requests": book.entry_requests,
+        "entry_blocks": book.entry_blocks,
+        "flat_sessions": book.flat_sessions,
+        "blocks_after_trade": book.blocks_after_trade,
+        "capacity": _terminal_capacity(book, profile),
+    }
+
+
+def _terminal_capacity(book: _Book, profile: AccountProfile) -> int:
+    if book.failed:
+        return 0
+    return book.cash - _binding_level(book, profile) - profile.retained_cushion
 
 
 def _check_ledger(book: _Book, profile: AccountProfile) -> None:

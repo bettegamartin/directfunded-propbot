@@ -39,6 +39,9 @@ EVAL_CHRONO_SEED = 39_000_001
 V3_DEV_SEEDS = tuple(range(50_000_001, 50_000_033))
 V3_HOLDOUT_SEEDS = tuple(range(60_000_001, 60_000_257))
 V3_POLICY_SEEDS = tuple(range(60_000_001, 60_000_065))
+V4_HOLDOUT_SEEDS = tuple(range(80_000_001, 80_000_257))
+V4_LADDER_SEEDS = tuple(range(81_000_001, 81_000_033))
+V4_POLICY_SEEDS = tuple(range(82_000_001, 82_000_065))
 CHRONO_STRIDE = 15
 # Enter a fresh trend only when the completed lookback move is at least this
 # many ticks. Chosen before any development result. Not a fitted threshold.

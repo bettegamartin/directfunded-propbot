@@ -1,0 +1,87 @@
+{
+  "analytical_break_even_ticks_per_bar": 0.4666666666666667,
+  "round_trip_cost": 14,
+  "note": "The analytical break-even pays one round trip over a 6-bar session before the activation fee. It is not a promise of profitability. Ladder seeds are a small fixture, not the holdout.",
+  "rows": [
+    {
+      "edge_ticks": 0.0,
+      "configuration_id": "trend-l20",
+      "paths": 32,
+      "mean_gross_trade_pnl": -13.125,
+      "mean_net_trading_pnl": -2009.875,
+      "mean_net_cash": -100.0
+    },
+    {
+      "edge_ticks": 0.0,
+      "configuration_id": "trend-cost-threshold",
+      "paths": 32,
+      "mean_gross_trade_pnl": 4.0625,
+      "mean_net_trading_pnl": -730.5,
+      "mean_net_cash": -100.0
+    },
+    {
+      "edge_ticks": 0.25,
+      "configuration_id": "trend-l20",
+      "paths": 32,
+      "mean_gross_trade_pnl": 681.40625,
+      "mean_net_trading_pnl": -1434.78125,
+      "mean_net_cash": -100.0
+    },
+    {
+      "edge_ticks": 0.25,
+      "configuration_id": "trend-cost-threshold",
+      "paths": 32,
+      "mean_gross_trade_pnl": 504.84375,
+      "mean_net_trading_pnl": -648.40625,
+      "mean_net_cash": -100.0
+    },
+    {
+      "edge_ticks": 0.5,
+      "configuration_id": "trend-l20",
+      "paths": 32,
+      "mean_gross_trade_pnl": 1833.59375,
+      "mean_net_trading_pnl": -0.40625,
+      "mean_net_cash": -100.0
+    },
+    {
+      "edge_ticks": 0.5,
+      "configuration_id": "trend-cost-threshold",
+      "paths": 32,
+      "mean_gross_trade_pnl": 1685.15625,
+      "mean_net_trading_pnl": 60.71875,
+      "mean_net_cash": -100.0
+    },
+    {
+      "edge_ticks": 1.0,
+      "configuration_id": "trend-l20",
+      "paths": 32,
+      "mean_gross_trade_pnl": 3764.375,
+      "mean_net_trading_pnl": 2000.375,
+      "mean_net_cash": -100.0
+    },
+    {
+      "edge_ticks": 1.0,
+      "configuration_id": "trend-cost-threshold",
+      "paths": 32,
+      "mean_gross_trade_pnl": 3762.1875,
+      "mean_net_trading_pnl": 1999.0625,
+      "mean_net_cash": -100.0
+    },
+    {
+      "edge_ticks": 2.0,
+      "configuration_id": "trend-l20",
+      "paths": 32,
+      "mean_gross_trade_pnl": 7529.375,
+      "mean_net_trading_pnl": 5765.375,
+      "mean_net_cash": -100.0
+    },
+    {
+      "edge_ticks": 2.0,
+      "configuration_id": "trend-cost-threshold",
+      "paths": 32,
+      "mean_gross_trade_pnl": 7529.375,
+      "mean_net_trading_pnl": 5765.375,
+      "mean_net_cash": -100.0
+    }
+  ]
+}

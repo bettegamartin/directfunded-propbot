@@ -1,0 +1,5 @@
+{
+  "note": "One invented path is sliced into earliest 50 percent, next 25 percent, and the remainder. Each slice is one account trial. Parameters were not chosen from these slices. This is not a multi-trial cohort.",
+  "slice_bounds": {},
+  "rows": []
+}

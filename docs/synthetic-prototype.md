@@ -172,3 +172,86 @@ Descriptive differences only. This output is not a profitability verdict, a payo
 
 Development, intraday-reserve, and close-reserve reports also validate. No result here is a riskless or robust positive expectation, and none of it is a reason to buy an account.
 
+## Fourth iteration
+
+v3 code paths and `research/synthetic/output/v3/` are unchanged. Every seed published before this iteration is development evidence. New ranges, not reused: holdout `80000001`–`80000256`, edge ladder `81000001`–`81000032`, policy `82000001`–`82000064`.
+
+`challenge._positive` still rewrites the open after the low. It is labelled a biased diagnostic so the v3 challenge paths stay reproducible. `research/synthetic/causal.py` is the replacement. The open is the previous close plus a jump drawn before the bar's innovation and wicks. A non-positive open or close is pinned on that bar only. Wicks may be clipped at 1 and do not move the open or the close. Drift, persistence, jumps, and a time-varying correlation stay inside the generator. Strategies still see only completed bars.
+
+Diagnosis now reports gross trade pnl, slippage loss (gross minus slipped price pnl), commission, net trading pnl, and net pnl per trade, and checks that those add up. Net cash remains the withdrawal-option payoff, receipts minus the 100 fee. `stalled_after_activity_paths` counts accounts that traded and were later blocked. `stranded_never_traded_paths` is only the never-traded case. Entry-block fraction, terminal capacity, and activity at 30/60/90/180 days are in the same sidecar.
+
+The two new rules were written before the run and were not refit: `trend-cost-threshold` needs a completed 20-bar move of at least 6 ticks (about two round trips of the 14-unit base cost), and `slow-turnover` uses a 60-bar direction that changes only after 10 agreeing completed bars. Controls kept: no-trade, breakout, mean reversion, and `diversify-vol`.
+
+A no-cost four-bar fixture with a constant +2 tick close-to-open matches `4 * 2 * 5` price pnl exactly. The activation fee still makes net cash -100 on that fixture. The analytical break-even for one round trip over a 6-bar session is `14 / (6 * 5) = 0.467` ticks per bar, before the fee. A one-bar round trip would need 2.8 ticks. On the 32-path ladder, `trend-cost-threshold` mean net trading pnl is about -648 at 0.25 ticks and about +61 at 0.5 ticks. Plain `trend-l20` is about -0.4 at 0.5 ticks and about +2000 at 1.0 tick. At 2.0 ticks both are about +5765. Net cash is -100 at every ladder edge. One contract capturing about 2 ticks a bar for six bars is on the order of 60 before the 14 round-trip cost, under the 150 qualifying-day rule, so the withdrawal option does not open. That is an account-rule bottleneck on a known synthetic edge, not a claim that the edge survives costs in a market.
+
+On 256 causal paths, base cost, 180 days, mean net trading pnl:
+
+| Configuration | Martingale | Challenge | Positive control (0.8 tick, not a promotion world) |
+| --- | ---: | ---: | ---: |
+| no-trade | 0 | 0 | 0 |
+| breakout-n20 | -122 | -305 | -754 |
+| diversify-vol | 0 (no trades; 24-tick entry) | -226 | +169 |
+| meanrev-l20 | -1026 | -1261 | -2012 |
+| trend-cost-threshold | -732 | -1163 | +1223 |
+| slow-turnover | -1279 | -1322 | +1117 |
+
+Every net-cash mean and median is -100. Generator intervals for net cash are the point -100. There are no payouts and no repeat payouts. Cost stress does not create one. The positive-control trading pnl grows with horizon (`trend-cost-threshold` about +165 / +391 / +580 / +1223 at 30/60/90/180) and net cash stays -100.
+
+An 8-path diagnostic on already published v3 development seeds, legacy mixed, shows the same split: trading pnl negative after slippage and commission, and previously active gated accounts blocked on later entries (`diversify-vol` blocked about 85% of requested entries and stalled on all 8 paths). That file is not a new evaluation.
+
+Policy grid, 64 new seeds, close-mark reserve 160, intraday reserve 160, and close-mark reserve 500: martingale and positive-control net cash stay -100. Changing the trailing mark or the reserve does not create a payout on these paths.
+
+**No candidate promoted.** None had positive net trading pnl and positive expected net cash on the causal martingale and the causal challenge, at base cost and at cost stress. The injected positive control is a timing check, not a promotion world. Synthetic rank was not used to change a rule.
+
+```bash
+python3 -m unittest discover -s research/synthetic/tests -q
+python3 -m unittest discover -s research/evidence/tests -q
+python3 -m research.synthetic v4 --output-dir research/synthetic/output/v4
+python3 -m research.evidence validate research/synthetic/output/v4/report.json
+python3 -m research.evidence validate research/synthetic/output/v4/policy/close-reserve-160/report.json
+python3 -m research.evidence validate research/synthetic/output/v4/policy/intraday-reserve-160/report.json
+python3 -m research.evidence validate research/synthetic/output/v4/policy/close-reserve-500/report.json
+```
+
+```text
+Ran 61 tests in 1.625s
+
+OK
+```
+
+```text
+Ran 29 tests in 0.386s
+
+OK
+```
+
+The v4 command also validated each report before writing the promotion line.
+
+```text
+valid schema_version=1.1 report_id=synthetic-v4-holdout configurations=12 scenarios=36 horizons=144
+valid schema_version=1.1 report_id=synthetic-v4-close-reserve-160 configurations=6 scenarios=12 horizons=48
+valid schema_version=1.1 report_id=synthetic-v4-intraday-reserve-160 configurations=6 scenarios=12 horizons=48
+valid schema_version=1.1 report_id=synthetic-v4-close-reserve-500 configurations=6 scenarios=12 horizons=48
+```
+
+This is not a market edge and not a reason to buy an account.
+
+## Offline readiness
+
+The walker is ready as an offline synthetic check only when all of the following hold:
+
+- Signals use completed bars. An open is fixed before that bar's high, low, and close.
+- Costs scale with contract count. A gap through a stop is closed before a new target and is not reserved.
+- Session pnl, commissions, gross withdrawals, receipts, and cash reconcile.
+- Schema 1.1 `validate` exits 0. Net trading pnl and net cash are reported separately.
+- A no-edge generator has increments with conditional mean near zero, and a known strong edge matches its no-cost payoff.
+- Failed or negative results stay in the output. A synthetic rank is not a promotion.
+
+A future real-data adapter, which this repository does not implement, would have to:
+
+- Read only a local, already-approved bar file. No broker session, no order route, no account identifier, and no licensed feed copied into this public repo.
+- Align symbols on a shared clock, reject missing or out-of-order sessions, and refuse to fill a gap by extrapolation.
+- Expose the same cost, stop, and gap semantics the walker already tests.
+- Keep the evidence class, assumptions, and limitations explicit, and keep `live_evidence` false until a separate review says otherwise.
+
+

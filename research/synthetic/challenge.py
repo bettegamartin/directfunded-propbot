@@ -160,6 +160,14 @@ def _cycle(session_index: int, bar_index: int) -> float:
 
 
 def _positive(open_ticks: int, high_ticks: int, low_ticks: int, close_ticks: int) -> tuple[int, int, int, int]:
+    """Biased diagnostic repair. Do not use this for holdout paths.
+
+    Shifting every price by ``1 - low`` rewrites the open after the wick and
+    the close exist, and it pushes paths up when they touch the boundary.
+    ``generate_causal`` is the replacement. This function stays so the v3
+    challenge paths remain reproducible.
+    """
+
     if low_ticks >= 1:
         return open_ticks, high_ticks, low_ticks, close_ticks
     shift = 1 - low_ticks

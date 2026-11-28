@@ -194,3 +194,8 @@ class TrialResult:
     commission_paid: int = 0
     gate_refusals: int = 0
     flat_sessions: int = 0
+    entry_requests: int = 0
+    entry_blocks: int = 0
+    blocks_after_trade: int = 0
+    terminal_capacity: int = 0
+    horizon_activity: dict[int, dict[str, int]] | None = None

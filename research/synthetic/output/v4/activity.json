@@ -1,0 +1,389 @@
+{
+  "note": "Trade activity is outside schema 1.1. Counts are invented-path pipeline diagnostics, not a performance claim.",
+  "rows": [
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade-cost2x",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade-cost2x",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade-cost2x",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 17.328125,
+      "mean_round_trips": 8.6640625,
+      "mean_bars_in_market": 15.9140625,
+      "mean_contracts": 17.328125,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 70.515625,
+      "mean_round_trips": 35.2578125,
+      "mean_bars_in_market": 64.98046875,
+      "mean_contracts": 70.515625,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 176.0390625,
+      "mean_round_trips": 88.01953125,
+      "mean_bars_in_market": 162.4765625,
+      "mean_contracts": 176.0390625,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "breakout-n20-cost2x",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 17.328125,
+      "mean_round_trips": 8.6640625,
+      "mean_bars_in_market": 15.9140625,
+      "mean_contracts": 17.328125,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "breakout-n20-cost2x",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 70.515625,
+      "mean_round_trips": 35.2578125,
+      "mean_bars_in_market": 64.98046875,
+      "mean_contracts": 70.515625,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "breakout-n20-cost2x",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 169.84375,
+      "mean_round_trips": 84.921875,
+      "mean_bars_in_market": 156.46484375,
+      "mean_contracts": 169.84375,
+      "failure_reasons": {
+        "floor": 130
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 146.71875,
+      "mean_round_trips": 73.359375,
+      "mean_bars_in_market": 138.86328125,
+      "mean_contracts": 146.71875,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 138.5703125,
+      "mean_round_trips": 69.28515625,
+      "mean_bars_in_market": 129.41015625,
+      "mean_contracts": 138.5703125,
+      "failure_reasons": {
+        "floor": 21
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 123.1640625,
+      "mean_round_trips": 61.58203125,
+      "mean_bars_in_market": 118.08984375,
+      "mean_contracts": 123.1640625,
+      "failure_reasons": {
+        "floor": 256
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20-cost2x",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 141.1328125,
+      "mean_round_trips": 70.56640625,
+      "mean_bars_in_market": 133.19140625,
+      "mean_contracts": 141.1328125,
+      "failure_reasons": {
+        "floor": 170
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20-cost2x",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 123.515625,
+      "mean_round_trips": 61.7578125,
+      "mean_bars_in_market": 114.90625,
+      "mean_contracts": 123.515625,
+      "failure_reasons": {
+        "floor": 188
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20-cost2x",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 86.625,
+      "mean_round_trips": 43.3125,
+      "mean_bars_in_market": 82.8125,
+      "mean_contracts": 86.625,
+      "failure_reasons": {
+        "floor": 256
+      }
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 51.0078125,
+      "mean_round_trips": 25.50390625,
+      "mean_bars_in_market": 48.828125,
+      "mean_contracts": 51.0078125,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 68.2578125,
+      "mean_round_trips": 34.12890625,
+      "mean_bars_in_market": 65.6484375,
+      "mean_contracts": 68.2578125,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "diversify-vol-cost2x",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "diversify-vol-cost2x",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 49.1484375,
+      "mean_round_trips": 24.57421875,
+      "mean_bars_in_market": 46.8671875,
+      "mean_contracts": 49.1484375,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "diversify-vol-cost2x",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 68.2578125,
+      "mean_round_trips": 34.12890625,
+      "mean_bars_in_market": 65.6484375,
+      "mean_contracts": 68.2578125,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "trend-cost-threshold",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 104.6875,
+      "mean_round_trips": 52.34375,
+      "mean_bars_in_market": 101.23046875,
+      "mean_contracts": 104.6875,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "trend-cost-threshold",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 201.0703125,
+      "mean_round_trips": 100.53515625,
+      "mean_bars_in_market": 193.61328125,
+      "mean_contracts": 201.0703125,
+      "failure_reasons": {
+        "floor": 4
+      }
+    },
+    {
+      "configuration_id": "trend-cost-threshold",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 248.9375,
+      "mean_round_trips": 124.46875,
+      "mean_bars_in_market": 248.62109375,
+      "mean_contracts": 248.9375,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "trend-cost-threshold-cost2x",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 104.6875,
+      "mean_round_trips": 52.34375,
+      "mean_bars_in_market": 101.2265625,
+      "mean_contracts": 104.6875,
+      "failure_reasons": {
+        "floor": 1
+      }
+    },
+    {
+      "configuration_id": "trend-cost-threshold-cost2x",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 154.3671875,
+      "mean_round_trips": 77.18359375,
+      "mean_bars_in_market": 148.203125,
+      "mean_contracts": 154.3671875,
+      "failure_reasons": {
+        "floor": 225
+      }
+    },
+    {
+      "configuration_id": "trend-cost-threshold-cost2x",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 248.9375,
+      "mean_round_trips": 124.46875,
+      "mean_bars_in_market": 248.62109375,
+      "mean_contracts": 248.9375,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "slow-turnover",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 182.5859375,
+      "mean_round_trips": 91.29296875,
+      "mean_bars_in_market": 180.4765625,
+      "mean_contracts": 182.5859375,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "slow-turnover",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 203.21875,
+      "mean_round_trips": 101.609375,
+      "mean_bars_in_market": 199.5703125,
+      "mean_contracts": 203.21875,
+      "failure_reasons": {
+        "floor": 10
+      }
+    },
+    {
+      "configuration_id": "slow-turnover",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 235.5,
+      "mean_round_trips": 117.75,
+      "mean_bars_in_market": 235.46484375,
+      "mean_contracts": 235.5,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "slow-turnover-cost2x",
+      "scenario_name": "causal_martingale",
+      "trial_count": 256,
+      "mean_fills": 143.5234375,
+      "mean_round_trips": 71.76171875,
+      "mean_bars_in_market": 141.18359375,
+      "mean_contracts": 143.5234375,
+      "failure_reasons": {
+        "floor": 256
+      }
+    },
+    {
+      "configuration_id": "slow-turnover-cost2x",
+      "scenario_name": "causal_challenge",
+      "trial_count": 256,
+      "mean_fills": 148.3125,
+      "mean_round_trips": 74.15625,
+      "mean_bars_in_market": 144.93359375,
+      "mean_contracts": 148.3125,
+      "failure_reasons": {
+        "floor": 255
+      }
+    },
+    {
+      "configuration_id": "slow-turnover-cost2x",
+      "scenario_name": "causal_positive",
+      "trial_count": 256,
+      "mean_fills": 235.5,
+      "mean_round_trips": 117.75,
+      "mean_bars_in_market": 235.46484375,
+      "mean_contracts": 235.5,
+      "failure_reasons": {}
+    }
+  ]
+}
