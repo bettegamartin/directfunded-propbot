@@ -10,6 +10,7 @@ The numbers below are pipeline output on invented paths. They are not a historic
 | --- | --- |
 | Schema 1.1 checker | `d67adfd4ba17b6567ea4c8fd0df53ec34c65fc1b` (draft PR #4, branch `cursor/evidence-validator-5af5`) |
 | Strategy protocol that was read | `0e9bdb2cbae704257c3687379091397c05b4203b` (draft PR #6) |
+| Prototype code and committed outputs | `d0b9437c5d4b9ff99addf5903c8f950c84880d2b` |
 
 This branch starts at the checker commit. It does not merge PR #4 or PR #6, and it does not modify the checker. PR #6 is a plan for a later private run. This file is the public synthetic stand-in: the same four families, with the short predeclared setting frozen before the run, on invented instruments instead of listed contracts.
 
