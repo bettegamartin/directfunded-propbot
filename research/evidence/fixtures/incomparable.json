@@ -1,0 +1,455 @@
+{
+  "schema_version": "1.1",
+  "report_id": "synth-incomparable",
+  "currency": "USD",
+  "units": {
+    "cash": "USD",
+    "time": "calendar_days",
+    "probability": "fraction"
+  },
+  "payout_meaning": "simulated_eligibility",
+  "fee_replacement_policy": {
+    "policy_id": "single-fee-retained",
+    "summary": "One fixed fee is charged up front and retained on failure. No replacement is offered.",
+    "fee_disposition": "retained_by_provider",
+    "replacement_offered": {
+      "status": "known",
+      "value": false
+    }
+  },
+  "provenance": {
+    "data_origin": "synthetic_fixture",
+    "live_evidence": false,
+    "uncertainty": "high",
+    "actual_payment_scope": "not_applicable",
+    "limitations": [
+      "Synthetic fixture whose configurations do not share horizon sets."
+    ]
+  },
+  "configurations": [
+    {
+      "configuration_id": "cfg-alpha",
+      "scenarios": [
+        {
+          "scenario_name": "baseline",
+          "evidence_class": "synthetic",
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 100,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 20,
+                  "probability": 0.2
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 50,
+                  "probability": 0.5
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 30,
+                  "probability": 0.3
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "known",
+                "value": 10
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 1
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -40
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -55
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.2
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.2
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 30
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 100
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the fixed fee is retained and no replacement is offered.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              }
+            },
+            {
+              "horizon_days": 60,
+              "trial_count": 100,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 30,
+                  "probability": 0.3
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 60,
+                  "probability": 0.6
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 10,
+                  "probability": 0.1
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "known",
+                "value": 15
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 1
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": 80
+                },
+                "mean": {
+                  "status": "known",
+                  "value": 20
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.3
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.3
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 80
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 100
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the fixed fee is retained and no replacement is offered.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              }
+            }
+          ],
+          "cohort_fingerprint": "cohort-incomp-alpha",
+          "dataset_fingerprint": "dataset-synth-incomparable",
+          "simulation": {
+            "assumptions_id": "assumptions-synth-fee-retained",
+            "simulator_version": "fixture-1.1",
+            "assumptions_summary": "Synthetic assumptions alias. One retained fee and invented trials."
+          }
+        }
+      ]
+    },
+    {
+      "configuration_id": "cfg-beta",
+      "scenarios": [
+        {
+          "scenario_name": "baseline",
+          "evidence_class": "synthetic",
+          "horizons": [
+            {
+              "horizon_days": 30,
+              "trial_count": 100,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 20,
+                  "probability": 0.2
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 50,
+                  "probability": 0.5
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 30,
+                  "probability": 0.3
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "known",
+                "value": 10
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 1
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": -20
+                },
+                "mean": {
+                  "status": "known",
+                  "value": -30
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.2
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.2
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 25
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 100
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the fixed fee is retained and no replacement is offered.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              }
+            },
+            {
+              "horizon_days": 90,
+              "trial_count": 100,
+              "outcomes": {
+                "first_eligible_payout": {
+                  "status": "known",
+                  "count": 40,
+                  "probability": 0.4
+                },
+                "failure": {
+                  "status": "known",
+                  "count": 50,
+                  "probability": 0.5
+                },
+                "surviving_without_payout": {
+                  "status": "known",
+                  "count": 10,
+                  "probability": 0.1
+                },
+                "failure_after_payout": {
+                  "status": "known",
+                  "count": 0,
+                  "probability": 0.0
+                }
+              },
+              "conditional_median_days_to_first_payout": {
+                "status": "known",
+                "value": 20
+              },
+              "costs_and_fees": {
+                "fixed_fees": {
+                  "status": "known",
+                  "value": 1
+                },
+                "variable_fees": {
+                  "status": "known",
+                  "value": 0
+                },
+                "total": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "net_cash": {
+                "denominator": "per_initial_trial",
+                "median": {
+                  "status": "known",
+                  "value": 90
+                },
+                "mean": {
+                  "status": "known",
+                  "value": 40
+                }
+              },
+              "remaining_cushion": {
+                "median": {
+                  "status": "known",
+                  "value": 1
+                }
+              },
+              "repeated_payouts": {
+                "mean_count_per_trial": {
+                  "status": "known",
+                  "value": 0.4
+                },
+                "share_with_two_or_more": {
+                  "status": "known",
+                  "value": 0
+                }
+              },
+              "cumulative_payout_incidence": {
+                "status": "known",
+                "value": 0.4
+              },
+              "gross_payouts": {
+                "denominator": "per_initial_trial",
+                "mean_per_initial_trial": {
+                  "status": "known",
+                  "value": 90
+                }
+              },
+              "expected_fee_cost_per_success": {
+                "denominator": "per_first_eligible_payout",
+                "mean": {
+                  "status": "known",
+                  "value": 100
+                }
+              },
+              "horizon_replacement_policy": {
+                "summary": "Within this horizon the fixed fee is retained and no replacement is offered.",
+                "fee_disposition": "retained_by_provider",
+                "replacement_offered": {
+                  "status": "known",
+                  "value": false
+                }
+              }
+            }
+          ],
+          "cohort_fingerprint": "cohort-incomp-beta",
+          "dataset_fingerprint": "dataset-synth-incomparable",
+          "simulation": {
+            "assumptions_id": "assumptions-synth-fee-retained",
+            "simulator_version": "fixture-1.1",
+            "assumptions_summary": "Synthetic assumptions alias. One retained fee and invented trials."
+          }
+        }
+      ]
+    }
+  ]
+}
