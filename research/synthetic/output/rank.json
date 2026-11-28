@@ -1,0 +1,87 @@
+{
+  "disclaimer": "Synthetic pipeline order only. This is not a strategy selection, a payout claim, or approval to buy an account.",
+  "horizon_days": 180,
+  "scenario_name": "repeat_base",
+  "net_cash_denominator": "per_initial_trial",
+  "uncertainty": "high",
+  "sort_keys": [
+    "higher net_cash.mean per initial trial",
+    "higher repeated_payouts.mean_count_per_trial",
+    "lower failure count divided by trial_count",
+    "lower failure_after_payout count divided by trial_count",
+    "alphabetical configuration_id when those metrics tie"
+  ],
+  "gross_payouts_are_not_a_sort_key": true,
+  "order": [
+    {
+      "configuration_id": "diversify-l20",
+      "trial_count": 16,
+      "net_cash_mean": -56.375,
+      "net_cash_median": -100.0,
+      "repeat_mean": 0.0625,
+      "failure_rate": 0.9375,
+      "failure_after_payout_rate": 0.0625,
+      "gross_payout_mean": 54.5625,
+      "payout_count": 1,
+      "failure_count": 15,
+      "surviving_count": 0,
+      "rank": 1
+    },
+    {
+      "configuration_id": "trend-l20",
+      "trial_count": 16,
+      "net_cash_mean": -65.5,
+      "net_cash_median": -100.0,
+      "repeat_mean": 0.0625,
+      "failure_rate": 0.9375,
+      "failure_after_payout_rate": 0.0625,
+      "gross_payout_mean": 43.1875,
+      "payout_count": 1,
+      "failure_count": 15,
+      "surviving_count": 0,
+      "rank": 2
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "trial_count": 16,
+      "net_cash_mean": -100.0,
+      "net_cash_median": -100.0,
+      "repeat_mean": 0.0,
+      "failure_rate": 0.0,
+      "failure_after_payout_rate": 0.0,
+      "gross_payout_mean": 0.0,
+      "payout_count": 0,
+      "failure_count": 0,
+      "surviving_count": 16,
+      "rank": 3
+    },
+    {
+      "configuration_id": "no-trade",
+      "trial_count": 16,
+      "net_cash_mean": -100.0,
+      "net_cash_median": -100.0,
+      "repeat_mean": 0.0,
+      "failure_rate": 0.0,
+      "failure_after_payout_rate": 0.0,
+      "gross_payout_mean": 0.0,
+      "payout_count": 0,
+      "failure_count": 0,
+      "surviving_count": 16,
+      "rank": 4
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "trial_count": 16,
+      "net_cash_mean": -100.0,
+      "net_cash_median": -100.0,
+      "repeat_mean": 0.0,
+      "failure_rate": 0.5,
+      "failure_after_payout_rate": 0.0,
+      "gross_payout_mean": 0.0,
+      "payout_count": 0,
+      "failure_count": 8,
+      "surviving_count": 8,
+      "rank": 5
+    }
+  ]
+}
