@@ -9,7 +9,16 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from research.synthetic.account import payout_gross
-from research.synthetic.candidate_gate import FROZEN_COMMIT, block_interval, evaluate, next_action, source_identity
+from research.synthetic.candidate_gate import (
+    FROZEN_COMMIT,
+    PHASE16_COMMIT,
+    PHASE18_COMMIT,
+    PHASE18_SHA256,
+    block_interval,
+    evaluate,
+    next_action,
+    source_identity,
+)
 from research.synthetic.minute_account import fictional_profile, run_minute_account, shadow
 from research.synthetic.types import AccountProfile
 
@@ -20,7 +29,12 @@ class GateTests(unittest.TestCase):
     def test_source_identity_matches_the_pinned_notebook(self) -> None:
         found = source_identity(NOTEBOOK)
         self.assertEqual(found["commit"], FROZEN_COMMIT)
+        self.assertEqual(FROZEN_COMMIT, PHASE18_COMMIT)
+        self.assertNotEqual(FROZEN_COMMIT, PHASE16_COMMIT)
+        self.assertEqual(found["sha256"], PHASE18_SHA256)
         self.assertEqual(found["sha256"], hashlib.sha256(NOTEBOOK.read_bytes()).hexdigest())
+        self.assertEqual(found["bound"], "true")
+        self.assertEqual(found["name"], "phase18-notebook")
 
     def test_partial_and_holdout_are_not_scored_as_zero(self) -> None:
         partial = evaluate(_record(coverage="partial"))
@@ -61,14 +75,56 @@ class GateTests(unittest.TestCase):
             segment="validation",
             months=("2026-08",),
             selection_locked=True,
+            gross_usd=-2.0,
+            costs_usd=0.0,
             net_usd=-2.0,
         ))
         self.assertEqual(primary["status"], "validation_reported")
         self.assertFalse(primary["selection_changed"])
         self.assertIn("selection stays", next_action(primary))
-        weak = evaluate(_record(data_kind="authorized_history", net_usd=-3.0))
+        weak = evaluate(_record(data_kind="authorized_history", gross_usd=-3.0, costs_usd=0.0, net_usd=-3.0))
         self.assertEqual(weak["status"], "development_only")
         self.assertIn("Do not scale", next_action(weak))
+
+    def test_stale_and_unbound_digests_are_refused(self) -> None:
+        stale = evaluate(_record(source_identity={
+            "commit": PHASE16_COMMIT,
+            "sha256": PHASE18_SHA256,
+            "bound": "true",
+            "name": "phase18-notebook",
+        }))
+        self.assertEqual(stale["status"], "not_scored")
+        self.assertIsNone(stale["net_usd"])
+        invented = evaluate(_record(source_identity={
+            "commit": PHASE18_COMMIT,
+            "sha256": "0" * 64,
+            "bound": "true",
+        }))
+        self.assertEqual(invented["status"], "not_scored")
+        self.assertIn("bound pair", " ".join(invented["reasons"]))
+        mismatch = evaluate(_record(net_usd=5.0))
+        self.assertEqual(mismatch["status"], "not_scored")
+        self.assertIn("gross minus costs", " ".join(mismatch["reasons"]))
+        missing = evaluate(_record(coverage={"status": "complete", "expected": 4, "kept": 3}))
+        self.assertEqual(missing["status"], "not_scored")
+        self.assertIn("expected session count", " ".join(missing["reasons"]))
+        leaked = evaluate(_record(
+            family="development_slate",
+            months=("2026-06",),
+            segment="validation",
+            data_kind="authorized_history",
+            request_mode="full",
+        ))
+        self.assertEqual(leaked["status"], "not_scored")
+        self.assertIn("not an independent check", " ".join(leaked["reasons"]))
+        odd = evaluate(_record(net_usd=float("nan")))
+        self.assertEqual(odd["status"], "not_scored")
+        from research.synthetic.candidate_gate import RUNNER
+        runner = source_identity(RUNNER)
+        self.assertEqual(runner["bound"], "true")
+        self.assertEqual(runner["name"], "phase19-runner")
+        self.assertNotEqual(runner["commit"], PHASE18_COMMIT)
+        self.assertNotEqual(runner["sha256"], PHASE18_SHA256)
 
     def test_block_interval_moves_in_blocks(self) -> None:
         interval = block_interval([1.0, 1.0, 1.0, 1.0], draws=20)
@@ -190,7 +246,7 @@ def _record(**overrides) -> dict:
         "symbol": "MES",
         "rule": "trend-break",
         "selection_locked": True,
-        "coverage": {"status": "complete"},
+        "coverage": {"status": "complete", "expected": 4, "kept": 4},
         "months": ("2025-12", "2026-01"),
         "session_nets": [1.0, -0.5, 0.25, -0.25],
         "gross_usd": 2.0,

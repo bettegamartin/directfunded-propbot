@@ -554,4 +554,33 @@ python3 -m unittest research.synthetic.tests.test_qc_cell research.synthetic.tes
 python3 -m research.synthetic accept
 ```
 
+## Nineteenth iteration
+
+The Phase 18 cell at `88f0e741badaac62c6d2a3c3fee91346108f6cb1` is unchanged. New candidate work is `research/synthetic/templates/qc_develop.py`. It embeds that cell and checks the digest before using the fetcher, the session gate, or the fill order.
+
+`AUTHORIZE_DEVELOPMENT` stays false. A default run scores an invented December 2025 fixture and does not construct QuantBook. An authorized run requests only 2025-12-01 through 2026-05-31. The exclusive end is 2026-06-01 00:00 America/New_York. June through August are not loaded, because those months were already used by the frozen rules and are not an independent check. September through November stay locked.
+
+The frozen MES and MNQ pairs of trend-break, late-m30, and orb-hold stay as they are. No bounded variant of them is registered, because no market aggregate was available to diagnose one. The predeclared slate is four mechanisms, with the stop at 8 ticks and a 6-tick threshold that sits above the round-trip cost (2.8 MES ticks, 4 MNQ ticks):
+
+- `open-continue` follows the opening half-hour into the next two hours. The fill is the next open.
+- `failed-break` fades a break of the prior session that closes back inside. It does not require compression.
+- `gap-continue` takes one trade when the overnight gap clears the round-trip cost. The gap print itself is not the fill.
+- `midday-persist` enters only after four agreeing half-hours and holds to the close.
+
+M2K and MYM share the equity cash session, so they could host the same mechanisms later. They are not requested. MGC and MCL are not equity-session hypotheses and are not requested. MNQ is scored only when `COMPARE_MNQ` is set after the MES pass.
+
+The fixture's active rules have zero gross and a -3.50 dollar net on MES. That is cost, on invented prices. It is not a market result and not a profit. Diagnostics split commission from slippage, name the exit, and keep every predeclared rule in the printout. A minute extreme is not a tick path inside the bar.
+
+A later fresh check is a period this runner has not requested. Reusing June through August would be faster and would not be independent. The evidence lock, written before any of that data is loaded, requires positive gross, positive net, non-negative doubled-cost net, a block-interval low above zero, between one trade every two weeks and one trade a day, and no month with more than half the trades. Meeting it on December through May would still not be a payout or a reason to buy an account.
+
+The evidence gate now binds the Phase 18 notebook commit and digest as one pair, and the development runner as a different pair. A Phase 16 commit with the Phase 18 digest is refused. An invented digest is refused. A complete slice must keep every expected session, and net must equal gross minus costs.
+
+Acceptance after this pass: 152 synthetic tests and 29 checker tests.
+
+```bash
+python3 research/synthetic/templates/qc_develop.py
+python3 -m unittest research.synthetic.tests.test_develop research.synthetic.tests.test_candidate_gate
+python3 -m research.synthetic accept
+```
+
 

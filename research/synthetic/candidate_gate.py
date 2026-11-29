@@ -9,12 +9,33 @@ that this module does not run.
 from __future__ import annotations
 
 import hashlib
+import math
 import random
 from datetime import date
 from pathlib import Path
 
-FROZEN_COMMIT = "33757635dc497688ff057ca0008b07fa22bf1d67"
+PHASE16_COMMIT = "33757635dc497688ff057ca0008b07fa22bf1d67"
+PHASE18_COMMIT = "88f0e741badaac62c6d2a3c3fee91346108f6cb1"
+PHASE18_SHA256 = "1e7bceff491ec28854f18cfca0ac55526874c6d3c8f1eacf0761f627199c602e"
+RUNNER_COMMIT = "phase19-unpinned"
+RUNNER_SHA256 = "6af655603f6b46c4180affb2aeb5a32cc6389c024be0f8ad6042807e61028d50"
+FROZEN_COMMIT = PHASE18_COMMIT
 NOTEBOOK = Path("research/synthetic/templates/qc_free_research.py")
+RUNNER = Path("research/synthetic/templates/qc_develop.py")
+BINDINGS = (
+    {
+        "name": "phase18-notebook",
+        "commit": PHASE18_COMMIT,
+        "path": NOTEBOOK.as_posix(),
+        "sha256": PHASE18_SHA256,
+    },
+    {
+        "name": "phase19-runner",
+        "commit": RUNNER_COMMIT,
+        "path": RUNNER.as_posix(),
+        "sha256": RUNNER_SHA256,
+    },
+)
 PRIMARY = ("MES", "trend-break")
 EXPLORATORY_COMBINATIONS = 18
 DEVELOPMENT = ((2025, 12), (2026, 1), (2026, 2), (2026, 3), (2026, 4), (2026, 5))
@@ -25,14 +46,28 @@ DRAWS = 200
 
 
 def source_identity(path: Path | None = None) -> dict[str, str]:
-    """Hash the pinned notebook. The hash is the file, not a profitability claim."""
+    """Bind a file to its expected commit and digest.
+
+    The digest is the file on disk. A matching commit with a different
+    digest, or a stale commit with this file's digest, is not bound.
+    """
 
     target = path or NOTEBOOK
     digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    posix = target.as_posix()
+    binding = None
+    for item in BINDINGS:
+        if posix.endswith(item["path"]) and item["sha256"] == digest:
+            binding = item
+            break
+    if binding is None:
+        return {"commit": "", "path": posix, "sha256": digest, "bound": "false", "name": ""}
     return {
-        "commit": FROZEN_COMMIT,
-        "path": target.as_posix(),
+        "commit": binding["commit"],
+        "path": binding["path"],
         "sha256": digest,
+        "bound": "true",
+        "name": binding["name"],
     }
 
 
@@ -67,8 +102,10 @@ def evaluate(record: dict) -> dict[str, object]:
 
     identity = record.get("source_identity") or {}
     reasons = []
-    if identity.get("commit") != FROZEN_COMMIT:
-        reasons.append("source commit is not the frozen notebook")
+    pair = (identity.get("commit"), identity.get("sha256"))
+    known = {(item["commit"], item["sha256"]) for item in BINDINGS}
+    if pair not in known or identity.get("bound") != "true":
+        reasons.append("source commit and digest are not a bound pair")
     if not identity.get("sha256"):
         reasons.append("source hash is missing")
     kind = record.get("data_kind")
@@ -83,6 +120,15 @@ def evaluate(record: dict) -> dict[str, object]:
     status = coverage.get("status")
     if status in {None, "empty", "partial", "incomplete", "request_failed"}:
         reasons.append("coverage is not complete")
+    if status == "complete":
+        expected = coverage.get("expected")
+        kept = coverage.get("kept")
+        if type(expected) is not int or type(kept) is not int or expected < 1 or expected != kept:
+            reasons.append("coverage is not the expected session count")
+    if record.get("family") == "development_slate" and any(
+        _month(item) in VALIDATION or _month(item) in HOLDOUT for item in months
+    ):
+        reasons.append("June through August are not an independent check for a new rule")
     if kind not in {"fixture", "authorized_history"}:
         reasons.append("data kind is not fixture or authorized history")
     if segment == "development" and not _months_in(months, DEVELOPMENT):
@@ -92,8 +138,10 @@ def evaluate(record: dict) -> dict[str, object]:
     if segment == "validation" and not record.get("selection_locked"):
         reasons.append("selection was not locked before validation")
     required = ("gross_usd", "costs_usd", "net_usd", "quote_net_usd", "cost2x_net_usd", "round_trips", "max_drawdown_usd")
-    if any(record.get(name) is None for name in required):
+    if any(not _finite(record.get(name)) for name in required):
         reasons.append("a required money or activity field is missing")
+    elif abs(float(record["net_usd"]) - (float(record["gross_usd"]) - float(record["costs_usd"]))) > 1e-9:
+        reasons.append("net is not gross minus costs")
     sessions = record.get("session_nets")
     if not isinstance(sessions, list):
         reasons.append("session nets are missing")
@@ -190,6 +238,10 @@ def _note(label: str, net: object) -> str:
     if isinstance(net, (int, float)) and net < 0:
         return "A negative net is not improved by trading more contracts."
     return "The reported net is not a payout and not an account approval."
+
+
+def _finite(value: object) -> bool:
+    return type(value) in (int, float) and math.isfinite(value)
 
 
 def _month(value: object) -> tuple[int, int] | None:
