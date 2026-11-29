@@ -113,8 +113,9 @@ class _History:
         self.book = book
 
     def __getitem__(self, kind):
+        name = getattr(kind, "__name__", "TradeBar")
         def run(symbol, start, end, resolution):
-            return self.book._history(symbol, start, end, resolution, "TradeBar")
+            return self.book._history(symbol, start, end, resolution, name)
         return run
 """
 
@@ -168,6 +169,7 @@ class CellTests(unittest.TestCase):
         self.assertIn("net_usd=1.50", proc.stdout)
         self.assertIn("cost2x_net_usd=-2.00", proc.stdout)
         self.assertIn("qualified_trading_candidates=0", proc.stdout)
+        self.assertIn("bars_exported=0", proc.stdout)
         self.assertNotIn("symbol=MNQ", proc.stdout)
         self.assertNotIn("research.synthetic", proc.stderr)
 
@@ -179,15 +181,19 @@ class CellTests(unittest.TestCase):
         histories = [line for line in text.splitlines() if line.startswith("history ")]
         self.assertGreaterEqual(len(histories), 2)
         self.assertIn("history_requests={0}".format(len(histories)), output)
+        trade_lines = []
         for line in histories:
-            _kind, _symbol, start, end, resolution, typed = line.split()
-            self.assertTrue(start.startswith("2025-12-01") or start > "2025-12-01")
+            parts = line.split()
+            start, end, resolution, typed = parts[2], parts[3], parts[4], parts[5]
+            self.assertIn(typed, ("TradeBar", "QuoteBar"))
+            if typed == "TradeBar":
+                trade_lines.append(line)
             self.assertIn("T00:00:00", start)
             self.assertIn("T00:00:00", end)
             self.assertLess(start, "2026-09-01")
             self.assertLessEqual(end[:10], "2026-09-01")
             self.assertEqual(resolution, "minute")
-            self.assertEqual(typed, "TradeBar")
+        self.assertGreaterEqual(len(trade_lines), 2)
         self.assertNotIn("tick", text.lower().split("history")[-1])
         self.assertNotIn("symbol=MNQ", output)
 
@@ -340,13 +346,85 @@ class CellTests(unittest.TestCase):
         self.assertIn("tick_dollars=0.5", output)
         self.assertIn("add_future MicroNASDAQ100EMini", text)
 
-    def _authorized(self, empty: bool, compare: bool) -> tuple[str, str]:
+    def test_iterable_and_mixed_frame_keep_trades_and_quotes(self) -> None:
+        class Bag:
+            def __iter__(self):
+                yield _typed_bar(datetime(2026, 8, 17, 9, 31))
+                yield _typed_bar(datetime(2026, 8, 17, 9, 31))
+
+        minutes, info = self.ns["read_history"](Bag(), "/mes u26")
+        self.assertEqual(len(minutes), 1)
+        self.assertEqual(minutes[0]["contract"], "MESU26")
+        self.assertEqual(info["duplicate_rows"], 1)
+        self.assertEqual(minutes[0]["end"].minute, 31)
+
+        class Frame:
+            empty = False
+            columns = ["open", "high", "low", "close", "volume", "bidclose", "askclose"]
+
+            def iterrows(self):
+                yield (
+                    ("MESU26", datetime(2026, 8, 17, 9, 31)),
+                    {"open": 5000.0, "high": 5000.25, "low": 4999.75, "close": 5000.0, "volume": 1, "bidclose": 4999.75, "askclose": 5000.25},
+                )
+                yield (
+                    ("MESU26", datetime(2026, 8, 17, 9, 32)),
+                    {"open": float("nan"), "high": 5000.0, "low": 4999.75, "close": 5000.0, "volume": 1, "bidclose": float("nan"), "askclose": 5000.25},
+                )
+
+        mixed, mixed_info = self.ns["read_history"](Frame(), "MESU26")
+        priced = [row for row in mixed if row.get("open") is not None]
+        self.assertEqual(len(priced), 1)
+        self.assertEqual(priced[0]["bid"], 4999.75)
+        self.assertEqual(priced[0]["ask"], 5000.25)
+        self.assertEqual(mixed_info["missing_trade_rows"], 1)
+        self.assertGreaterEqual(mixed_info["quote_rows"], 1)
+        self.assertIn("mixed", mixed_info["kinds"])
+
+    def test_quote_spread_replaces_slippage_and_keeps_the_fixed_net(self) -> None:
+        minutes = self.ns["synthetic_minutes"]()
+        for bar in minutes:
+            bar["bid"] = bar["close"] - 0.125
+            bar["ask"] = bar["close"] + 0.125
+        groups = {}
+        for bar in minutes:
+            groups.setdefault(bar["end"].date(), []).append(bar)
+        dates = tuple(sorted(groups))
+        spec = self.ns["SPECS"]["MES"]
+        rule = self.ns["LateMicro"]("late-m30")
+        base = self.ns["walk"](groups, dates, rule, spec, 1)
+        quoted = self.ns["walk"](groups, dates, rule, spec, 1, quote=True)
+        self.assertAlmostEqual(base["gross_usd"], 5.0)
+        self.assertAlmostEqual(base["net_usd"], 1.5)
+        self.assertAlmostEqual(quoted["gross_usd"], base["gross_usd"])
+        self.assertGreater(quoted["net_usd"], base["net_usd"])
+        self.assertGreater(quoted["quote_fills"], 0)
+        self.assertAlmostEqual(quoted["costs_usd"] + quoted["net_usd"], quoted["gross_usd"])
+
+    def test_smoke_window_stays_inside_august(self) -> None:
+        text, output = self._authorized(False, False, full=False)
+        self.assertIn("request_mode=smoke", output)
+        self.assertNotIn("2025-12-01", text)
+        self.assertNotIn("2026-09-", text)
+        self.assertNotIn("2026-10-", text)
+        self.assertNotIn("2026-11-", text)
+        histories = [line for line in text.splitlines() if "TradeBar" in line and line.startswith("history ")]
+        self.assertTrue(histories)
+        for line in histories:
+            start = line.split()[2]
+            end = line.split()[3]
+            self.assertGreaterEqual(start[:10], "2026-08-17")
+            self.assertLessEqual(end[:10], "2026-08-22")
+
+    def _authorized(self, empty: bool, compare: bool, full: bool = True) -> tuple[str, str]:
         blank = _blank()
         log = blank / "calls.txt"
         log.write_text("")
         (blank / "AlgorithmImports.py").write_text(FAKE)
         cell = blank / "cell.py"
         text = CELL.read_text().replace("AUTHORIZE_FREE_HISTORY = False", "AUTHORIZE_FREE_HISTORY = True", 1)
+        if full:
+            text = text.replace('REQUEST_MODE = "smoke"', 'REQUEST_MODE = "full"', 1)
         if compare:
             text = text.replace("COMPARE_MNQ = False", "COMPARE_MNQ = True", 1)
         cell.write_text(text)
@@ -358,6 +436,21 @@ class CellTests(unittest.TestCase):
         proc = _run(cell, env)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         return log.read_text(), proc.stdout
+
+
+def _typed_bar(moment: datetime):
+    class Bar:
+        pass
+
+    bar = Bar()
+    bar.time = moment
+    bar.end_time = moment
+    bar.open = 5000.0
+    bar.high = 5000.25
+    bar.low = 4999.75
+    bar.close = 5000.0
+    bar.is_fill_forward = False
+    return bar
 
 
 def _tick(session_index: int, bar_index: int, open_ticks: int, high: int, low: int, close: int) -> Bar:

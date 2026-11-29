@@ -1,8 +1,10 @@
 # Paste this whole file into one QuantConnect Research cell and run it.
 # Leave AUTHORIZE_FREE_HISTORY false. That run does not construct QuantBook.
-# Set it true only in your own Research session, and only for the frozen
-# 2025-12-01 through 2026-08-31 MES request. COMPARE_MNQ stays false until
-# that MES pass is finished. Do not paste minute bars back into the repository.
+# Set it true only in your own Research session. REQUEST_MODE "smoke" asks
+# only for 2026-08-17 through 2026-08-21. Set REQUEST_MODE to "full" for
+# 2025-12-01 through 2026-08-31. September through November are not requested.
+# COMPARE_MNQ stays false until the MES pass is finished. Do not paste minute
+# bars back into the repository. The printed lines are counts, not prices.
 # This file was not executed inside QuantConnect. cloud_runtime_verified is false.
 #
 # Clock: the official history tables stamp the row at the bar close
@@ -18,8 +20,11 @@ PRIMARY = "trend-break"
 SYMBOL = "MES"
 COMPARISON_SYMBOL = "MNQ"
 
+REQUEST_MODE = "smoke"
 REQUEST_START = "2025-12-01"
 REQUEST_END = "2026-08-31"
+SMOKE_START = "2026-08-17"
+SMOKE_END = "2026-08-21"
 HOLDOUT_START = "2026-09-01"
 HOLDOUT_END = "2026-11-28"
 INSPECT_MONTHS = (
@@ -89,14 +94,19 @@ def main():
     report = run(AUTHORIZE_FREE_HISTORY)
     print(
         "unit=USD cloud_runtime_verified=False history_requested={0} "
-        "history_requests={1} chain_requests={2} primary={3} "
-        "qualified_trading_candidates=0 payout=not_applied".format(
+        "history_requests={1} chain_requests={2} quote_requests={3} "
+        "request_mode={4} primary={5} qualified_trading_candidates=0 "
+        "payout=not_applied bars_exported=0".format(
             report["history_requested"],
             report["history_requests"],
             report["chain_requests"],
+            report["quote_requests"],
+            report["request_mode"],
             PRIMARY,
         )
     )
+    for item in report["preflight"]:
+        print(_format_preflight(item))
     for row in report["rows"]:
         print(_format_row(row))
     print(report["note"])
@@ -111,25 +121,42 @@ def run(authorize):
         if COMPARE_MNQ:
             tickers.append(COMPARISON_SYMBOL)
         rows = []
+        preflight = []
         history_requests = 0
         chain_requests = 0
+        quote_requests = 0
         for ticker in tickers:
-            minutes, history_count, chain_count, failures = fetch_free_history(ticker)
-            history_requests += history_count
-            chain_requests += chain_count
-            rows.extend(score_symbol(ticker, minutes, source="history", failures=failures))
+            fetched = fetch_free_history(ticker)
+            history_requests += fetched["history_requests"]
+            chain_requests += fetched["chain_requests"]
+            quote_requests += fetched["quote_requests"]
+            preflight.append(fetched["preflight"])
+            rows.extend(score_symbol(
+                ticker,
+                fetched["minutes"],
+                source="history",
+                failures=fetched["failures"],
+                request_mode=REQUEST_MODE,
+            ))
         return {
             "history_requested": True,
             "history_requests": history_requests,
             "chain_requests": chain_requests,
+            "quote_requests": quote_requests,
+            "request_mode": REQUEST_MODE,
+            "preflight": preflight,
             "rows": rows,
             "note": _note(),
         }
-    rows = score_symbol(SYMBOL, synthetic_minutes(), source="synthetic", failures=0)
+    minutes = synthetic_minutes()
+    rows = score_symbol(SYMBOL, minutes, source="synthetic", failures=0, request_mode="synthetic")
     return {
         "history_requested": False,
         "history_requests": 0,
         "chain_requests": 0,
+        "quote_requests": 0,
+        "request_mode": "synthetic",
+        "preflight": [_empty_preflight(minutes, "synthetic")],
         "rows": rows,
         "note": _note(),
     }
@@ -142,7 +169,9 @@ def _note():
         "No market is ranked. Months 10-12 are not requested. A minute is four prices. "
         "The stop fills at the open when the open has crossed it, otherwise at the printed "
         "extreme. That is not a live working order. Empty history is not a no-trade result. "
-        "The signal thresholds are the frozen tick counts, not a fit to these dollars."
+        "The signal thresholds are the frozen tick counts, not a fit to these dollars. "
+        "A quoted half-spread replaces the one-tick slip on that fill and is not added to it. "
+        "The fixed-cost net is unchanged. No minute bar is exported."
     )
 
 
@@ -151,7 +180,8 @@ def fetch_free_history(ticker):
 
     Each request runs from local midnight through the next local midnight so
     the cash open and the cash close are both inside it. The exclusive end
-    never passes the holdout midnight.
+    never passes the holdout midnight. A QuoteBar request is added only when
+    the trade payload has no bid and ask.
     """
 
     from datetime import timedelta
@@ -162,15 +192,21 @@ def fetch_free_history(ticker):
     qb.set_time_zone(zone)
     canonical = getattr(names["Futures"].Indices, SPECS[ticker]["canonical"])
     root = qb.add_future(canonical)
-    start = _date(REQUEST_START)
-    end = _date(REQUEST_END)
+    start, end = _active_window()
     holdout = _date(HOLDOUT_START)
-    if end >= holdout or start >= holdout:
-        raise RuntimeError("the request window includes the holdout")
     minutes = []
     history_requests = 0
+    quote_requests = 0
     chain_requests = 0
     failures = 0
+    contracts = []
+    kinds = []
+    timezones = []
+    trade_rows = 0
+    quote_rows = 0
+    duplicate_rows = 0
+    missing_trade_rows = 0
+    spreads = []
     cursor = start
     while cursor <= end:
         chain_requests += 1
@@ -193,20 +229,54 @@ def fetch_free_history(ticker):
         if request_start >= holdout_midnight or request_end > holdout_midnight:
             raise RuntimeError("refusing a history request that touches the holdout")
         symbol = _symbol_of(front)
+        identity = _code(getattr(symbol, "value", symbol))
+        contracts.append(identity + ":" + (expiry.isoformat() if expiry else "unknown"))
         qb.add_future_contract(symbol, fill_forward=False)
         payload = _typed_history(qb, names.get("TradeBar"), symbol, request_start, request_end, names["Resolution"].MINUTE)
         history_requests += 1
         if isinstance(payload, Exception):
             failures += 1
-            print("history failed for {0}: {1}. No paid fallback.".format(getattr(symbol, "value", symbol), payload))
-        else:
-            converted = bars_from_history(payload, getattr(symbol, "value", ticker))
-            if not converted:
-                failures += 1
-                print("empty minute history for {0}. No paid fallback.".format(getattr(symbol, "value", symbol)))
-            minutes.extend(converted)
+            print("history failed for {0}: {1}. No paid fallback.".format(identity, payload))
+            cursor = span_end + timedelta(days=1)
+            continue
+        converted, info = read_history(payload, identity)
+        _absorb(kinds, timezones, info)
+        trade_rows += info["trade_rows"]
+        quote_rows += info["quote_rows"]
+        duplicate_rows += info["duplicate_rows"]
+        missing_trade_rows += info["missing_trade_rows"]
+        spreads.extend(info["spreads"])
+        if info["quote_rows"] == 0 and names.get("QuoteBar") is not None:
+            quote_payload = _typed_history(
+                qb, names["QuoteBar"], symbol, request_start, request_end, names["Resolution"].MINUTE
+            )
+            quote_requests += 1
+            history_requests += 1
+            if isinstance(quote_payload, Exception):
+                print("quote history failed for {0}: {1}. No paid fallback.".format(identity, quote_payload))
+            else:
+                quoted, quote_info = read_history(quote_payload, identity)
+                _absorb(kinds, timezones, quote_info)
+                _merge_quotes(converted, quoted)
+                quote_rows += quote_info["quote_rows"]
+                spreads.extend(_spreads(converted, SPECS[ticker]["tick"]))
+        converted = [row for row in converted if row.get("open") is not None]
+        if not converted:
+            failures += 1
+            print("empty minute history for {0}. No paid fallback.".format(identity))
+        minutes.extend(converted)
         cursor = span_end + timedelta(days=1)
-    return minutes, history_requests, chain_requests, failures
+    return {
+        "minutes": minutes,
+        "history_requests": history_requests,
+        "quote_requests": quote_requests,
+        "chain_requests": chain_requests,
+        "failures": failures,
+        "preflight": _preflight(
+            contracts, trade_rows, quote_rows, duplicate_rows, missing_trade_rows,
+            kinds, timezones, spreads, REQUEST_MODE,
+        ),
+    }
 
 
 def _qc():
@@ -217,6 +287,7 @@ def _qc():
             "Resolution": Resolution,
             "TimeZones": TimeZones,
             "TradeBar": TradeBar,
+            "QuoteBar": QuoteBar,
         }
     except NameError:
         loaded = __import__("AlgorithmImports")
@@ -226,6 +297,7 @@ def _qc():
             "Resolution": loaded.Resolution,
             "TimeZones": loaded.TimeZones,
             "TradeBar": getattr(loaded, "TradeBar", None),
+            "QuoteBar": getattr(loaded, "QuoteBar", None),
         }
 
 
@@ -290,49 +362,68 @@ def _expiry(item):
 
 
 def bars_from_history(payload, contract):
-    """TradeBar.end_time is the minute close. A frame time is that same close.
+    """Trade rows only. A .NET enumerable is iterable and is not a list or a frame."""
 
-    The history-request tables show 09:31 and 16:00, not the bar open. Adding
-    one minute would move every cash bar. A bar with no end stamp is dropped.
+    minutes, _info = read_history(payload, contract)
+    return [row for row in minutes if row.get("open") is not None]
+
+
+def read_history(payload, contract):
+    """Read trades, and quotes when the same payload already carries them.
+
+    TradeBar.end_time, QuoteBar.end_time, and a frame time are the minute
+    close. The history tables stamp 09:31 and 16:00. A missing trade price
+    is dropped. A missing quote stays missing. Duplicate ends are counted
+    once. Nothing here is written out as a bar.
     """
 
+    info = {
+        "trade_rows": 0,
+        "quote_rows": 0,
+        "duplicate_rows": 0,
+        "missing_trade_rows": 0,
+        "kinds": [],
+        "timezones": [],
+        "spreads": [],
+    }
     if payload is None or isinstance(payload, Exception):
-        return []
-    if isinstance(payload, (list, tuple)):
-        rows = []
-        for bar in payload:
-            if getattr(bar, "is_fill_forward", False):
-                continue
-            end = getattr(bar, "end_time", None)
-            if end is None:
-                end = getattr(bar, "EndTime", None)
-            if end is None:
-                continue
-            rows.append(_minute(contract, end, bar.open, bar.high, bar.low, bar.close))
-        return rows
-    if getattr(payload, "empty", False) or not hasattr(payload, "iterrows"):
-        return []
+        return [], info
+    if getattr(payload, "empty", False) and hasattr(payload, "iterrows"):
+        info["kinds"].append("frame")
+        return [], info
+    if hasattr(payload, "iterrows"):
+        info["kinds"].append("frame")
+        return _from_frame(payload, contract, info)
+    if isinstance(payload, (str, bytes)) or not hasattr(payload, "__iter__"):
+        return [], info
+    kind = "TradeBar"
     rows = []
-    for key, row in payload.iterrows():
-        if _field(row, "is_fill_forward") is True:
+    seen = {}
+    for bar in payload:
+        if getattr(bar, "is_fill_forward", False):
             continue
-        stamp = key[-1] if isinstance(key, tuple) else key
-        end = _field(row, "end_time")
+        end = _bar_end(bar)
         if end is None:
-            end = _field(row, "endtime")
-        if end is None:
-            end = stamp
-        if end is None:
+            info["missing_trade_rows"] += 1
             continue
-        rows.append(_minute(
-            contract,
-            end,
-            _field(row, "open"),
-            _field(row, "high"),
-            _field(row, "low"),
-            _field(row, "close"),
-        ))
-    return rows
+        info["timezones"].append(_zone_label(end))
+        bid, ask = _bar_quote(bar)
+        if bid is not None or ask is not None:
+            info["quote_rows"] += 1
+            kind = "QuoteBar" if _number(getattr(bar, "open", None)) is None else "TradeBar"
+        trade = _trade_fields(bar)
+        if trade is None and (bid is not None or ask is not None):
+            kind = "QuoteBar"
+            _store_quote(seen, rows, contract, end, bid, ask, info)
+            continue
+        if trade is None:
+            info["missing_trade_rows"] += 1
+            continue
+        _store_trade(seen, rows, contract, end, trade, bid, ask, info)
+    if kind not in info["kinds"]:
+        info["kinds"].append(kind)
+    info["spreads"] = _spreads(rows, 0.25)
+    return rows, info
 
 
 def _field(row, name):
@@ -343,7 +434,277 @@ def _field(row, name):
     return value
 
 
-def score_symbol(ticker, minutes, source, failures):
+def _from_frame(payload, contract, info):
+    rows = []
+    seen = {}
+    has_quote = False
+    for key, row in payload.iterrows():
+        if _field(row, "is_fill_forward") is True or _field(row, "isfillforward") is True:
+            continue
+        stamp = key[-1] if isinstance(key, tuple) else key
+        end = _number_time(_field(row, "end_time"))
+        if end is None:
+            end = _number_time(_field(row, "endtime"))
+        if end is None:
+            end = _number_time(stamp)
+        if end is None:
+            info["missing_trade_rows"] += 1
+            continue
+        info["timezones"].append(_zone_label(end))
+        bid = _first_number(row, ("bidclose", "bid_close"))
+        ask = _first_number(row, ("askclose", "ask_close"))
+        if bid is not None or ask is not None:
+            has_quote = True
+            info["quote_rows"] += 1
+        trade = (
+            _number(_field(row, "open")),
+            _number(_field(row, "high")),
+            _number(_field(row, "low")),
+            _number(_field(row, "close")),
+        )
+        if any(price is None for price in trade):
+            info["missing_trade_rows"] += 1
+            if bid is not None or ask is not None:
+                _store_quote(seen, rows, contract, end, bid, ask, info)
+            continue
+        _store_trade(seen, rows, contract, end, trade, bid, ask, info)
+    if has_quote and "mixed" not in info["kinds"]:
+        info["kinds"].append("mixed")
+    info["spreads"] = _spreads(rows, 0.25)
+    return rows, info
+
+
+def _store_trade(seen, rows, contract, end, trade, bid, ask, info):
+    local = as_new_york(end).replace(second=0, microsecond=0)
+    key = (_code(contract), local)
+    if key in seen:
+        current = seen[key]
+        if current.get("open") is None:
+            current["open"] = trade[0]
+            current["high"] = trade[1]
+            current["low"] = trade[2]
+            current["close"] = trade[3]
+            if current.get("bid") is None and bid is not None:
+                current["bid"] = bid
+                current["ask"] = ask
+            info["trade_rows"] += 1
+            return
+        info["duplicate_rows"] += 1
+        if current.get("bid") is None and bid is not None:
+            current["bid"] = bid
+            current["ask"] = ask
+        return
+    minute = _minute(contract, local, trade[0], trade[1], trade[2], trade[3])
+    minute["bid"] = bid
+    minute["ask"] = ask
+    seen[key] = minute
+    rows.append(minute)
+    info["trade_rows"] += 1
+
+
+def _store_quote(seen, rows, contract, end, bid, ask, info):
+    del info
+    local = as_new_york(end).replace(second=0, microsecond=0)
+    key = (_code(contract), local)
+    if key in seen:
+        current = seen[key]
+        if current.get("bid") is None:
+            current["bid"] = bid
+            current["ask"] = ask
+        return
+    minute = {
+        "contract": _code(contract),
+        "end": local,
+        "open": None,
+        "high": None,
+        "low": None,
+        "close": None,
+        "bid": bid,
+        "ask": ask,
+    }
+    seen[key] = minute
+    rows.append(minute)
+
+
+def _merge_quotes(trades, quotes):
+    by_end = {}
+    for bar in quotes:
+        by_end[(bar["contract"], as_new_york(bar["end"]).replace(second=0, microsecond=0))] = bar
+    for bar in trades:
+        key = (bar["contract"], as_new_york(bar["end"]).replace(second=0, microsecond=0))
+        quote = by_end.get(key)
+        if quote is None or bar.get("bid") is not None:
+            continue
+        bar["bid"] = quote.get("bid")
+        bar["ask"] = quote.get("ask")
+
+
+def _bar_end(bar):
+    end = getattr(bar, "end_time", None)
+    if end is None:
+        end = getattr(bar, "EndTime", None)
+    return end
+
+
+def _trade_fields(bar):
+    trade = (
+        _number(getattr(bar, "open", None)),
+        _number(getattr(bar, "high", None)),
+        _number(getattr(bar, "low", None)),
+        _number(getattr(bar, "close", None)),
+    )
+    if any(price is None for price in trade):
+        return None
+    return trade
+
+
+def _bar_quote(bar):
+    bid_bar = getattr(bar, "bid", None)
+    ask_bar = getattr(bar, "ask", None)
+    bid = _number(getattr(bid_bar, "close", None)) if bid_bar is not None else None
+    ask = _number(getattr(ask_bar, "close", None)) if ask_bar is not None else None
+    return bid, ask
+
+
+def _number(value):
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        if value != value:
+            return None
+    except Exception:
+        return None
+    try:
+        return float(value)
+    except Exception:
+        return None
+
+
+def _number_time(value):
+    if value is None:
+        return None
+    try:
+        if value != value:
+            return None
+    except Exception:
+        return value
+    return value
+
+
+def _first_number(row, names):
+    for name in names:
+        value = _number(_field(row, name))
+        if value is not None:
+            return value
+    folded = {}
+    try:
+        keys = list(row.keys())
+    except Exception:
+        keys = []
+    for key in keys:
+        folded[str(key).lower().replace("_", "")] = row[key]
+    for name in names:
+        value = _number(folded.get(name.replace("_", "")))
+        if value is not None:
+            return value
+    return None
+
+
+def _zone_label(moment):
+    local = as_new_york(moment)
+    if getattr(moment, "tzinfo", None) is None:
+        return "naive_as_new_york"
+    offset = local.utcoffset()
+    hours = 0 if offset is None else int(offset.total_seconds() // 3600)
+    return "America/New_York{0:+d}".format(hours)
+
+
+def _spreads(rows, tick):
+    found = []
+    for bar in rows:
+        bid = bar.get("bid")
+        ask = bar.get("ask")
+        if bid is None or ask is None or not (ask > bid > 0) or tick <= 0:
+            continue
+        found.append((ask - bid) / tick)
+    return found
+
+
+def _absorb(kinds, timezones, info):
+    for kind in info["kinds"]:
+        if kind not in kinds:
+            kinds.append(kind)
+    timezones.extend(info["timezones"])
+
+
+def _preflight(contracts, trade_rows, quote_rows, duplicate_rows, missing_trade_rows, kinds, timezones, spreads, mode):
+    mean = None
+    median = None
+    if spreads:
+        mean = sum(spreads) / len(spreads)
+        ordered = sorted(spreads)
+        median = ordered[len(ordered) // 2]
+    zone = timezones[0] if timezones else "none"
+    return {
+        "contracts": ",".join(contracts) if contracts else "none",
+        "trade_rows": trade_rows,
+        "quote_rows": quote_rows,
+        "duplicate_rows": duplicate_rows,
+        "missing_trade_rows": missing_trade_rows,
+        "row_kinds": ",".join(kinds) if kinds else "none",
+        "timezone": zone,
+        "spread_count": len(spreads),
+        "spread_mean_ticks": mean,
+        "spread_median_ticks": median,
+        "request_mode": mode,
+        "bars_exported": 0,
+    }
+
+
+def _empty_preflight(minutes, mode):
+    return _preflight(["synthetic"], len(minutes), 0, 0, 0, ["synthetic"], ["America/New_York"], [], mode)
+
+
+def _format_preflight(item):
+    def num(value):
+        return "na" if value is None else "{0:.2f}".format(value)
+
+    return (
+        "preflight request_mode={mode} contracts={contracts} trade_rows={trades} "
+        "quote_rows={quotes} duplicate_rows={duplicates} missing_trade_rows={missing} "
+        "row_kinds={kinds} timezone={timezone} spread_count={count} "
+        "spread_mean_ticks={mean} spread_median_ticks={median} bars_exported=0"
+    ).format(
+        mode=item["request_mode"],
+        contracts=item["contracts"],
+        trades=item["trade_rows"],
+        quotes=item["quote_rows"],
+        duplicates=item["duplicate_rows"],
+        missing=item["missing_trade_rows"],
+        kinds=item["row_kinds"],
+        timezone=item["timezone"],
+        count=item["spread_count"],
+        mean=num(item["spread_mean_ticks"]),
+        median=num(item["spread_median_ticks"]),
+    )
+
+
+def _active_window():
+    if REQUEST_MODE == "full":
+        start, end = _date(REQUEST_START), _date(REQUEST_END)
+    elif REQUEST_MODE == "smoke":
+        start, end = _date(SMOKE_START), _date(SMOKE_END)
+    else:
+        raise RuntimeError("REQUEST_MODE must be smoke or full")
+    holdout = _date(HOLDOUT_START)
+    if start >= holdout or end >= holdout or end < start:
+        raise RuntimeError("the request window includes the holdout")
+    if (start.year, start.month) >= (2026, 9) or (end.year, end.month) >= (2026, 9):
+        raise RuntimeError("September through November are not requested")
+    return start, end
+
+
+def score_symbol(ticker, minutes, source, failures, request_mode):
     spec = SPECS[ticker]
     kept, rejected = prepare_sessions(minutes, spec)
     leaked = [day for day in kept if (day.year, day.month) >= (2026, 9)]
@@ -351,7 +712,9 @@ def score_symbol(ticker, minutes, source, failures):
         for day in leaked:
             del kept[day]
             rejected.append(day.isoformat() + ":holdout")
-    if source == "synthetic":
+    expected = _expected_days(request_mode)
+    partial = expected is not None and len(kept) < len(expected)
+    if request_mode == "synthetic" or request_mode == "smoke":
         segments = [("smoke", tuple(sorted(kept)))]
     else:
         segments = [
@@ -368,7 +731,8 @@ def score_symbol(ticker, minutes, source, failures):
         for rule in rules:
             base = walk(kept, dates, rule, spec, 1)
             stressed = walk(kept, dates, rule, spec, 2)
-            status = _status(dates, rejected, failures, base["round_trips"])
+            quoted = walk(kept, dates, rule, spec, 1, quote=True)
+            status = _status(dates, rejected, failures, base["round_trips"], partial)
             rows.append({
                 "source": source,
                 "symbol": ticker,
@@ -381,6 +745,9 @@ def score_symbol(ticker, minutes, source, failures):
                 "costs_usd": base["costs_usd"],
                 "net_usd": base["net_usd"],
                 "cost2x_net_usd": stressed["net_usd"],
+                "quote_net_usd": quoted["net_usd"],
+                "quote_fills": quoted["quote_fills"],
+                "quote_fallbacks": quoted["quote_fallbacks"],
                 "round_trips": base["round_trips"],
                 "trades_per_week": base["trades_per_week"],
                 "max_drawdown_usd": base["max_drawdown_usd"],
@@ -388,13 +755,32 @@ def score_symbol(ticker, minutes, source, failures):
                 "interval_high": base["interval_high"],
                 "sessions": len(dates),
                 "rejected_sessions": len(rejected),
+                "expected_sessions": 0 if expected is None else len(expected),
                 "data_status": status,
-                "fail_closed": status in {"empty", "all_rejected", "request_failed", "holdout_leak"},
+                "fail_closed": status in {"empty", "all_rejected", "request_failed", "holdout_leak", "partial"},
             })
     return rows
 
 
-def _status(dates, rejected, failures, trips):
+def _expected_days(request_mode):
+    from datetime import timedelta
+
+    if request_mode == "smoke":
+        start, end = _date(SMOKE_START), _date(SMOKE_END)
+    elif request_mode == "full":
+        start, end = _date(REQUEST_START), _date(REQUEST_END)
+    else:
+        return None
+    found = []
+    cursor = start
+    while cursor <= end:
+        if cursor.weekday() < 5 and cursor not in CLOSED:
+            found.append(cursor)
+        cursor += timedelta(days=1)
+    return found
+
+
+def _status(dates, rejected, failures, trips, partial):
     if failures and not dates:
         return "request_failed"
     if any(item.endswith(":holdout") for item in rejected):
@@ -403,6 +789,8 @@ def _status(dates, rejected, failures, trips):
         return "all_rejected"
     if not dates:
         return "empty"
+    if partial:
+        return "partial"
     if trips == 0:
         return "no_trades"
     return "traded"
@@ -440,11 +828,13 @@ def prepare_sessions(minutes, spec):
     return kept, rejected
 
 
-def walk(kept, dates, rule, spec, multiple):
+def walk(kept, dates, rule, spec, multiple, quote=False):
     """Fill the frozen target on the next minute open. A flat target exits.
 
     A new contract flattens at the previous contract's last close and drops
-    the prior bars. The new open is not a profit or a loss.
+    the prior bars. The new open is not a profit or a loss. quote=True
+    replaces the fixed one-tick slip with half the prior minute's bid/ask
+    spread when that quote exists. It does not add the two costs.
     """
 
     history = []
@@ -462,8 +852,22 @@ def walk(kept, dates, rule, spec, multiple):
     contract = ""
     last_close = None
     ordinal = 0
+    previous = None
+    quote_fills = 0
+    quote_fallbacks = 0
     tick = spec["tick"]
     tick_dollars = spec["tick_dollars"]
+
+    def cost(prior):
+        nonlocal quote_fills, quote_fallbacks
+        if not quote:
+            return _fee(tick_dollars, multiple)
+        slip = _half_spread(prior, tick, tick_dollars)
+        if slip is None:
+            quote_fallbacks += 1
+            return _fee(tick_dollars, multiple)
+        quote_fills += 1
+        return (COMMISSION * multiple) + (slip * multiple)
 
     def mark(equity):
         nonlocal peak, drawdown
@@ -478,7 +882,7 @@ def walk(kept, dates, rule, spec, multiple):
         if this_contract != contract:
             if position and last_close is not None:
                 gross += _pnl(position, entry, last_close, tick, tick_dollars)
-                costs += _fee(tick_dollars, multiple)
+                costs += cost(previous)
                 trips += 1
                 position = 0
             pending = 0
@@ -493,7 +897,7 @@ def walk(kept, dates, rule, spec, multiple):
             if pending != position:
                 if position:
                     gross += _pnl(position, entry, window[0]["open"], tick, tick_dollars)
-                    costs += _fee(tick_dollars, multiple)
+                    costs += cost(previous)
                     trips += 1
                     position = 0
                     bars_open = 0
@@ -501,7 +905,7 @@ def walk(kept, dates, rule, spec, multiple):
                     position = pending
                     entry = window[0]["open"]
                     stop = entry - position * STOP_TICKS * tick
-                    costs += _fee(tick_dollars, multiple)
+                    costs += cost(previous)
                     bars_open = 0
             if position:
                 for minute in window:
@@ -510,18 +914,21 @@ def walk(kept, dates, rule, spec, multiple):
                     filled = stop_fill(minute["open"], minute["low"], minute["high"], position, stop)
                     if filled is not None:
                         gross += _pnl(position, entry, filled, tick, tick_dollars)
-                        costs += _fee(tick_dollars, multiple)
+                        costs += cost(previous)
                         position = 0
                         bars_open = 0
                         trips += 1
+                        previous = minute
                         break
+                    previous = minute
                 else:
                     bars_open += 1
+            previous = window[-1]
             history.append(_decision(window, ordinal, index, tick))
             if index == len(windows) - 1:
                 if position:
                     gross += _pnl(position, entry, window[-1]["close"], tick, tick_dollars)
-                    costs += _fee(tick_dollars, multiple)
+                    costs += cost(window[-1])
                     position = 0
                     bars_open = 0
                     trips += 1
@@ -543,6 +950,8 @@ def walk(kept, dates, rule, spec, multiple):
         "max_drawdown_usd": drawdown,
         "interval_low": low,
         "interval_high": high,
+        "quote_fills": quote_fills,
+        "quote_fallbacks": quote_fallbacks,
     }
 
 
@@ -770,6 +1179,18 @@ def _fee(tick_dollars, multiple):
     return (COMMISSION + SLIP_TICKS * tick_dollars) * multiple
 
 
+def _half_spread(minute, tick, tick_dollars):
+    """Half the prior minute's bid/ask close. Missing or crossed quotes are not a fill."""
+
+    if not minute:
+        return None
+    bid = minute.get("bid")
+    ask = minute.get("ask")
+    if bid is None or ask is None or not (ask > bid > 0) or tick <= 0:
+        return None
+    return ((ask - bid) / 2.0) / tick * tick_dollars
+
+
 def _interval(values):
     import math
 
@@ -942,9 +1363,11 @@ def _format_row(row):
     return (
         "source={source} symbol={symbol} tick_dollars={tick_dollars} segment={segment} "
         "rule={rule} role={role} decides={decides} gross_usd={gross} costs_usd={costs} "
-        "net_usd={net} cost2x_net_usd={cost2x} trades={trades} trades_per_week={per_week} "
+        "net_usd={net} cost2x_net_usd={cost2x} quote_net_usd={quote_net} "
+        "trades={trades} trades_per_week={per_week} "
         "max_drawdown_usd={drawdown} interval={low}:{high} sessions={sessions} "
-        "rejected_sessions={rejected} data_status={status} fail_closed={fail}"
+        "expected_sessions={expected} rejected_sessions={rejected} "
+        "data_status={status} fail_closed={fail}"
     ).format(
         source=row["source"],
         symbol=row["symbol"],
@@ -957,12 +1380,14 @@ def _format_row(row):
         costs=money(row["costs_usd"]),
         net=money(row["net_usd"]),
         cost2x=money(row["cost2x_net_usd"]),
+        quote_net=money(row["quote_net_usd"]),
         trades=row["round_trips"],
         per_week="{0:.2f}".format(row["trades_per_week"]),
         drawdown=money(row["max_drawdown_usd"]),
         low=money(row["interval_low"]),
         high=money(row["interval_high"]),
         sessions=row["sessions"],
+        expected=row["expected_sessions"],
         rejected=row["rejected_sessions"],
         status=row["data_status"],
         fail=row["fail_closed"],

@@ -503,14 +503,13 @@ The thirteenth cell could run in a blank notebook, and its decisions were not th
 
 History, when the flag is on, is a typed `TradeBar` request from local midnight to the next local midnight. The official history tables stamp 09:31 and 16:00, so that stamp is the bar close. `end_time` is used when the bar has one. A bar with no end stamp is dropped. September 2026 is not requested. Inspect is December 2025 through May 2026. The check is June through August 2026. Each segment reports gross, costs, net, doubled cost, trades per week, a conservative intraday drawdown, and a sampling interval. An empty request is `request_failed`, not a no-trade result. MNQ uses 0.50 dollars per tick and is scored only when `COMPARE_MNQ` is true. The cloud runtime is still not verified.
 
-Acceptance after this repair: 127 synthetic tests and 29 checker tests. The default cell requested no history. The invented late-m30 smoke is 5.00 dollars gross and 1.50 net, and doubled cost is -2.00. That is a hand fixture, not a market result. No hypothesis is a profitable candidate.
+## Fifteenth iteration
 
-```bash
-python3 research/synthetic/templates/qc_free_research.py
-python3 -m unittest research.synthetic.tests.test_qc_cell
-python3 -m research.synthetic accept
-```
+The owner's free-history smoke returned an iterable of bars and a frame that mixes trade OHLC with quote columns. The cell now reads both, including a .NET-style iterable that is not a list. A missing trade price is dropped. A missing quote stays missing. Duplicate ends are counted once. A QuoteBar request is added only when the trade payload has no bid and ask. The printed preflight is counts and contract identities, not prices.
 
+REQUEST_MODE stays "smoke", which asks only for 2026-08-17 through 2026-08-21. "full" is 2025-12-01 through 2026-08-31. September through November are not requested. An incomplete window is marked partial and fail-closed. The fixed-cost net is unchanged. When a prior minute has a valid bid and ask, a separate quote net replaces the one-tick slip with half that spread and does not add the two.
+
+Acceptance after this repair: 130 synthetic tests and 29 checker tests. The default cell requested no history. The invented late-m30 fixed-cost smoke is still 5.00 dollars gross and 1.50 net. No hypothesis is a profitable candidate. QuantConnect was not called from this run.
 
 ```bash
 python3 research/synthetic/templates/qc_free_research.py
