@@ -672,7 +672,7 @@ The stop is one tick beyond the completed structure, measured from the entry ope
 
 The 8-tick arm of each rule is a matched comparison, not a candidate. The evidence screen is unchanged and does not select. MNQ is deferred. June through August are not an independent check. September through November stay sealed until a separate approval. The Phase 22 module bytes are unchanged. The default cell requests no history.
 
-Add `qc_variant_rules.py`, `qc_variant_walk.py`, `qc_variant_report.py`, and `qc_variant_entry.py` to the project root. Paste the `CELL` from `variant_cell.py` into a new notebook cell. Leave `AUTHORIZE_DEVELOPMENT` false. QuantConnect's cloud was not used. Nothing here is a profitable candidate or a reason to buy an account.
+Add `qc_variant_rules.py`, `qc_variant_walk.py`, `qc_variant_report.py`, and `qc_variant_entry.py` to the project root. Paste the `CELL` from `variant_cell.py` into a new notebook cell. Leave `AUTHORIZE_DEVELOPMENT` false. The variant source is pinned at `39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e`: https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e/qc_research/qc_variant_entry.py. Copy the reviewed source. QuantConnect's cloud was not used. Nothing here is a profitable candidate or a reason to buy an account.
 
 Acceptance after this pass: 176 synthetic tests and 29 checker tests.
 

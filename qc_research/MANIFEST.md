@@ -30,6 +30,14 @@ Phase 21 source pin, commit `27196075145fde758e43a78ab1c40449ece7058d`. Phase 22
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/310ce139d2107fa4516a13a5f1431e0d3e0b9c09/qc_research/qc_diagnose.py
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/310ce139d2107fa4516a13a5f1431e0d3e0b9c09/qc_research/qc_report.py
 
+Phase 23 adds the variant modules at commit `39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e`. The eight Phase 22 files are unchanged. These addresses are for reading the text. Do not download a file and execute it.
+
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e/qc_research/qc_variant_rules.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e/qc_research/qc_variant_walk.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e/qc_research/qc_variant_report.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e/qc_research/qc_variant_entry.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e/qc_research/variant_cell.py
+
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_constants.py
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_clock.py
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_history.py
