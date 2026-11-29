@@ -573,7 +573,7 @@ The fixture's active rules have zero gross and a -3.50 dollar net on MES. That i
 
 A later fresh check is a period this runner has not requested. Reusing June through August would be faster and would not be independent. The evidence lock, written before any of that data is loaded, requires positive gross, positive net, non-negative doubled-cost net, a block-interval low above zero, between one trade every two weeks and one trade a day, and no month with more than half the trades. Meeting it on December through May would still not be a payout or a reason to buy an account.
 
-The evidence gate now binds the Phase 18 notebook commit and digest as one pair, and the development runner as a different pair. A Phase 16 commit with the Phase 18 digest is refused. An invented digest is refused. A complete slice must keep every expected session, and net must equal gross minus costs.
+The evidence gate now binds the Phase 18 notebook commit and digest as one pair, and the development runner introduced at `af894097d481b1dceef9917d0e2a3df763623fb0` as a different pair. A Phase 16 commit with the Phase 18 digest is refused. An invented digest is refused. A complete slice must keep every expected session, and net must equal gross minus costs.
 
 Acceptance after this pass: 152 synthetic tests and 29 checker tests.
 
