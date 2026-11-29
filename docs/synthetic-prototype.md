@@ -487,4 +487,6 @@ python3 -m unittest research.synthetic.tests.test_minute_book
 python3 -m research.synthetic accept
 ```
 
+Acceptance after this run: 118 synthetic tests and 29 checker tests. The research cell requested no history. No hypothesis is a profitable candidate.
+
 
