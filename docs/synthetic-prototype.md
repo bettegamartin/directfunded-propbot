@@ -497,6 +497,21 @@ A minute is still four prices. The fill is the open when the open has crossed th
 
 Acceptance after this repair: 119 synthetic tests and 29 checker tests. The default cell requested no history. No hypothesis is a profitable candidate.
 
+## Fourteenth iteration
+
+The thirteenth cell could run in a blank notebook, and its decisions were not the frozen rules. A flat target did not exit, a prior session could leak into the next contract, and a naive New York stamp was labeled UTC. The same file now carries the frozen `trend-break`, `late-m30`, and `orb-hold` decisions. `late-m30` is the prior close to the first half-hour close, and only after bar 11. `trend-break` still requires a compressed prior session. `orb-hold` still exits at its target or after eight bars. A new target is filled on the next open, including a flat target and a reversal. A roll flattens at the old contract's last close and drops the prior bars.
+
+History, when the flag is on, is a typed `TradeBar` request from local midnight to the next local midnight. The official history tables stamp 09:31 and 16:00, so that stamp is the bar close. `end_time` is used when the bar has one. A bar with no end stamp is dropped. September 2026 is not requested. Inspect is December 2025 through May 2026. The check is June through August 2026. Each segment reports gross, costs, net, doubled cost, trades per week, a conservative intraday drawdown, and a sampling interval. An empty request is `request_failed`, not a no-trade result. MNQ uses 0.50 dollars per tick and is scored only when `COMPARE_MNQ` is true. The cloud runtime is still not verified.
+
+Acceptance after this repair: 127 synthetic tests and 29 checker tests. The default cell requested no history. The invented late-m30 smoke is 5.00 dollars gross and 1.50 net, and doubled cost is -2.00. That is a hand fixture, not a market result. No hypothesis is a profitable candidate.
+
+```bash
+python3 research/synthetic/templates/qc_free_research.py
+python3 -m unittest research.synthetic.tests.test_qc_cell
+python3 -m research.synthetic accept
+```
+
+
 ```bash
 python3 research/synthetic/templates/qc_free_research.py
 python3 -m unittest research.synthetic.tests.test_qc_cell

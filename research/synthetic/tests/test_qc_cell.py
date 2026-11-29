@@ -1,4 +1,4 @@
-"""The notebook cell runs with no repository on the path."""
+"""The notebook cell matches the frozen rules and does not request the holdout."""
 
 from __future__ import annotations
 
@@ -6,7 +6,14 @@ import random
 import subprocess
 import sys
 import unittest
+from datetime import date, datetime, timedelta
 from pathlib import Path
+
+from research.synthetic.book import COST_TICKS, HOLD_CAP, OrbHold, TrendBreak
+from research.synthetic.minute_book import contract_for as minute_contract
+from research.synthetic.minute_book import stop_fill as minute_stop
+from research.synthetic.rth import ENTRY_DECISION_BAR, ROUND_TRIP_TICKS, LateMicro
+from research.synthetic.types import Bar, StrategyView
 
 CELL = Path("research/synthetic/templates/qc_free_research.py").resolve()
 
@@ -31,6 +38,9 @@ class Resolution:
 class TimeZones:
     NewYork = "America/New_York"
 
+class TradeBar:
+    pass
+
 class Symbol:
     def __init__(self, value, expiry):
         self.value = value
@@ -40,16 +50,24 @@ class QuantBook:
     def __init__(self):
         self.future_chain_provider = self
         self.symbol = Symbol("MES", datetime(2026, 3, 20))
+        self.history = _History(self)
 
     def set_time_zone(self, zone):
         _log("tz " + str(zone))
 
     def add_future(self, ticker):
         _log("add_future " + str(ticker))
+        self.symbol = Symbol(str(ticker), datetime(2026, 3, 20))
         return self
 
     def get_future_contract_list(self, symbol, when):
         _log("chain " + when.date().isoformat())
+        if "NASDAQ" in str(symbol.value):
+            return [
+                Symbol("MNQH26", datetime(2026, 3, 20)),
+                Symbol("MNQM26", datetime(2026, 6, 18)),
+                Symbol("MNQU26", datetime(2026, 9, 18)),
+            ]
         return [
             Symbol("MESZ25", datetime(2025, 12, 19)),
             Symbol("MESH26", datetime(2026, 3, 20)),
@@ -57,27 +75,47 @@ class QuantBook:
             Symbol("MESU26", datetime(2026, 9, 18)),
         ]
 
-    def add_future_contract(self, symbol, fill_forward=True, resolution=None):
+    def add_future_contract(self, symbol, fill_forward=True):
         _log("add_contract " + symbol.value + " fill_forward=" + str(fill_forward))
 
-    def history(self, symbol, start, end, resolution):
-        _log("history " + symbol.value + " " + start.date().isoformat() + " " + end.date().isoformat() + " " + str(resolution))
+    def _history(self, symbol, start, end, resolution, typed):
+        _log(
+            "history "
+            + symbol.value
+            + " "
+            + start.isoformat()
+            + " "
+            + end.isoformat()
+            + " "
+            + str(resolution)
+            + " "
+            + typed
+        )
         if os.environ.get("QC_EMPTY") == "1":
             return []
-        if symbol.value == "MESH26":
+        if os.environ.get("QC_FRAME") == "1":
             class Frame:
                 empty = False
-                columns = ["open", "high", "low", "close"]
                 def iterrows(self):
-                    yield ((symbol.value, start), {"open": 5000.0, "high": 5000.25, "low": 4999.75, "close": 5000.0})
+                    yield (start, {"open": 5000.0, "high": 5000.25, "low": 4999.75, "close": 5000.0})
             return Frame()
         class Bar:
             pass
         bar = Bar()
-        bar.Time = start
-        bar.EndTime = start
-        bar.Open = bar.High = bar.Low = bar.Close = 5000.0
+        bar.time = start
+        bar.end_time = start
+        bar.open = bar.high = bar.low = bar.close = 5000.0
+        bar.is_fill_forward = False
         return [bar]
+
+class _History:
+    def __init__(self, book):
+        self.book = book
+
+    def __getitem__(self, kind):
+        def run(symbol, start, end, resolution):
+            return self.book._history(symbol, start, end, resolution, "TradeBar")
+        return run
 """
 
 
@@ -98,13 +136,22 @@ def _run(script: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     )
 
 
+def _load():
+    namespace = {"__name__": "qc_cell_under_test"}
+    exec(CELL.read_text(), namespace)
+    return namespace
+
+
 class CellTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.ns = _load()
+
     def test_blank_directory_requests_nothing(self) -> None:
         blank = _blank()
         env = subprocess.os.environ.copy()
         env["PYTHONPATH"] = ""
-        proc = _run(CELL, env)
-        proc_cwd = subprocess.run(
+        proc = subprocess.run(
             [sys.executable, str(CELL)],
             cwd=blank,
             env=env,
@@ -112,55 +159,288 @@ class CellTests(unittest.TestCase):
             text=True,
             check=False,
         )
-        self.assertEqual(proc_cwd.returncode, 0, proc_cwd.stderr)
-        self.assertIn("history_requested=False", proc_cwd.stdout)
-        self.assertIn("history_requests=0", proc_cwd.stdout)
-        self.assertIn("net_usd=", proc_cwd.stdout)
-        self.assertIn("qualified_trading_candidates=0", proc_cwd.stdout)
-        self.assertNotIn("research.synthetic", proc_cwd.stderr)
-        del proc
-
-    def test_authorized_fake_book_stops_before_the_holdout(self) -> None:
-        blank = _blank()
-        log = blank / "calls.txt"
-        log.write_text("")
-        (blank / "AlgorithmImports.py").write_text(FAKE)
-        cell = blank / "cell.py"
-        cell.write_text(CELL.read_text().replace("AUTHORIZE_FREE_HISTORY = False", "AUTHORIZE_FREE_HISTORY = True", 1))
-        env = subprocess.os.environ.copy()
-        env["PYTHONPATH"] = str(blank)
-        env["QC_CALL_LOG"] = str(log)
-        proc = _run(cell, env)
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        text = log.read_text()
+        self.assertIn("history_requested=False", proc.stdout)
+        self.assertIn("history_requests=0", proc.stdout)
+        self.assertIn("cloud_runtime_verified=False", proc.stdout)
+        self.assertIn("rule=trend-break", proc.stdout)
+        self.assertIn("data_status=no_trades", proc.stdout)
+        self.assertIn("net_usd=1.50", proc.stdout)
+        self.assertIn("cost2x_net_usd=-2.00", proc.stdout)
+        self.assertIn("qualified_trading_candidates=0", proc.stdout)
+        self.assertNotIn("symbol=MNQ", proc.stdout)
+        self.assertNotIn("research.synthetic", proc.stderr)
+
+    def test_authorized_requests_stop_at_the_holdout_midnight(self) -> None:
+        text, output = self._authorized(False, False)
         self.assertIn("add_future MicroSP500EMini", text)
         self.assertIn("fill_forward=False", text)
+        self.assertIn("TradeBar", text)
         histories = [line for line in text.splitlines() if line.startswith("history ")]
         self.assertGreaterEqual(len(histories), 2)
-        self.assertIn("history_requests={0}".format(len(histories)), proc.stdout)
+        self.assertIn("history_requests={0}".format(len(histories)), output)
         for line in histories:
-            end = line.split()[3]
-            self.assertLess(end, "2026-09-01")
-            self.assertIn(" minute", line)
-        self.assertNotIn("2026-09", text)
-        self.assertNotIn("2026-10", text)
-        self.assertNotIn("2026-11", text)
+            _kind, _symbol, start, end, resolution, typed = line.split()
+            self.assertTrue(start.startswith("2025-12-01") or start > "2025-12-01")
+            self.assertIn("T00:00:00", start)
+            self.assertIn("T00:00:00", end)
+            self.assertLess(start, "2026-09-01")
+            self.assertLessEqual(end[:10], "2026-09-01")
+            self.assertEqual(resolution, "minute")
+            self.assertEqual(typed, "TradeBar")
+        self.assertNotIn("tick", text.lower().split("history")[-1])
+        self.assertNotIn("symbol=MNQ", output)
 
-    def test_empty_history_does_not_change_resolution(self) -> None:
+    def test_empty_history_fails_closed(self) -> None:
+        text, output = self._authorized(True, False)
+        self.assertIn("No paid fallback", output)
+        self.assertIn("fail_closed=True", output)
+        self.assertIn("data_status=request_failed", output)
+        self.assertNotIn("data_status=no_trades", output)
+        self.assertNotIn(" tick", text)
+
+    def test_constants_and_stops_match_the_reference(self) -> None:
+        self.assertEqual(self.ns["ROUND_TRIP_TICKS"], ROUND_TRIP_TICKS)
+        self.assertEqual(self.ns["COST_TICKS"], COST_TICKS)
+        self.assertEqual(self.ns["HOLD_CAP"], HOLD_CAP)
+        self.assertEqual(self.ns["ENTRY_DECISION_BAR"], ENTRY_DECISION_BAR)
+        self.assertEqual(self.ns["contract_for"](date(2024, 3, 1), "MES"), minute_contract(date(2024, 3, 1)))
+        self.assertEqual(self.ns["contract_for"](date(2024, 3, 8), "MES"), minute_contract(date(2024, 3, 8)))
+        self.assertEqual(self.ns["stop_fill"](4999.0, 4997.5, 4999.5, 1, 4998.0), minute_stop(4999.0, 4997.5, 4999.5, 1, 4998.0))
+        naive = datetime(2024, 1, 16, 9, 31)
+        local = self.ns["as_new_york"](naive)
+        self.assertEqual(local.hour, 9)
+        self.assertEqual(local.minute, 31)
+        self.assertEqual(local.utcoffset(), timedelta(hours=-5))
+
+    def test_frame_time_is_the_bar_end(self) -> None:
+        class Frame:
+            empty = False
+
+            def iterrows(self):
+                yield (datetime(2024, 1, 16, 9, 31), {"open": 5000.0, "high": 5000.25, "low": 4999.75, "close": 5000.0})
+
+        bars = self.ns["bars_from_history"](Frame(), "MESH24")
+        self.assertEqual(bars[0]["end"].hour, 9)
+        self.assertEqual(bars[0]["end"].minute, 31)
+
+        class Typed:
+            time = datetime(2024, 1, 16, 9, 30)
+            end_time = datetime(2024, 1, 16, 9, 31)
+            open = 5000.0
+            high = 5000.25
+            low = 4999.75
+            close = 5000.0
+
+        typed = self.ns["bars_from_history"]([Typed()], "MESH24")
+        self.assertEqual(typed[0]["end"].minute, 31)
+
+        class StartOnly:
+            time = datetime(2024, 1, 16, 9, 30)
+            open = 5000.0
+            high = 5000.25
+            low = 4999.75
+            close = 5000.0
+
+        self.assertEqual(self.ns["bars_from_history"]([StartOnly()], "MESH24"), [])
+
+    def test_rules_match_on_nonflat_sessions(self) -> None:
+        bars = _break_history()
+        view = StrategyView({self.ns["SYN"]: 0}, {self.ns["SYN"]: 0})
+        cell_view = self.ns["View"]({self.ns["SYN"]: 0}, {self.ns["SYN"]: 0})
+        pairs = (
+            (self.ns["TrendBreak"]("trend-break"), TrendBreak("trend-break")),
+            (self.ns["LateMicro"]("late-m30"), LateMicro("late-m30")),
+            (self.ns["OrbHold"]("orb-hold"), OrbHold("orb-hold")),
+        )
+        for cell_rule, reference in pairs:
+            for end in range(1, len(bars) + 1):
+                history = {"SYN-M": tuple(bars[:end])}
+                self.assertEqual(cell_rule.targets(history, cell_view), reference.targets(history, view))
+        self.assertEqual(TrendBreak("trend-break").targets({"SYN-M": tuple(bars)}, view)["SYN-M"], 1)
+        later = tuple(bars) + (_tick(5, 2, 20100, 20104, 20090, 20100),)
+        self.assertEqual(TrendBreak("trend-break").targets({"SYN-M": later}, view)["SYN-M"], 0)
+        self.assertEqual(self.ns["TrendBreak"]("trend-break").targets({"SYN-M": later}, cell_view)["SYN-M"], 0)
+        opening = _tick(0, 0, 90, 100, 90, 95)
+        trigger = _tick(0, 1, 95, 104, 95, 104)
+        orb_bars = {"SYN-M": (opening, trigger)}
+        held = StrategyView({"SYN-M": 1}, {"SYN-M": 7})
+        capped = StrategyView({"SYN-M": 1}, {"SYN-M": 8})
+        self.assertEqual(OrbHold("orb-hold").targets(orb_bars, held)["SYN-M"], 1)
+        self.assertEqual(OrbHold("orb-hold").targets(orb_bars, capped)["SYN-M"], 0)
+        self.assertEqual(
+            self.ns["OrbHold"]("orb-hold").targets(orb_bars, self.ns["View"]({"SYN-M": 1}, {"SYN-M": 8}))["SYN-M"],
+            0,
+        )
+
+    def test_late_signal_uses_the_prior_close(self) -> None:
+        bars = []
+        for index in range(13):
+            bars.append(_tick(0, index, 20000, 20002, 19998, 20000))
+        bars.append(_tick(1, 0, 100, 20000, 100, 20000))
+        for index in range(1, 12):
+            bars.append(_tick(1, index, 20000, 20002, 19998, 20000))
+        view = StrategyView({}, {})
+        cell_view = self.ns["View"]({}, {})
+        self.assertEqual(LateMicro("late-m30").targets({"SYN-M": tuple(bars)}, view)["SYN-M"], 0)
+        self.assertEqual(self.ns["LateMicro"]("late-m30").targets({"SYN-M": tuple(bars)}, cell_view)["SYN-M"], 0)
+
+    def test_pending_exit_and_flip_use_the_next_open(self) -> None:
+        kept = {date(2024, 1, 16): _priced_day(date(2024, 1, 16), "MESH24")}
+        dates = (date(2024, 1, 16),)
+        spec = self.ns["SPECS"]["MES"]
+        exited = self.ns["walk"](kept, dates, _ExitSoon(), spec, 1)
+        self.assertAlmostEqual(exited["gross_usd"], 10.0)
+        self.assertEqual(exited["round_trips"], 1)
+        flipped = self.ns["walk"](kept, dates, _Flip(), spec, 1)
+        self.assertEqual(flipped["round_trips"], 2)
+        self.assertAlmostEqual(flipped["costs_usd"], 7.0)
+
+    def test_gap_across_sessions_is_not_profit(self) -> None:
+        first = _flat_day(date(2024, 1, 16), "MESH24", 5000.0)
+        second = _flat_day(date(2024, 1, 17), "MESM24", 4800.0)
+        kept = {date(2024, 1, 16): first, date(2024, 1, 17): second}
+        result = self.ns["walk"](kept, (date(2024, 1, 16), date(2024, 1, 17)), self.ns["LateMicro"]("late-m30"), self.ns["SPECS"]["MES"], 1)
+        self.assertEqual(result["round_trips"], 0)
+        self.assertAlmostEqual(result["gross_usd"], 0.0)
+        carried = self.ns["walk"](kept, (date(2024, 1, 16), date(2024, 1, 17)), _AlwaysLong(), self.ns["SPECS"]["MES"], 1)
+        self.assertAlmostEqual(carried["gross_usd"], 0.0)
+
+    def test_incomplete_duplicate_and_holiday_sessions_are_rejected(self) -> None:
+        spec = self.ns["SPECS"]["MES"]
+        full = _flat_day(date(2024, 1, 16), "MESH24", 5000.0)
+        missing = full[:10] + full[11:]
+        kept, rejected = self.ns["prepare_sessions"](missing, spec)
+        self.assertEqual(kept, {})
+        self.assertTrue(rejected)
+        duplicate = full[:1] + full
+        kept, rejected = self.ns["prepare_sessions"](duplicate, spec)
+        self.assertEqual(kept, {})
+        holiday = _flat_day(date(2026, 1, 1), self.ns["contract_for"](date(2026, 1, 1), "MES"), 5000.0)
+        kept, rejected = self.ns["prepare_sessions"](holiday, spec)
+        self.assertEqual(kept, {})
+        self.assertEqual(rejected, [])
+        early = _until(date(2025, 12, 24), self.ns["contract_for"](date(2025, 12, 24), "MES"), 13, 0)
+        kept, rejected = self.ns["prepare_sessions"](early, spec)
+        self.assertIn(date(2025, 12, 24), kept)
+        self.assertEqual(rejected, [])
+
+    def test_mnq_uses_its_own_tick_value_and_is_not_the_default(self) -> None:
+        kept = {date(2024, 1, 16): self.ns["synthetic_minutes"]()[:390], date(2024, 1, 17): self.ns["synthetic_minutes"]()[390:]}
+        # The smoke path is two sessions. Re-slice from the builder by date instead.
+        minutes = self.ns["synthetic_minutes"]()
+        groups = {}
+        for bar in minutes:
+            groups.setdefault(bar["end"].date(), []).append(bar)
+        result = self.ns["walk"](groups, tuple(sorted(groups)), self.ns["LateMicro"]("late-m30"), self.ns["SPECS"]["MNQ"], 1)
+        self.assertAlmostEqual(result["gross_usd"], 2.0)
+        self.assertAlmostEqual(result["net_usd"], 2.0 - 2 * (0.50 + 0.50))
+        text, output = self._authorized(False, True)
+        self.assertIn("symbol=MNQ", output)
+        self.assertIn("tick_dollars=0.5", output)
+        self.assertIn("add_future MicroNASDAQ100EMini", text)
+
+    def _authorized(self, empty: bool, compare: bool) -> tuple[str, str]:
         blank = _blank()
         log = blank / "calls.txt"
         log.write_text("")
         (blank / "AlgorithmImports.py").write_text(FAKE)
         cell = blank / "cell.py"
-        cell.write_text(CELL.read_text().replace("AUTHORIZE_FREE_HISTORY = False", "AUTHORIZE_FREE_HISTORY = True", 1))
+        text = CELL.read_text().replace("AUTHORIZE_FREE_HISTORY = False", "AUTHORIZE_FREE_HISTORY = True", 1)
+        if compare:
+            text = text.replace("COMPARE_MNQ = False", "COMPARE_MNQ = True", 1)
+        cell.write_text(text)
         env = subprocess.os.environ.copy()
         env["PYTHONPATH"] = str(blank)
         env["QC_CALL_LOG"] = str(log)
-        env["QC_EMPTY"] = "1"
+        if empty:
+            env["QC_EMPTY"] = "1"
         proc = _run(cell, env)
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn("No paid fallback", proc.stdout)
-        self.assertNotIn("tick", log.read_text())
+        return log.read_text(), proc.stdout
+
+
+def _tick(session_index: int, bar_index: int, open_ticks: int, high: int, low: int, close: int) -> Bar:
+    return Bar("SYN-M", date(2024, 1, 2), session_index, bar_index, open_ticks, high, low, close)
+
+
+def _break_history() -> tuple[Bar, ...]:
+    bars = []
+    for session in range(4):
+        for index in range(13):
+            bars.append(_tick(session, index, 20000, 20020, 20000, 20010))
+    for index in range(13):
+        bars.append(_tick(4, index, 20000, 20002, 20000, 20001))
+    bars.append(_tick(5, 0, 20000, 20002, 20000, 20001))
+    bars.append(_tick(5, 1, 20000, 20104, 20000, 20104))
+    return tuple(bars)
+
+
+def _flat_day(session: date, contract: str, price: float) -> tuple[dict[str, object], ...]:
+    return _until(session, contract, 16, 0, price)
+
+
+def _until(session: date, contract: str, hour: int, minute: int, price: float = 5000.0) -> tuple[dict[str, object], ...]:
+    from zoneinfo import ZoneInfo
+
+    zone = ZoneInfo("America/New_York")
+    cursor = datetime(session.year, session.month, session.day, 9, 31, tzinfo=zone)
+    close = datetime(session.year, session.month, session.day, hour, minute, tzinfo=zone)
+    found = []
+    while cursor <= close:
+        found.append({
+            "contract": contract,
+            "end": cursor,
+            "open": price,
+            "high": price + 0.25,
+            "low": price - 0.25,
+            "close": price,
+        })
+        cursor += timedelta(minutes=1)
+    return tuple(found)
+
+
+def _priced_day(session: date, contract: str) -> tuple[dict[str, object], ...]:
+    minutes = list(_flat_day(session, contract, 5000.0))
+    start = 30
+    minutes[start]["open"] = 5000.0
+    end = 60
+    minutes[end]["open"] = 5002.0
+    minutes[-1]["close"] = 5000.0
+    minutes[-1]["high"] = 5000.25
+    return tuple(minutes)
+
+
+class _ExitSoon:
+    name = "exit-soon"
+
+    def targets(self, history, view):
+        del view
+        last = history["SYN-M"][-1]
+        if last.bar_index == 0:
+            return {"SYN-M": 1}
+        return {"SYN-M": 0}
+
+
+class _Flip:
+    name = "flip"
+
+    def targets(self, history, view):
+        del view
+        last = history["SYN-M"][-1]
+        if last.bar_index == 0:
+            return {"SYN-M": 1}
+        if last.bar_index == 1:
+            return {"SYN-M": -1}
+        return {"SYN-M": 0}
+
+
+class _AlwaysLong:
+    name = "always"
+
+    def targets(self, history, view):
+        del history, view
+        return {"SYN-M": 1}
 
 
 if __name__ == "__main__":
