@@ -650,7 +650,7 @@ On a phone or desktop browser, replace only `qc_diagnose.py` and `qc_report.py` 
 | `qc_session.py` | 22154 | 22154 | `ccded7fc494d033242663d8528f0efeb8bb8fad9e410385ab76d9985815e25da` |
 | `research_entry.py` | 546 | 546 | `58de2e6ed082c43a9349bf262475b4ab68ce9a6e3afe93a7cf73e52232c45a23` |
 
-The coverage line prints `ignored_closed`, the dates, and `ignored_closed_minutes`. QuantConnect's cloud was not used. Nothing here is a profitable candidate or a reason to buy an account.
+The coverage line prints `ignored_closed`, the dates, and `ignored_closed_minutes`. The changed files are pinned at `310ce139d2107fa4516a13a5f1431e0d3e0b9c09`: https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/310ce139d2107fa4516a13a5f1431e0d3e0b9c09/qc_research/qc_diagnose.py and https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/310ce139d2107fa4516a13a5f1431e0d3e0b9c09/qc_research/qc_report.py. Copy those two reviewed files over the copies in the project. QuantConnect's cloud was not used. Nothing here is a profitable candidate or a reason to buy an account.
 
 Acceptance after this pass: 167 synthetic tests and 29 checker tests.
 

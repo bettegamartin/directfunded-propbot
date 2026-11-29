@@ -20,7 +20,10 @@ Official notes used for this layout: [Research Engine](https://www.quantconnect.
 | `research_cell.py` | 467 | 467 | `ffb0f0e34b5504d386ef0db412af2c868aca21d22d75fa099edeceb0f2b8ec09` |
 | `research_entry.py` | 546 | 546 | `58de2e6ed082c43a9349bf262475b4ab68ce9a6e3afe93a7cf73e52232c45a23` |
 
-Phase 21 source pin, commit `27196075145fde758e43a78ab1c40449ece7058d`. Phase 22 changes `qc_diagnose.py` and `qc_report.py` only. The other project files keep those bytes. These addresses are for reading the text. Do not download a file and execute it.
+Phase 21 source pin, commit `27196075145fde758e43a78ab1c40449ece7058d`. Phase 22 changes `qc_diagnose.py` and `qc_report.py` only, at commit `310ce139d2107fa4516a13a5f1431e0d3e0b9c09`. The other project files keep the Phase 21 bytes. These addresses are for reading the text. Do not download a file and execute it.
+
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/310ce139d2107fa4516a13a5f1431e0d3e0b9c09/qc_research/qc_diagnose.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/310ce139d2107fa4516a13a5f1431e0d3e0b9c09/qc_research/qc_report.py
 
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_constants.py
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_clock.py
