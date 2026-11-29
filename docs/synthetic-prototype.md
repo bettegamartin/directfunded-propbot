@@ -621,7 +621,7 @@ The seven rules, the 8-tick stop, the contract identity, the eight-day roll, and
 | `research_cell.py` | 467 | `ffb0f0e34b5504d386ef0db412af2c868aca21d22d75fa099edeceb0f2b8ec09` |
 | `research_entry.py` | 546 | `58de2e6ed082c43a9349bf262475b4ab68ce9a6e3afe93a7cf73e52232c45a23` |
 
-The lengths and hashes are also in `qc_research/MANIFEST.md`. This run did not execute the project inside QuantConnect. Nothing here is a profitable candidate or a reason to buy an account.
+The lengths and hashes are also in `qc_research/MANIFEST.md`. The source pin is `27196075145fde758e43a78ab1c40449ece7058d`. The entry point is https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/research_entry.py and the cell text is https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/research_cell.py. Copy the reviewed source into the project. Do not download a file and execute it. This run did not execute the project inside QuantConnect. Nothing here is a profitable candidate or a reason to buy an account.
 
 Acceptance after this pass: 165 synthetic tests and 29 checker tests.
 

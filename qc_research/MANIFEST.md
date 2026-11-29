@@ -20,6 +20,18 @@ Official notes used for this layout: [Research Engine](https://www.quantconnect.
 | `research_cell.py` | 467 | 467 | `ffb0f0e34b5504d386ef0db412af2c868aca21d22d75fa099edeceb0f2b8ec09` |
 | `research_entry.py` | 546 | 546 | `58de2e6ed082c43a9349bf262475b4ab68ce9a6e3afe93a7cf73e52232c45a23` |
 
+Pinned source, commit `27196075145fde758e43a78ab1c40449ece7058d`. These addresses are for reading the text. Do not download a file and execute it.
+
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_constants.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_clock.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_history.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_session.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_hypotheses.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_diagnose.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_report.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/research_entry.py
+- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/research_cell.py
+
 The notebook cell is the `CELL` text in `research_cell.py`. Do not add that file to the project. Transport is the source text itself, reviewed before it runs. Do not download and execute a string.
 
 Leave `AUTHORIZE_DEVELOPMENT` false. That run prints the invented fixture and does not construct QuantBook. Set it true only for December 1, 2025 through May 31, 2026. The exclusive end is June 1, 2026 00:00 America/New_York. June through November are not requested. Leave `COMPARE_MNQ` false until the MES coverage line says `status=complete`.
