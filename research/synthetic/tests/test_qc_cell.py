@@ -95,6 +95,12 @@ class QuantBook:
         _log("chain " + when.date().isoformat())
         if os.environ.get("QC_EMPTY_CHAIN") == "1":
             return []
+        if os.environ.get("QC_BAD_DAY") == "1":
+            return [Symbol("MES18U26", datetime(2026, 9, 17))]
+        if os.environ.get("QC_LEAN") == "1":
+            if "NASDAQ" in str(symbol.value):
+                return [Symbol("MNQ18U26", datetime(2026, 9, 18))]
+            return [Symbol("MES18U26", datetime(2026, 9, 18))]
         if "NASDAQ" in str(symbol.value):
             return [
                 Symbol("MNQH26", datetime(2026, 3, 20)),
@@ -126,6 +132,8 @@ class QuantBook:
         )
         if os.environ.get("QC_EMPTY") == "1":
             return []
+        if os.environ.get("QC_LEAN") == "1":
+            return _lean_day(start, end)
         if os.environ.get("QC_FRAME") == "1":
             class Frame:
                 empty = False
@@ -140,6 +148,28 @@ class QuantBook:
         bar.open = bar.high = bar.low = bar.close = 5000.0
         bar.is_fill_forward = False
         return [bar]
+
+def _lean_day(start, end):
+    from datetime import timedelta
+    class Bar:
+        pass
+    bars = []
+    day = start.date()
+    while day < end.date():
+        if day.weekday() < 5:
+            cursor = datetime(day.year, day.month, day.day, 9, 31)
+            stop = datetime(day.year, day.month, day.day, 17, 0)
+            while cursor <= stop:
+                bar = Bar()
+                bar.end_time = cursor
+                bar.open = bar.high = bar.low = bar.close = 5000.0
+                bar.bid = type("Q", (), {"close": 4999.75})()
+                bar.ask = type("Q", (), {"close": 5000.25})()
+                bar.is_fill_forward = False
+                bars.append(bar)
+                cursor += timedelta(minutes=1)
+        day += timedelta(days=1)
+    return bars
 
 class _History:
     def __init__(self, book):
@@ -485,6 +515,123 @@ class CellTests(unittest.TestCase):
         self.assertEqual(bridged["round_trips"], 0)
         self.assertEqual(adjacent["round_trips"], 1)
 
+    def test_day_qualified_smoke_keeps_five_cash_sessions(self) -> None:
+        source = CELL.read_text()
+        self.assertIn("AUTHORIZE_FREE_HISTORY = False", source)
+        self.assertIn("COMPARE_MNQ = False", source)
+        self.assertIn('REQUEST_MODE = "smoke"', source)
+        text, output = self._authorized(False, True, full=False, lean=True)
+        self.assertIn("history_requested=True", output)
+        self.assertIn("request_mode=smoke", output)
+        self.assertIn("MES18U26:2026-09-18", output)
+        self.assertIn("MNQ18U26:2026-09-18", output)
+        self.assertIn("trade_rows=2250", output)
+        self.assertIn("quote_rows=2250", output)
+        self.assertEqual(output.count("kept_sessions=5"), 2)
+        self.assertEqual(output.count("filtered_contract=0"), 2)
+        self.assertEqual(output.count("symbol=MES"), 5)
+        self.assertEqual(output.count("symbol=MNQ"), 5)
+        self.assertEqual(output.count("rule=trend-break"), 2)
+        self.assertEqual(output.count("rule=late-m30"), 2)
+        self.assertEqual(output.count("rule=orb-hold"), 2)
+        self.assertIn("expected=5 kept=5 missing=0", output)
+        self.assertIn("fail_closed=False", output)
+        self.assertNotIn("2026-09-01T", text)
+        histories = [line for line in text.splitlines() if line.startswith("history ")]
+        self.assertEqual(len(histories), 2)
+        for line in histories:
+            self.assertIn("18U26", line)
+            self.assertLessEqual(line.split()[3][:10], "2026-08-22")
+
+    def test_a_wrong_expiry_day_is_refused_before_history(self) -> None:
+        text, output = self._authorized(False, False, full=False, bad_day=True)
+        self.assertIn("expiry_mismatch", output)
+        self.assertNotIn("history ", text)
+        self.assertIn("fail_closed=True", output)
+
+    def test_canonical_identity_shares_the_actual_expiry(self) -> None:
+        parsed, reason = self.ns["parse_contract"]("MES18U26", "MES")
+        compact, _ignored = self.ns["parse_contract"]("MESU26", "MES")
+        long_year, _year_reason = self.ns["parse_contract"]("MES18U2026", "MES")
+        self.assertIsNone(reason)
+        self.assertEqual(parsed["canonical"], "MESU26")
+        self.assertEqual(parsed["day"], 18)
+        self.assertEqual(compact["day"], None)
+        self.assertEqual(compact["canonical"], parsed["canonical"])
+        self.assertEqual(long_year["canonical"], "MESU26")
+        self.assertEqual(self.ns["parse_contract"]("MES1U26", "MES")[0], None)
+        self.assertEqual(self.ns["parse_contract"]("MES018U26", "MES")[0], None)
+        self.assertEqual(self.ns["parse_contract"]("MNQ18U26", "MES")[1], "wrong_root")
+        listings = (
+            {"canonical": "MESM26", "raw": "MES18M26", "expiry": date(2026, 6, 18), "root": "MES"},
+            {"canonical": "MESU26", "raw": "MES18U26", "expiry": date(2026, 9, 18), "root": "MES"},
+        )
+        june10 = date(2026, 6, 10)
+        june11 = date(2026, 6, 11)
+        self.assertEqual((listings[0]["expiry"] - june10).days, 8)
+        self.assertEqual((date(2026, 6, 19) - june11).days, 8)
+        spec = self.ns["SPECS"]["MES"]
+        kept_june, _rejected = self.ns["prepare_sessions"](
+            _until(june10, "MES18M26", 17, 0), spec, listings
+        )
+        self.assertEqual(len(kept_june[june10]), 390)
+        self.assertEqual(kept_june[june10][0]["contract"], "MESM26")
+        self.assertEqual(kept_june[june10][0]["raw_symbol"], "MES18M26")
+        dropped, rejected = self.ns["prepare_sessions"](
+            _until(june11, "MES18M26", 17, 0), spec, listings
+        )
+        self.assertEqual(dropped, {})
+        self.assertEqual(rejected, [])
+        rolled, _roll_rejected = self.ns["prepare_sessions"](
+            _until(june11, "MES18U26", 17, 0), spec, listings
+        )
+        self.assertIn(june11, rolled)
+        self.assertEqual(rolled[june11][0]["contract"], "MESU26")
+        august = date(2026, 8, 17)
+        u26 = ({"canonical": "MESU26", "raw": "MES18U26", "expiry": date(2026, 9, 18), "root": "MES"},)
+        notes = {}
+        kept_wrong, _none = self.ns["prepare_sessions"](
+            _flat_day(august, "MES19U26", 5000.0), spec, u26, notes
+        )
+        self.assertEqual(kept_wrong, {})
+        self.assertEqual(notes["reasons"].get("wrong_day"), 390)
+        clash = list(_flat_day(august, "MES18U26", 5000.0))
+        clash.append(dict(clash[0], close=5001.0, conflict=True))
+        conflict_notes = {}
+        conflict_kept, conflict_rejected = self.ns["prepare_sessions"](clash, spec, u26, conflict_notes)
+        self.assertEqual(conflict_kept, {})
+        self.assertTrue(any(item.endswith(":conflict") for item in conflict_rejected))
+        short = _until(august, "MES18U26", 15, 59)
+        short_notes = {}
+        short_kept, short_rejected = self.ns["prepare_sessions"](short, spec, u26, short_notes)
+        self.assertEqual(short_kept, {})
+        self.assertTrue(any(item.endswith(":incomplete") for item in short_rejected))
+        self.assertEqual(short_notes["reasons"].get("incomplete"), 1)
+        day_one = _flat_day(august, "MES18U26", 5000.0)
+        day_two = _flat_day(date(2026, 8, 18), "MES18U26", 5100.0)
+        qualified, _qualified_rejected = self.ns["prepare_sessions"](day_one + day_two, spec, u26)
+        compact_minutes = _flat_day(august, "MESU26", 5000.0) + _flat_day(date(2026, 8, 18), "MESU26", 5100.0)
+        compact_kept, _compact_rejected = self.ns["prepare_sessions"](compact_minutes, spec, u26)
+        rule = self.ns["LateMicro"]("late-m30")
+        dates = tuple(sorted(qualified))
+        from research.synthetic.minute_account import shadow
+
+        self.assertEqual(qualified[august][0]["contract"], compact_kept[august][0]["contract"])
+        qualified_walk = self.ns["walk"](qualified, dates, rule, spec, 1)
+        compact_walk = self.ns["walk"](compact_kept, dates, rule, spec, 1)
+        self.assertEqual(qualified_walk["round_trips"], compact_walk["round_trips"])
+        self.assertAlmostEqual(shadow(qualified, dates, rule, spec)["net_usd"], qualified_walk["net_usd"])
+        rolled_days = self.ns["prepare_sessions"](
+            _flat_day(june10, "MES18M26", 5000.0) + _flat_day(june11, "MES18U26", 5100.0),
+            spec,
+            listings,
+        )[0]
+        rolled_dates = (june10, june11)
+        split = self.ns["walk"](rolled_days, rolled_dates, rule, spec, 1)
+        apart = self.ns["walk"]({june11: rolled_days[june11]}, (june11,), rule, spec, 1)
+        first = self.ns["walk"]({june10: rolled_days[june10]}, (june10,), rule, spec, 1)
+        self.assertAlmostEqual(split["gross_usd"], first["gross_usd"] + apart["gross_usd"])
+
     def test_expansion_plan_does_not_treat_commodities_as_equities(self) -> None:
         from research.synthetic.expansion_plan import EXPLORATORY_COMBINATIONS, plan
 
@@ -498,7 +645,15 @@ class CellTests(unittest.TestCase):
         self.assertNotEqual(locked["symbols"]["MGC"]["session"], locked["symbols"]["MES"]["session"])
         self.assertIn("not requested", locked["note"].lower() + locked["holdout"])
 
-    def _authorized(self, empty: bool, compare: bool, full: bool = True, empty_chain: bool = False) -> tuple[str, str]:
+    def _authorized(
+        self,
+        empty: bool,
+        compare: bool,
+        full: bool = True,
+        empty_chain: bool = False,
+        lean: bool = False,
+        bad_day: bool = False,
+    ) -> tuple[str, str]:
         blank = _blank()
         log = blank / "calls.txt"
         log.write_text("")
@@ -517,6 +672,10 @@ class CellTests(unittest.TestCase):
             env["QC_EMPTY"] = "1"
         if empty_chain:
             env["QC_EMPTY_CHAIN"] = "1"
+        if lean:
+            env["QC_LEAN"] = "1"
+        if bad_day:
+            env["QC_BAD_DAY"] = "1"
         proc = _run(cell, env)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         return log.read_text(), proc.stdout

@@ -119,6 +119,8 @@ def main():
     )
     for item in report["preflight"]:
         print(_format_preflight(item))
+    for item in report.get("gates", []):
+        print(item)
     for item in report["coverage"]:
         print(item)
     for row in report["rows"]:
@@ -136,6 +138,7 @@ def run(authorize):
             tickers.append(COMPARISON_SYMBOL)
         rows = []
         preflight = []
+        gates = []
         history_requests = 0
         chain_requests = 0
         quote_requests = 0
@@ -146,14 +149,17 @@ def run(authorize):
             chain_requests += fetched["chain_requests"]
             quote_requests += fetched["quote_requests"]
             preflight.append(fetched["preflight"])
-            by_ticker[ticker] = fetched["minutes"]
-            rows.extend(score_symbol(
+            by_ticker[ticker] = fetched
+            scored, gate = score_symbol(
                 ticker,
                 fetched["minutes"],
                 source="history",
                 failures=fetched["failures"],
                 request_mode=REQUEST_MODE,
-            ))
+                listings=fetched["listings"],
+            )
+            rows.extend(scored)
+            gates.append(gate)
         return {
             "history_requested": True,
             "history_requests": history_requests,
@@ -161,12 +167,16 @@ def run(authorize):
             "quote_requests": quote_requests,
             "request_mode": REQUEST_MODE,
             "preflight": preflight,
-            "coverage": [coverage_line(ticker, by_ticker[ticker], REQUEST_MODE) for ticker in tickers],
+            "gates": gates,
+            "coverage": [
+                coverage_line(ticker, by_ticker[ticker]["minutes"], REQUEST_MODE, by_ticker[ticker]["listings"])
+                for ticker in tickers
+            ],
             "rows": rows,
             "note": _note(),
         }
     minutes = synthetic_minutes()
-    rows = score_symbol(SYMBOL, minutes, source="synthetic", failures=0, request_mode="synthetic")
+    rows, gate = score_symbol(SYMBOL, minutes, source="synthetic", failures=0, request_mode="synthetic")
     return {
         "history_requested": False,
         "history_requests": 0,
@@ -174,6 +184,7 @@ def run(authorize):
         "quote_requests": 0,
         "request_mode": "synthetic",
         "preflight": [_empty_preflight(minutes, "synthetic")],
+        "gates": [gate],
         "coverage": [coverage_line(SYMBOL, minutes, "synthetic")],
         "rows": rows,
         "note": _note(),
@@ -215,6 +226,8 @@ def fetch_free_history(ticker):
     start, end = _active_window()
     holdout = _date(HOLDOUT_START)
     minutes = []
+    listings = []
+    seen_listings = set()
     history_requests = 0
     quote_requests = 0
     chain_requests = 0
@@ -252,7 +265,22 @@ def fetch_free_history(ticker):
             raise RuntimeError("refusing a history request that touches the holdout")
         symbol = _symbol_of(front)
         identity = _code(getattr(symbol, "value", symbol))
-        contracts.append(identity + ":" + (expiry.isoformat() if expiry else "unknown"))
+        parsed, parse_reason = parse_contract(identity, SPECS[ticker]["root"])
+        if expiry is None or parsed is None or not _matches_expiry(parsed, expiry):
+            failures += 1
+            print("refusing {0}: {1}. No paid fallback.".format(identity, parse_reason or "expiry_mismatch"))
+            cursor = span_end + timedelta(days=1)
+            continue
+        contracts.append(identity + ":" + expiry.isoformat())
+        key = (parsed["canonical"], expiry.isoformat())
+        if key not in seen_listings:
+            listings.append({
+                "canonical": parsed["canonical"],
+                "raw": identity,
+                "expiry": expiry,
+                "root": parsed["root"],
+            })
+            seen_listings.add(key)
         qb.add_future_contract(symbol, fill_forward=False)
         payload = _typed_history(qb, names.get("TradeBar"), symbol, request_start, request_end, names["Resolution"].MINUTE)
         history_requests += 1
@@ -294,6 +322,7 @@ def fetch_free_history(ticker):
         "quote_requests": quote_requests,
         "chain_requests": chain_requests,
         "failures": failures,
+        "listings": listings,
         "preflight": _preflight(
             contracts, trade_rows, quote_rows, duplicate_rows, missing_trade_rows,
             kinds, timezones, spreads, REQUEST_MODE,
@@ -790,9 +819,10 @@ def _active_window():
     return start, end
 
 
-def score_symbol(ticker, minutes, source, failures, request_mode):
+def score_symbol(ticker, minutes, source, failures, request_mode, listings=None):
     spec = SPECS[ticker]
-    kept, rejected = prepare_sessions(minutes, spec)
+    notes = {}
+    kept, rejected = prepare_sessions(minutes, spec, listings, notes)
     leaked = [day for day in kept if (day.year, day.month) >= (2026, 9)]
     if leaked:
         for day in leaked:
@@ -846,7 +876,20 @@ def score_symbol(ticker, minutes, source, failures, request_mode):
                 "data_status": status,
                 "fail_closed": status in {"empty", "all_rejected", "request_failed", "holdout_leak", "partial"},
             })
-    return rows
+    reason_text = ",".join(
+        "{0}:{1}".format(name, count) for name, count in sorted(notes["reasons"].items())
+    ) or "none"
+    gate = (
+        "session_gate symbol={0} filtered_contract={1} reasons={2} kept_sessions={3} "
+        "raw_symbols={4}"
+    ).format(
+        ticker,
+        notes["filtered_contract"],
+        reason_text,
+        len(kept),
+        ",".join(item["raw"] + ":" + item["expiry"].isoformat() for item in (listings or [])) or "none",
+    )
+    return rows, gate
 
 
 def _expected_days(request_mode):
@@ -867,7 +910,7 @@ def _expected_days(request_mode):
     return found
 
 
-def coverage_line(ticker, minutes, request_mode):
+def coverage_line(ticker, minutes, request_mode, listings=None):
     """Say whether 2026-08-31 was actually present. Do not call the window complete."""
 
     from datetime import date
@@ -875,7 +918,7 @@ def coverage_line(ticker, minutes, request_mode):
     if request_mode == "synthetic":
         return "coverage symbol={0} aug31=not_applicable window=synthetic".format(ticker)
     spec = SPECS[ticker]
-    kept, rejected = prepare_sessions(minutes, spec)
+    kept, rejected = prepare_sessions(minutes, spec, listings)
     expected = _expected_days(request_mode) or []
     missing = [day for day in expected if day not in kept]
     aug31 = date(2026, 8, 31)
@@ -910,9 +953,19 @@ def _status(dates, rejected, failures, trips, partial):
     return "traded"
 
 
-def prepare_sessions(minutes, spec):
-    """Keep a cash session only when every expected minute is present once."""
+def prepare_sessions(minutes, spec, listings=None, notes=None):
+    """Keep a cash session only when every expected minute is present once.
 
+    A day-qualified symbol such as MES18U26 is the same contract as MESU26
+    only when its month, year, and day agree with the expiry that selected
+    it. Without that expiry, only the compact code from the session calendar
+    is accepted. A wrong root, month, year, day, or roll is counted and dropped.
+    """
+
+    if notes is None:
+        notes = {}
+    notes["filtered_contract"] = 0
+    notes["reasons"] = {}
     grouped = {}
     for bar in minutes:
         local = as_new_york(bar["end"])
@@ -921,24 +974,31 @@ def prepare_sessions(minutes, spec):
             continue
         if not in_rth(local, session):
             continue
-        if _code(bar["contract"]) != contract_for(session, spec["root"]):
+        accepted, reason = _accept_bar(bar, session, spec["root"], listings)
+        if accepted is None:
+            notes["filtered_contract"] += 1
+            notes["reasons"][reason] = notes["reasons"].get(reason, 0) + 1
             continue
-        grouped.setdefault(session, []).append(bar)
+        grouped.setdefault(session, []).append(accepted)
     kept = {}
     rejected = []
     for session, bars in sorted(grouped.items()):
         ordered = sorted(bars, key=lambda item: as_new_york(item["end"]))
         ends = [as_new_york(item["end"]).replace(second=0, microsecond=0) for item in ordered]
         if any(bar.get("conflict") for bar in ordered):
+            _count(notes, "conflict")
             rejected.append(session.isoformat() + ":conflict")
             continue
         if len(ends) != len(set(ends)):
+            _count(notes, "duplicate")
             rejected.append(session.isoformat() + ":duplicate")
             continue
         if any(not _valid_price(item, spec["tick"]) for item in ordered):
+            _count(notes, "ohlc")
             rejected.append(session.isoformat() + ":ohlc")
             continue
         if ends != expected_ends(session):
+            _count(notes, "incomplete")
             rejected.append(session.isoformat() + ":incomplete")
             continue
         kept[session] = tuple(ordered)
@@ -1429,6 +1489,127 @@ def expected_ends(session):
         found.append(cursor)
         cursor += timedelta(minutes=1)
     return found
+
+
+def _count(notes, reason):
+    notes["reasons"][reason] = notes["reasons"].get(reason, 0) + 1
+
+
+def parse_contract(text, root):
+    """Read a compact or day-qualified future code. Anything else is unknown.
+
+    MESU26 and MES18U26 are both month U of 2026. The day, when present, is
+    exactly two digits. The year is exactly two digits or exactly four.
+    The month letter for these index contracts is H, M, U, or Z.
+    """
+
+    raw = _code(text)
+    if not raw.startswith(root):
+        if _known_root(raw) is not None:
+            return None, "wrong_root"
+        return None, "unknown"
+    rest = raw[len(root):]
+    if not rest:
+        return None, "unknown"
+    index = 0
+    day = None
+    if rest[0].isdigit():
+        if len(rest) < 2 or not rest[1].isdigit():
+            return None, "unknown"
+        day = int(rest[:2])
+        if day < 1 or day > 31:
+            return None, "unknown"
+        index = 2
+    if index >= len(rest) or rest[index] not in "HMUZ":
+        return None, "unknown"
+    month = rest[index]
+    year_text = rest[index + 1:]
+    if len(year_text) == 2 and year_text.isdigit():
+        year = 2000 + int(year_text)
+    elif len(year_text) == 4 and year_text.isdigit() and 2000 <= int(year_text) <= 2099:
+        year = int(year_text)
+    else:
+        return None, "unknown"
+    return {
+        "root": root,
+        "month": month,
+        "month_number": {"H": 3, "M": 6, "U": 9, "Z": 12}[month],
+        "year": year,
+        "day": day,
+        "canonical": "{0}{1}{2:02d}".format(root, month, year % 100),
+        "raw": raw,
+    }, None
+
+
+def _known_root(text):
+    raw = _code(text)
+    for root in ("MES", "MNQ", "M2K", "MYM", "MGC", "MCL"):
+        if raw.startswith(root):
+            return root
+    return None
+
+
+def _matches_expiry(parsed, expiry):
+    if parsed["month_number"] != expiry.month or parsed["year"] != expiry.year:
+        return False
+    if parsed["day"] is not None and parsed["day"] != expiry.day:
+        return False
+    return True
+
+
+def _active_listing(session, root, listings):
+    eligible = [
+        item for item in listings
+        if item["root"] == root and (item["expiry"] - session).days >= 8
+    ]
+    if not eligible:
+        return None
+    return min(eligible, key=lambda item: item["expiry"])
+
+
+def _accept_bar(bar, session, root, listings):
+    parsed, reason = parse_contract(bar.get("contract", ""), root)
+    if parsed is None:
+        return None, reason
+    if listings is None:
+        if parsed["day"] is not None:
+            return None, "unknown"
+        expected, _ignored = parse_contract(contract_for(session, root), root)
+        if parsed["canonical"] != expected["canonical"]:
+            return None, _calendar_reason(parsed, expected)
+        stamped = dict(bar)
+        stamped["raw_symbol"] = bar["contract"]
+        stamped["contract"] = parsed["canonical"]
+        return stamped, None
+    listing = _active_listing(session, root, listings)
+    if listing is None:
+        return None, "wrong_roll"
+    if parsed["canonical"] != listing["canonical"]:
+        return None, _listing_reason(parsed, listing)
+    if not _matches_expiry(parsed, listing["expiry"]):
+        return None, "wrong_day"
+    stamped = dict(bar)
+    stamped["raw_symbol"] = bar["contract"]
+    stamped["contract"] = parsed["canonical"]
+    stamped["expiry"] = listing["expiry"].isoformat()
+    return stamped, None
+
+
+def _calendar_reason(parsed, expected):
+    if parsed["month"] != expected["month"]:
+        return "wrong_month"
+    if parsed["year"] != expected["year"]:
+        return "wrong_year"
+    return "wrong_roll"
+
+
+def _listing_reason(parsed, listing):
+    month = {"H": 3, "M": 6, "U": 9, "Z": 12}[parsed["month"]]
+    if month != listing["expiry"].month:
+        return "wrong_month"
+    if parsed["year"] != listing["expiry"].year:
+        return "wrong_year"
+    return "wrong_roll"
 
 
 def contract_for(session, root):

@@ -538,4 +538,20 @@ python3 -m unittest research.synthetic.tests.test_candidate_gate
 python3 -m research.synthetic accept
 ```
 
+## Eighteenth iteration
+
+The owner's smoke selected `MES18U26` and `MNQ18U26`, expiry 2026-09-18, and returned 2250 trade rows and 2250 quote rows for each symbol. The session gate compared that value with `MESU26` and `MNQU26`, so all five dates were dropped before a strategy ran. The same gate also rebuilt expiries from third Fridays, which disagrees with a holiday-adjusted expiry such as June 18, 2026.
+
+History selection and session assembly now share the expiry on the symbol. `MES18U26` and `MESU26` are the same contract only when the month, year, and any day agree with that expiry. The stored session id is the compact code. The raw symbol and expiry stay on the diagnostics. A wrong root, month, year, day, or roll is counted and dropped. A one-digit day, a three-digit day, and a three-digit year are unknown. The eight-day roll is unchanged: June 10, 2026 is still the June 18 contract, and June 11 is the next contract. A missing weekday still does not supply the prior close.
+
+The file flags are unchanged: `AUTHORIZE_FREE_HISTORY` is false, `COMPARE_MNQ` is false, and `REQUEST_MODE` is `smoke`. An authorized smoke of August 17–21, 2026 should keep 390 cash minutes on each of five days, for both MES and MNQ, and print six strategy rows. The futures session's 16:01–17:00 bars are not traded. Monday, August 31, 2026 stays unconfirmed. Full mode still ends at September 1, 2026 00:00 New York, exclusive. No September through November history is requested.
+
+Acceptance after this pass: 146 synthetic tests and 29 checker tests. The invented late-m30 smoke is still 5.00 dollars gross and 1.50 net. That is a hand fixture, not a market result. No hypothesis is a profitable candidate.
+
+```bash
+python3 research/synthetic/templates/qc_free_research.py
+python3 -m unittest research.synthetic.tests.test_qc_cell research.synthetic.tests.test_candidate_gate
+python3 -m research.synthetic accept
+```
+
 
