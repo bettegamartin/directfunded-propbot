@@ -229,13 +229,16 @@ def _coverage_text(symbol, coverage):
     shown = ",".join(day.isoformat() for day in coverage["missing"][:8]) or "none"
     extra_days = ",".join(day.isoformat() for day in coverage["extras"][:4]) or "none"
     outside = ",".join(day.isoformat() for day in coverage["outside"][:4]) or "none"
+    ignored = coverage.get("ignored_closed", [])
+    ignored_dates = ",".join(day.isoformat() for day in ignored[:8]) or "none"
     reasons = ",".join(
         "{0}:{1}".format(name, count) for name, count in sorted(coverage["reasons"].items())
     ) or "none"
     return (
         "coverage symbol={0} status={1} expected={2} kept={3} missing={4} "
         "missing_dates={5} more={6} extras={7} extra_dates={8} outside={9} "
-        "outside_dates={10} rejected={11} reasons={12}"
+        "outside_dates={10} rejected={11} reasons={12} "
+        "ignored_closed={13} ignored_closed_dates={14} ignored_closed_minutes={15}"
     ).format(
         symbol,
         coverage["status"],
@@ -250,6 +253,9 @@ def _coverage_text(symbol, coverage):
         outside,
         len(coverage["rejected"]),
         reasons,
+        len(ignored),
+        ignored_dates,
+        coverage.get("ignored_closed_minutes", 0),
     )
 
 

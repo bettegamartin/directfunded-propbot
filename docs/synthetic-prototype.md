@@ -631,4 +631,34 @@ python3 -m unittest research.synthetic.tests.test_qc_project
 python3 -m research.synthetic accept
 ```
 
+## Twenty-second iteration
+
+`prepare_sessions` already skips a `CLOSED` date before it builds a cash session. `assess_coverage` was still treating every raw New York date outside the 124-day calendar as unexpected, so a print on a known closure inside December 1, 2025 through May 31, 2026 failed a complete kept set. Those in-window closures are now counted as `ignored_closed` and left out of the eligibility test. They are not sessions. The calendar stays 124 days. `CLOSED`, `EARLY_CLOSE`, the ordinals, the fills, the costs, and the seven rules are unchanged.
+
+A closure outside that window still fails, including June 19 and July 3. A weekend fails. A kept session on a closure fails. A missing day, a rejection, and a request failure still fail, and those rows still print `expected_sessions=124`. MNQ is still requested only after the MES coverage status is `complete`. The default fixture still requests no history and still matches the Phase 20 runner. The other six project modules keep the Phase 21 bytes from `27196075145fde758e43a78ab1c40449ece7058d`.
+
+On a phone or desktop browser, replace only `qc_diagnose.py` and `qc_report.py` in the Research project. Leave the other six files as they are. Stop the research node from the Resources tab after the replace so the project reloads. Leave both flags false and run the cell. That run is still the invented fixture.
+
+| File | Characters | Bytes | SHA256 |
+| --- | ---: | ---: | --- |
+| `qc_clock.py` | 7044 | 7044 | `f12f68935bcbffe8097db0e67938003268837128cda3a377bdf4b05c030a760c` |
+| `qc_constants.py` | 2266 | 2266 | `9414ea5dc50bfc7942f3d54ce1f51ed3dcb0e51fb3f8a985bb1e18b7a3e64364` |
+| `qc_diagnose.py` | 15424 | 15424 | `a187256f0be1d26db2beae8c6625ba64f77a6e34353bb6218f8669ff0f0a2002` |
+| `qc_history.py` | 21146 | 21146 | `2490a3ece0f06069d20ed99b443d6fdc981cd017470dd7059c6077fe5bac8a13` |
+| `qc_hypotheses.py` | 7446 | 7446 | `e3431ea195aa8b006b34a0e26e8d087e14ab0923041cc248fa537ae7849b58b5` |
+| `qc_report.py` | 18836 | 18836 | `72d70a0fbdf292e0958fbc3d64f2346e64dfb44c03aaf0ae18f608bb917a026e` |
+| `qc_session.py` | 22154 | 22154 | `ccded7fc494d033242663d8528f0efeb8bb8fad9e410385ab76d9985815e25da` |
+| `research_entry.py` | 546 | 546 | `58de2e6ed082c43a9349bf262475b4ab68ce9a6e3afe93a7cf73e52232c45a23` |
+
+The coverage line prints `ignored_closed`, the dates, and `ignored_closed_minutes`. QuantConnect's cloud was not used. Nothing here is a profitable candidate or a reason to buy an account.
+
+Acceptance after this pass: 167 synthetic tests and 29 checker tests.
+
+```bash
+PYTHONPATH=qc_research python3 -c "import research_entry; research_entry.main()"
+python3 -m unittest research.synthetic.tests.test_qc_project
+python3 -m research.synthetic accept
+```
+
+
 

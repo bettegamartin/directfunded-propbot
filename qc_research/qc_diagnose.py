@@ -33,15 +33,34 @@ def development_calendar():
 
 
 def assess_coverage(kept, rejected, minutes):
-    """Complete means the kept set is exactly the development calendar."""
+    """Complete means the kept set is exactly the development calendar.
+
+    A raw print whose New York date is a CLOSED day inside December 1, 2025
+    through May 31, 2026 is counted and then ignored for eligibility. It does
+    not become a session. A CLOSED day outside that window, a weekend, or any
+    other date stays outside and the slice stays partial.
+    """
 
     expected = development_calendar()
     expected_set = set(expected)
     kept_set = set(kept)
-    minute_days = set()
+    window_start = date(2025, 12, 1)
+    window_end = date(2026, 5, 31)
+    minute_counts = {}
     for bar in minutes:
-        minute_days.add(as_new_york(bar["end"]).date())
-    outside = sorted(day for day in minute_days if day not in expected_set)
+        day = as_new_york(bar["end"]).date()
+        minute_counts[day] = minute_counts.get(day, 0) + 1
+    ignored_closed = []
+    ignored_closed_minutes = 0
+    outside = []
+    for day in sorted(minute_counts):
+        if day in expected_set:
+            continue
+        if window_start <= day <= window_end and day in CLOSED:
+            ignored_closed.append(day)
+            ignored_closed_minutes += minute_counts[day]
+            continue
+        outside.append(day)
     missing = sorted(expected_set - kept_set)
     extras = sorted(kept_set - expected_set)
     reasons = {}
@@ -63,6 +82,8 @@ def assess_coverage(kept, rejected, minutes):
         "missing": missing,
         "extras": extras,
         "outside": outside,
+        "ignored_closed": ignored_closed,
+        "ignored_closed_minutes": ignored_closed_minutes,
         "rejected": list(rejected),
         "reasons": reasons,
         "status": "complete" if complete else "partial",

@@ -7,7 +7,7 @@ import hashlib
 import subprocess
 import sys
 import unittest
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 QC = Path(__file__).resolve().parents[3] / "qc_research"
@@ -15,7 +15,7 @@ if str(QC) not in sys.path:
     sys.path.insert(0, str(QC))
 
 from qc_clock import _minute, _zone, contract_for
-from qc_constants import SPECS
+from qc_constants import CLOSED, SPECS
 from qc_diagnose import (
     assert_development_bounds,
     assess_coverage,
@@ -26,7 +26,16 @@ from qc_diagnose import (
     snapshot_window,
 )
 from qc_hypotheses import make_rules
-from qc_report import FROZEN_RULES, HYPOTHESES, _rules, _walk_matches, fixture_minutes, run
+from qc_report import (
+    FROZEN_RULES,
+    HYPOTHESES,
+    _coverage_text,
+    _rules,
+    _score_kept,
+    _walk_matches,
+    fixture_minutes,
+    run,
+)
 from qc_session import LateMicro, prepare_sessions, walk
 import qc_history
 import qc_report
@@ -322,6 +331,138 @@ class ReadableProjectTests(unittest.TestCase):
             other = self.nb["walk"](prepared, (prior, early), rule, SPECS["MES"], 1, index_of=early_index)
             self.assertEqual(mine["max_drawdown_usd"], other["max_drawdown_usd"])
             self.assertEqual(mine["net_usd"], other["net_usd"])
+
+    def test_in_window_closed_raw_dates_do_not_fail_a_complete_calendar(self) -> None:
+        calendar = development_calendar()
+        self.assertEqual(len(calendar), 124)
+        zone = _zone()
+        kept = {day: () for day in calendar}
+        closed_inside = (
+            date(2025, 12, 25),
+            date(2026, 1, 1),
+            date(2026, 1, 19),
+            date(2026, 2, 16),
+            date(2026, 4, 3),
+            date(2026, 5, 25),
+        )
+        for day in closed_inside:
+            self.assertIn(day, CLOSED)
+            self.assertNotIn(day, calendar)
+        raw = []
+        for day in closed_inside:
+            raw.append({"end": datetime(day.year, day.month, day.day, 10, 0, tzinfo=zone)})
+            raw.append({"end": datetime(day.year, day.month, day.day, 10, 1, tzinfo=zone)})
+        raw.append({"end": datetime(2026, 1, 19, 18, 0, tzinfo=timezone.utc)})
+        covered = assess_coverage(kept, [], raw)
+        self.assertEqual(covered["status"], "complete")
+        self.assertEqual(covered["expected_count"], 124)
+        self.assertEqual(covered["outside"], [])
+        self.assertEqual(covered["extras"], [])
+        self.assertEqual(covered["missing"], [])
+        self.assertEqual(covered["ignored_closed"], list(closed_inside))
+        self.assertEqual(covered["ignored_closed_minutes"], 13)
+        self.assertIn(date(2026, 1, 19), covered["ignored_closed"])
+        self.assertIn(date(2026, 2, 16), covered["ignored_closed"])
+        self.assertIn(date(2026, 5, 25), covered["ignored_closed"])
+        text = _coverage_text("MES", covered)
+        self.assertIn("status=complete", text)
+        self.assertIn("expected=124", text)
+        self.assertIn("ignored_closed=6", text)
+        self.assertIn("ignored_closed_minutes=13", text)
+        self.assertIn("2026-01-19", text)
+        self.assertIn("2026-02-16", text)
+        self.assertIn("2026-05-25", text)
+
+        clean_minutes = fixture_minutes()
+        dirty_minutes = list(clean_minutes) + raw
+        clean_kept, clean_rejected = prepare_sessions(clean_minutes, SPECS["MES"])
+        dirty_kept, dirty_rejected = prepare_sessions(dirty_minutes, SPECS["MES"])
+        self.assertEqual(clean_rejected, [])
+        self.assertEqual(dirty_rejected, [])
+        self.assertEqual(set(clean_kept), set(dirty_kept))
+        for day in closed_inside:
+            self.assertNotIn(day, dirty_kept)
+        dates = tuple(sorted(clean_kept))
+        for rule in _rules():
+            clean = diagnose(clean_kept, dates, rule, SPECS["MES"], 1)
+            dirty = diagnose(dirty_kept, dates, rule, SPECS["MES"], 1)
+            for field in FIELDS:
+                self.assertEqual(clean[field], dirty[field], rule.name + " " + field)
+
+        june = assess_coverage(kept, [], raw + [
+            {"end": datetime(2026, 6, 19, 10, 0, tzinfo=zone)},
+        ])
+        self.assertEqual(june["status"], "partial")
+        self.assertIn(date(2026, 6, 19), june["outside"])
+        self.assertNotIn(date(2026, 6, 19), june["ignored_closed"])
+        self.assertEqual(june["expected_count"], 124)
+        weekend = assess_coverage(kept, [], raw + [
+            {"end": datetime(2026, 1, 17, 10, 0, tzinfo=zone)},
+        ])
+        self.assertEqual(weekend["status"], "partial")
+        self.assertIn(date(2026, 1, 17), weekend["outside"])
+        self.assertEqual(date(2026, 1, 17).weekday(), 5)
+        extra_kept = dict(kept)
+        extra_kept[date(2026, 1, 19)] = raw[:1]
+        extra = assess_coverage(extra_kept, [], raw)
+        self.assertEqual(extra["status"], "partial")
+        self.assertIn(date(2026, 1, 19), extra["extras"])
+        missing_day = calendar[10]
+        dropped = {day: () for day in calendar if day != missing_day}
+        missing = assess_coverage(dropped, [], raw)
+        self.assertEqual(missing["status"], "partial")
+        self.assertEqual(missing["missing"], [missing_day])
+        self.assertEqual(missing["expected_count"], 124)
+        rejected = assess_coverage(kept, ["2026-01-02:conflict"], raw)
+        self.assertEqual(rejected["status"], "partial")
+        refused = _score_kept(
+            "MES", {}, (), "history", "partial",
+            june["expected_count"], june["index_of"], june,
+        )
+        self.assertEqual(len(refused), 7)
+        for row in refused:
+            self.assertEqual(row["expected_sessions"], 124)
+            self.assertFalse(row["scored"])
+            self.assertFalse(row["selected"])
+        self.assertIn("ignored_closed=6", _coverage_text("MES", june))
+        self.assertIn("outside=1", _coverage_text("MES", june))
+        self.assertIn("2026-06-19", _coverage_text("MES", june))
+
+    def test_failed_closed_coverage_still_blocks_mnq(self) -> None:
+        calls = []
+        zone = _zone()
+
+        def fake_fetch(ticker):
+            calls.append(ticker)
+            return {
+                "history_requests": 1,
+                "failures": 0,
+                "minutes": [{"end": datetime(2026, 6, 19, 10, 0, tzinfo=zone)}],
+                "listings": [],
+            }
+
+        def fake_prepare(minutes, spec, listings=None):
+            del minutes, spec, listings
+            return {day: () for day in development_calendar()}, []
+
+        original_fetch = qc_report.fetch_free_history
+        original_prepare = qc_report.prepare_sessions
+        qc_report.fetch_free_history = fake_fetch
+        qc_report.prepare_sessions = fake_prepare
+        try:
+            report = run(True, compare=True)
+        finally:
+            qc_report.fetch_free_history = original_fetch
+            qc_report.prepare_sessions = original_prepare
+        self.assertEqual(calls, ["MES"])
+        self.assertEqual(qc_history.REQUEST_MODE, "smoke")
+        self.assertTrue(report["coverage_lines"])
+        self.assertIn("status=partial", report["coverage_lines"][0])
+        self.assertIn("ignored_closed=0", report["coverage_lines"][0])
+        self.assertIn("2026-06-19", report["coverage_lines"][0])
+        self.assertTrue(all(row["expected_sessions"] == 124 for row in report["rows"]))
+        self.assertTrue(all(row["scored"] is False for row in report["rows"]))
+        self.assertNotIn("MNQ", "".join(report["coverage_lines"]))
 
     def test_window_lock_restores_the_smoke_bounds(self) -> None:
         assert_development_bounds(date(2025, 12, 1), date(2026, 5, 31))

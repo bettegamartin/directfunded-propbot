@@ -12,15 +12,15 @@ Official notes used for this layout: [Research Engine](https://www.quantconnect.
 | --- | ---: | ---: | --- |
 | `qc_clock.py` | 7044 | 7044 | `f12f68935bcbffe8097db0e67938003268837128cda3a377bdf4b05c030a760c` |
 | `qc_constants.py` | 2266 | 2266 | `9414ea5dc50bfc7942f3d54ce1f51ed3dcb0e51fb3f8a985bb1e18b7a3e64364` |
-| `qc_diagnose.py` | 14613 | 14613 | `29379a7fe149c4a50be8e58a223c8e579deb5de8b71c3a8e1131d63a4593cd1a` |
+| `qc_diagnose.py` | 15424 | 15424 | `a187256f0be1d26db2beae8c6625ba64f77a6e34353bb6218f8669ff0f0a2002` |
 | `qc_history.py` | 21146 | 21146 | `2490a3ece0f06069d20ed99b443d6fdc981cd017470dd7059c6077fe5bac8a13` |
 | `qc_hypotheses.py` | 7446 | 7446 | `e3431ea195aa8b006b34a0e26e8d087e14ab0923041cc248fa537ae7849b58b5` |
-| `qc_report.py` | 18527 | 18527 | `2eb07eae230c015ca23be918bafdbd5844c0139c047b073638f90305cc31adf2` |
+| `qc_report.py` | 18836 | 18836 | `72d70a0fbdf292e0958fbc3d64f2346e64dfb44c03aaf0ae18f608bb917a026e` |
 | `qc_session.py` | 22154 | 22154 | `ccded7fc494d033242663d8528f0efeb8bb8fad9e410385ab76d9985815e25da` |
 | `research_cell.py` | 467 | 467 | `ffb0f0e34b5504d386ef0db412af2c868aca21d22d75fa099edeceb0f2b8ec09` |
 | `research_entry.py` | 546 | 546 | `58de2e6ed082c43a9349bf262475b4ab68ce9a6e3afe93a7cf73e52232c45a23` |
 
-Pinned source, commit `27196075145fde758e43a78ab1c40449ece7058d`. These addresses are for reading the text. Do not download a file and execute it.
+Phase 21 source pin, commit `27196075145fde758e43a78ab1c40449ece7058d`. Phase 22 changes `qc_diagnose.py` and `qc_report.py` only. The other project files keep those bytes. These addresses are for reading the text. Do not download a file and execute it.
 
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_constants.py
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_clock.py
