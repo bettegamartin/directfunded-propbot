@@ -525,10 +525,16 @@ python3 -m unittest research.synthetic.tests.test_qc_cell
 python3 -m research.synthetic accept
 ```
 
+## Seventeenth iteration
+
+The notebook at `33757635dc497688ff057ca0008b07fa22bf1d67` is unchanged. `research/synthetic/candidate_gate.py` refuses an empty or partial slice instead of calling it zero trades. December through May is development. June through August is validation. September through November are refused. A fixture or a smoke is not market evidence. MES trend-break is the only confirmatory name. The uncertainty interval resamples sessions in blocks.
+
+`research/synthetic/minute_account.py` repeats the pinned minute fill order on fictional prices. The unconstrained shadow matches that notebook. A floor crossed by the minute's adverse extreme stays failed when the close recovers. A pending entry that does not fit the cushion is refused. A withdrawal uses the existing payout rule and is labeled a hypothetical fixture, not provider eligibility.
+
+Acceptance after this pass: 143 synthetic tests and 29 checker tests. The pinned notebook was not edited. No hypothesis is a profitable candidate.
 
 ```bash
-python3 research/synthetic/templates/qc_free_research.py
-python3 -m unittest research.synthetic.tests.test_qc_cell
+python3 -m unittest research.synthetic.tests.test_candidate_gate
 python3 -m research.synthetic accept
 ```
 
