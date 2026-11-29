@@ -471,4 +471,20 @@ The template reads that local synthetic file only. It does not call QuantConnect
 
 Acceptance after this run: 112 synthetic tests and 29 checker tests. The pilot file is dollars and is not a schema report. No hypothesis is a profitable candidate. The next evidence is a real session file, not another invented price.
 
+## Twelfth iteration
+
+No market file was requested. `AUTHORIZE_FREE_HISTORY` defaults to false. The paste-ready cell is `research/synthetic/templates/qc_free_research.py`. A phone or desktop browser is enough: free organization, Research, one cell, run it with the flag left false. It prints aggregates from invented minutes. Setting the flag true is the owner's later choice, inside their own Research session, and this run does not do that.
+
+MES, not MNQ. The frozen half-hour hypothesis is an equity-session result, and MES is the micro contract on the S&P 500. Tick size 0.25 and 1.25 dollars per tick are the contract terms. Commission of 0.50 dollars per side is provisional. The roll is the front quarterly expiry that is still eight days away. That date is known before the session, and the price jump is not a trade.
+
+A minute bar is four prices, not six prints. If the open has already crossed the stop, the fill is the open. If only the low or the high crosses it, the fill is that printed extreme, not the stop price in between. A missing minute drops the session. Nothing is filled forward. Twelve months split into six, three, and three. The last three stay out of the score until `release_holdout` is set, and the decision name stays `trend-break`. `late-m30` and `orb-hold` are comparisons. No payout model is applied. No minute bars are exported.
+
+If the free minute history is not on the account, do not scrape a tape. The lawful fallback is the same notebook on a later Research session the user starts, still with no broker and no order.
+
+```bash
+python3 -m research.synthetic.templates.qc_free_research
+python3 -m unittest research.synthetic.tests.test_minute_book
+python3 -m research.synthetic accept
+```
+
 
