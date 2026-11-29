@@ -13,6 +13,19 @@ from research.synthetic.report import build_outputs
 
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = ROOT / "research" / "synthetic"
+# Readable Research modules live beside this package. The synthetic tree may
+# import them. It still may not import a loader, a compressor, or the network.
+PROJECT = {
+    "qc_clock",
+    "qc_constants",
+    "qc_diagnose",
+    "qc_history",
+    "qc_hypotheses",
+    "qc_report",
+    "qc_session",
+    "research_cell",
+    "research_entry",
+}
 STDLIB = {
     "__future__",
     "argparse",
@@ -148,7 +161,7 @@ class ReportTests(unittest.TestCase):
                 else:
                     continue
                 for name in names:
-                    self.assertIn(name, STDLIB | {"research"}, path.name)
+                    self.assertIn(name, STDLIB | {"research"} | PROJECT, path.name)
 
     def test_new_seed_ranges_do_not_reuse_the_baseline_chrono_seed(self) -> None:
         from research.synthetic.spec import (

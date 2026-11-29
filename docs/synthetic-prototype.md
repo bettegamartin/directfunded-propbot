@@ -599,4 +599,36 @@ python3 -m unittest research.synthetic.tests.test_develop research.synthetic.tes
 python3 -m research.synthetic accept
 ```
 
+## Twenty-first iteration
+
+The compact cell remains the Phase 20 artifact. The Research workflow that replaces it is the ordinary project in `qc_research/`. Each module is source text with a normal import. None of them calls `exec`, `eval`, `compile`, or `__import__`. None of them decompresses or fetches code. `AlgorithmImports` is imported only inside `fetch_free_history`'s helper, and only when a history request runs. Importing the project prints nothing and does not construct `QuantBook`.
+
+QuantConnect's Research Engine documents `from helpers import add` for a project file. The free organization file limit on the project-files page is 32 KB per file and 25 files. These nine modules are each under 25,000 characters. The notebook cell is four lines. After a file edit, stop the research node from the Resources tab so the project reloads.
+
+Create a new Research project. Leave Project 1 alone. Add these files to the project root under the same names: `qc_constants.py`, `qc_clock.py`, `qc_history.py`, `qc_session.py`, `qc_hypotheses.py`, `qc_diagnose.py`, `qc_report.py`, and `research_entry.py`. Do not add `research_cell.py`. Paste its `CELL` into one notebook cell and read the files before running. Leave `AUTHORIZE_DEVELOPMENT` and `COMPARE_MNQ` false. That run prints the invented fixture, `calendar=124`, and `history_requested=False`. Set `AUTHORIZE_DEVELOPMENT` true only for December 1, 2025 through May 31, 2026. The exclusive end is June 1, 2026 00:00 America/New_York. June through November are not requested. `COMPARE_MNQ` stays false until the MES coverage line says `status=complete`.
+
+The seven rules, the 8-tick stop, the contract identity, the eight-day roll, and the evidence screen are the Phase 20 definitions. The default fixture matches that runner line for line. Stops, rolls, a missing weekday, and the December 24 early close match the Phase 18 walker. A partial calendar stays unscored and still prints `expected_sessions=124`. Every row has `selected=False`.
+
+| File | Characters | SHA256 |
+| --- | ---: | --- |
+| `qc_clock.py` | 7044 | `f12f68935bcbffe8097db0e67938003268837128cda3a377bdf4b05c030a760c` |
+| `qc_constants.py` | 2266 | `9414ea5dc50bfc7942f3d54ce1f51ed3dcb0e51fb3f8a985bb1e18b7a3e64364` |
+| `qc_diagnose.py` | 14613 | `29379a7fe149c4a50be8e58a223c8e579deb5de8b71c3a8e1131d63a4593cd1a` |
+| `qc_history.py` | 21146 | `2490a3ece0f06069d20ed99b443d6fdc981cd017470dd7059c6077fe5bac8a13` |
+| `qc_hypotheses.py` | 7446 | `e3431ea195aa8b006b34a0e26e8d087e14ab0923041cc248fa537ae7849b58b5` |
+| `qc_report.py` | 18527 | `2eb07eae230c015ca23be918bafdbd5844c0139c047b073638f90305cc31adf2` |
+| `qc_session.py` | 22154 | `ccded7fc494d033242663d8528f0efeb8bb8fad9e410385ab76d9985815e25da` |
+| `research_cell.py` | 467 | `ffb0f0e34b5504d386ef0db412af2c868aca21d22d75fa099edeceb0f2b8ec09` |
+| `research_entry.py` | 546 | `58de2e6ed082c43a9349bf262475b4ab68ce9a6e3afe93a7cf73e52232c45a23` |
+
+The lengths and hashes are also in `qc_research/MANIFEST.md`. This run did not execute the project inside QuantConnect. Nothing here is a profitable candidate or a reason to buy an account.
+
+Acceptance after this pass: 165 synthetic tests and 29 checker tests.
+
+```bash
+PYTHONPATH=qc_research python3 -c "import research_entry; research_entry.main()"
+python3 -m unittest research.synthetic.tests.test_qc_project
+python3 -m research.synthetic accept
+```
+
 
