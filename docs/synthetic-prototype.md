@@ -583,4 +583,20 @@ python3 -m unittest research.synthetic.tests.test_develop research.synthetic.tes
 python3 -m research.synthetic accept
 ```
 
+## Twentieth iteration
+
+The Phase 18 notebook and the Phase 19 runner commit stay where they are. The development cell that Mia pastes is now `research/synthetic/templates/qc_develop_compact.py`. It is 34,788 characters. The uncompressed package is 99,298 bytes, sha256 `605829b11c1665cb122f951a0cbc767306993d38a7c7f109c800971d4a766ccf`. Inside it, the Phase 18 source still hashes to `1e7bceff491ec28854f18cfca0ac55526874c6d3c8f1eacf0761f627199c602e`. The inspectable source is `research/synthetic/templates/qc_develop.py`, 40,460 characters.
+
+A development run is complete only when the kept sessions are exactly the 124 cash weekdays from December 1, 2025 through May 29, 2026. That list uses the Phase 18 holiday calendar. A missing day, a missing month, a date before December, a date in June through August, or a date in September through November is partial. Partial rows stay unscored, and they still print the expected count of 124. The session ordinal is the place in that calendar, so a missing weekday does not become the prior close. Frozen-rule dollars match the Phase 18 walker on a stop, a contract roll, a skipped weekday, and the December 24 early close. A mismatch is not scored.
+
+The evidence lines are computed. Each rule prints the checks it fails. `selected=False` on every row, and `qualified_trading_candidates=0`. The four names and the frozen three are unchanged. Monthly lines include the aggregate net. Direction and exit nets are aggregates. No session price is printed.
+
+Acceptance after this pass: 155 synthetic tests and 29 checker tests.
+
+```bash
+python3 research/synthetic/templates/qc_develop_compact.py
+python3 -m unittest research.synthetic.tests.test_develop research.synthetic.tests.test_candidate_gate
+python3 -m research.synthetic accept
+```
+
 

@@ -119,12 +119,36 @@ class GateTests(unittest.TestCase):
         self.assertIn("not an independent check", " ".join(leaked["reasons"]))
         odd = evaluate(_record(net_usd=float("nan")))
         self.assertEqual(odd["status"], "not_scored")
-        from research.synthetic.candidate_gate import RUNNER
+        from research.synthetic.candidate_gate import (
+            COMPACT,
+            PHASE19_COMMIT,
+            PHASE19_SHA256,
+            PHASE20_SHA256,
+            RUNNER,
+        )
         runner = source_identity(RUNNER)
         self.assertEqual(runner["bound"], "true")
-        self.assertEqual(runner["name"], "phase19-runner")
+        self.assertEqual(runner["name"], "phase20-runner")
+        self.assertEqual(runner["sha256"], PHASE20_SHA256)
         self.assertNotEqual(runner["commit"], PHASE18_COMMIT)
+        self.assertNotEqual(runner["commit"], PHASE19_COMMIT)
         self.assertNotEqual(runner["sha256"], PHASE18_SHA256)
+        self.assertNotEqual(runner["sha256"], PHASE19_SHA256)
+        compact = source_identity(COMPACT)
+        self.assertEqual(compact["name"], "phase20-compact")
+        self.assertEqual(compact["bound"], "true")
+        stale_runner = evaluate(_record(source_identity={
+            "commit": PHASE19_COMMIT,
+            "sha256": PHASE20_SHA256,
+            "bound": "true",
+        }))
+        self.assertEqual(stale_runner["status"], "not_scored")
+        historical = evaluate(_record(source_identity={
+            "commit": PHASE19_COMMIT,
+            "sha256": PHASE19_SHA256,
+            "bound": "true",
+        }))
+        self.assertEqual(historical["status"], "not_market_evidence")
 
     def test_block_interval_moves_in_blocks(self) -> None:
         interval = block_interval([1.0, 1.0, 1.0, 1.0], draws=20)
