@@ -5,6 +5,15 @@
 # 2025-12-01 through 2026-08-31. September through November are not requested.
 # COMPARE_MNQ stays false until the MES pass is finished. Do not paste minute
 # bars back into the repository. The printed lines are counts, not prices.
+# If the chain is empty, which is what FuturesListings.listed_contracts did on
+# the free account, the documented constructor is
+# SymbolRepresentation.parse_future_symbol("MESZ25"). Symbol.create_future
+# is Symbol.create_future(ticker, Market.CME, expiry). This file does not
+# invent that expiry: June 19, 2026 is a Friday and a holiday, so a third
+# Friday is not assumed. The contract identity is the month code.
+# A last stamp of 2026-08-28 17:00 does not include Monday 2026-08-31.
+# 17:00 is the futures day-session break in the QuantConnect hours model
+# (09:30-17:00), not the 16:00 cash close. Coverage is not complete.
 # This file was not executed inside QuantConnect. cloud_runtime_verified is false.
 #
 # Clock: the official history tables stamp the row at the bar close
@@ -36,6 +45,9 @@ INSPECT_MONTHS = (
     (2026, 5),
 )
 CHECK_MONTHS = ((2026, 6), (2026, 7), (2026, 8))
+# Month codes the free account already found for the index micros.
+# Not a continuous adjusted series and not an invented expiration date.
+FROZEN_INDEX_CODES = ("Z25", "H26", "M26", "U26")
 
 # Frozen signal constants. They are the phase 9 / phase 8 thresholds, not a
 # fee estimated from MES dollars.
@@ -107,6 +119,8 @@ def main():
     )
     for item in report["preflight"]:
         print(_format_preflight(item))
+    for item in report["coverage"]:
+        print(item)
     for row in report["rows"]:
         print(_format_row(row))
     print(report["note"])
@@ -125,12 +139,14 @@ def run(authorize):
         history_requests = 0
         chain_requests = 0
         quote_requests = 0
+        by_ticker = {}
         for ticker in tickers:
             fetched = fetch_free_history(ticker)
             history_requests += fetched["history_requests"]
             chain_requests += fetched["chain_requests"]
             quote_requests += fetched["quote_requests"]
             preflight.append(fetched["preflight"])
+            by_ticker[ticker] = fetched["minutes"]
             rows.extend(score_symbol(
                 ticker,
                 fetched["minutes"],
@@ -145,6 +161,7 @@ def run(authorize):
             "quote_requests": quote_requests,
             "request_mode": REQUEST_MODE,
             "preflight": preflight,
+            "coverage": [coverage_line(ticker, by_ticker[ticker], REQUEST_MODE) for ticker in tickers],
             "rows": rows,
             "note": _note(),
         }
@@ -157,6 +174,7 @@ def run(authorize):
         "quote_requests": 0,
         "request_mode": "synthetic",
         "preflight": [_empty_preflight(minutes, "synthetic")],
+        "coverage": [coverage_line(SYMBOL, minutes, "synthetic")],
         "rows": rows,
         "note": _note(),
     }
@@ -171,7 +189,9 @@ def _note():
         "extreme. That is not a live working order. Empty history is not a no-trade result. "
         "The signal thresholds are the frozen tick counts, not a fit to these dollars. "
         "A quoted half-spread replaces the one-tick slip on that fill and is not added to it. "
-        "The fixed-cost net is unchanged. No minute bar is exported."
+        "The fixed-cost net is unchanged. No minute bar is exported. "
+        "An empty chain uses the month code, not a guessed expiration. "
+        "Monday 2026-08-31 is unconfirmed."
     )
 
 
@@ -211,6 +231,8 @@ def fetch_free_history(ticker):
     while cursor <= end:
         chain_requests += 1
         listed = _chain(qb, root, _midnight(cursor))
+        if not listed:
+            listed = _direct_symbols(names, SPECS[ticker]["root"])
         front = _front_contract(listed, cursor)
         if front is None:
             cursor = cursor + timedelta(days=1)
@@ -288,6 +310,9 @@ def _qc():
             "TimeZones": TimeZones,
             "TradeBar": TradeBar,
             "QuoteBar": QuoteBar,
+            "Symbol": Symbol,
+            "Market": Market,
+            "SymbolRepresentation": SymbolRepresentation,
         }
     except NameError:
         loaded = __import__("AlgorithmImports")
@@ -298,16 +323,66 @@ def _qc():
             "TimeZones": loaded.TimeZones,
             "TradeBar": getattr(loaded, "TradeBar", None),
             "QuoteBar": getattr(loaded, "QuoteBar", None),
+            "Symbol": getattr(loaded, "Symbol", None),
+            "Market": getattr(loaded, "Market", None),
+            "SymbolRepresentation": getattr(loaded, "SymbolRepresentation", None),
         }
 
 
 def _chain(qb, root, as_of):
-    provider = getattr(qb, "future_chain_provider", None)
-    if provider is not None and hasattr(provider, "get_future_contract_list"):
-        return list(provider.get_future_contract_list(root.symbol, as_of))
-    if hasattr(qb, "set_start_date"):
-        qb.set_start_date(as_of.year, as_of.month, as_of.day)
-    return list(qb.future_chain(root.symbol))
+    try:
+        provider = getattr(qb, "future_chain_provider", None)
+        if provider is not None and hasattr(provider, "get_future_contract_list"):
+            return list(provider.get_future_contract_list(root.symbol, as_of))
+        if hasattr(qb, "set_start_date"):
+            qb.set_start_date(as_of.year, as_of.month, as_of.day)
+        return list(qb.future_chain(root.symbol))
+    except Exception:
+        return []
+
+
+def _direct_symbols(names, root):
+    """Build MESZ25-style symbols when the chain is empty.
+
+    SymbolRepresentation.parse_future_symbol is the documented constructor
+    and does not take an expiration date. Symbol.create_future(ticker,
+    Market.CME, expiry) is only used when that expiry is already known.
+    A missing expiry is not replaced with a third Friday.
+    """
+
+    built = []
+    parser = names.get("SymbolRepresentation")
+    for code in FROZEN_INDEX_CODES:
+        ticker = root + code
+        symbol = None
+        if parser is not None and hasattr(parser, "parse_future_symbol"):
+            try:
+                symbol = parser.parse_future_symbol(ticker)
+            except Exception:
+                symbol = None
+        if symbol is None:
+            symbol = _create_future_symbol(names, ticker, None)
+        if symbol is not None:
+            built.append(symbol)
+    return built
+
+
+def _create_future_symbol(names, ticker, expiry):
+    """Symbol.create_future(ticker, Market.CME, expiry). expiry is not invented."""
+
+    if expiry is None:
+        return None
+    symbol_type = names.get("Symbol")
+    market = names.get("Market")
+    if symbol_type is None or market is None or not hasattr(symbol_type, "create_future"):
+        return None
+    venue = getattr(market, "CME", None)
+    if venue is None:
+        return None
+    from datetime import datetime
+
+    moment = datetime(expiry.year, expiry.month, expiry.day)
+    return symbol_type.create_future(ticker, venue, moment)
 
 
 def _typed_history(qb, trade_bar, symbol, start, end, resolution):
@@ -490,6 +565,16 @@ def _store_trade(seen, rows, contract, end, trade, bid, ask, info):
             info["trade_rows"] += 1
             return
         info["duplicate_rows"] += 1
+        same = (
+            current.get("open"),
+            current.get("high"),
+            current.get("low"),
+            current.get("close"),
+        ) == trade
+        if not same:
+            current["conflict"] = True
+            info["conflicts"] = info.get("conflicts", 0) + 1
+            return
         if current.get("bid") is None and bid is not None:
             current["bid"] = bid
             current["ask"] = ask
@@ -497,6 +582,7 @@ def _store_trade(seen, rows, contract, end, trade, bid, ask, info):
     minute = _minute(contract, local, trade[0], trade[1], trade[2], trade[3])
     minute["bid"] = bid
     minute["ask"] = ask
+    minute["conflict"] = False
     seen[key] = minute
     rows.append(minute)
     info["trade_rows"] += 1
@@ -721,6 +807,7 @@ def score_symbol(ticker, minutes, source, failures, request_mode):
             ("inspect", tuple(day for day in sorted(kept) if (day.year, day.month) in INSPECT_MONTHS)),
             ("check", tuple(day for day in sorted(kept) if (day.year, day.month) in CHECK_MONTHS)),
         ]
+    index_of = None if expected is None else {day: index for index, day in enumerate(expected)}
     rules = (
         TrendBreak(PRIMARY),
         LateMicro("late-m30"),
@@ -729,9 +816,9 @@ def score_symbol(ticker, minutes, source, failures, request_mode):
     rows = []
     for segment, dates in segments:
         for rule in rules:
-            base = walk(kept, dates, rule, spec, 1)
-            stressed = walk(kept, dates, rule, spec, 2)
-            quoted = walk(kept, dates, rule, spec, 1, quote=True)
+            base = walk(kept, dates, rule, spec, 1, index_of=index_of)
+            stressed = walk(kept, dates, rule, spec, 2, index_of=index_of)
+            quoted = walk(kept, dates, rule, spec, 1, quote=True, index_of=index_of)
             status = _status(dates, rejected, failures, base["round_trips"], partial)
             rows.append({
                 "source": source,
@@ -780,6 +867,33 @@ def _expected_days(request_mode):
     return found
 
 
+def coverage_line(ticker, minutes, request_mode):
+    """Say whether 2026-08-31 was actually present. Do not call the window complete."""
+
+    from datetime import date
+
+    if request_mode == "synthetic":
+        return "coverage symbol={0} aug31=not_applicable window=synthetic".format(ticker)
+    spec = SPECS[ticker]
+    kept, rejected = prepare_sessions(minutes, spec)
+    expected = _expected_days(request_mode) or []
+    missing = [day for day in expected if day not in kept]
+    aug31 = date(2026, 8, 31)
+    if request_mode != "full":
+        state = "outside_this_request"
+    elif aug31 in kept:
+        state = "present"
+    else:
+        state = "unconfirmed"
+    shown = ",".join(day.isoformat() for day in missing[:8]) or "none"
+    extra = max(len(missing) - 8, 0)
+    return (
+        "coverage symbol={0} expected={1} kept={2} missing={3} missing_dates={4} "
+        "more={5} rejected={6} aug31={7} "
+        "aug31_note=2026-08-28_17:00_is_Friday_futures_break_not_Monday_cash_close"
+    ).format(ticker, len(expected), len(kept), len(missing), shown, extra, len(rejected), state)
+
+
 def _status(dates, rejected, failures, trips, partial):
     if failures and not dates:
         return "request_failed"
@@ -815,6 +929,9 @@ def prepare_sessions(minutes, spec):
     for session, bars in sorted(grouped.items()):
         ordered = sorted(bars, key=lambda item: as_new_york(item["end"]))
         ends = [as_new_york(item["end"]).replace(second=0, microsecond=0) for item in ordered]
+        if any(bar.get("conflict") for bar in ordered):
+            rejected.append(session.isoformat() + ":conflict")
+            continue
         if len(ends) != len(set(ends)):
             rejected.append(session.isoformat() + ":duplicate")
             continue
@@ -828,13 +945,16 @@ def prepare_sessions(minutes, spec):
     return kept, rejected
 
 
-def walk(kept, dates, rule, spec, multiple, quote=False):
+def walk(kept, dates, rule, spec, multiple, quote=False, index_of=None):
     """Fill the frozen target on the next minute open. A flat target exits.
 
     A new contract flattens at the previous contract's last close and drops
     the prior bars. The new open is not a profit or a loss. quote=True
     replaces the fixed one-tick slip with half the prior minute's bid/ask
     spread when that quote exists. It does not add the two costs.
+    index_of maps a session to its place among expected weekdays. A missing
+    weekday is a hole, so the next session does not use the older close as
+    its prior close. A weekend is not a hole.
     """
 
     history = []
@@ -855,6 +975,7 @@ def walk(kept, dates, rule, spec, multiple, quote=False):
     previous = None
     quote_fills = 0
     quote_fallbacks = 0
+    next_ordinal = 0
     tick = spec["tick"]
     tick_dollars = spec["tick_dollars"]
 
@@ -888,8 +1009,12 @@ def walk(kept, dates, rule, spec, multiple, quote=False):
             pending = 0
             history = []
             bars_open = 0
-            ordinal = 0
             contract = this_contract
+        if index_of is not None:
+            session_ordinal = index_of[session]
+        else:
+            session_ordinal = next_ordinal
+            next_ordinal += 1
         last_close = minutes[-1]["close"]
         windows = [minutes[index:index + 30] for index in range(0, len(minutes), 30)]
         start_net = gross - costs
@@ -924,7 +1049,7 @@ def walk(kept, dates, rule, spec, multiple, quote=False):
                 else:
                     bars_open += 1
             previous = window[-1]
-            history.append(_decision(window, ordinal, index, tick))
+            history.append(_decision(window, session_ordinal, index, tick))
             if index == len(windows) - 1:
                 if position:
                     gross += _pnl(position, entry, window[-1]["close"], tick, tick_dollars)
@@ -937,7 +1062,6 @@ def walk(kept, dates, rule, spec, multiple, quote=False):
                 continue
             view = View({SYN: position}, {SYN: bars_open})
             pending = int(rule.targets({SYN: tuple(history)}, view).get(SYN, 0))
-        ordinal += 1
         session_nets.append((gross - costs) - start_net)
     low, high = _interval(session_nets)
     weeks = (len(dates) / 5.0) if dates else 0.0

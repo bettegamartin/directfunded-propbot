@@ -41,10 +41,41 @@ class TimeZones:
 class TradeBar:
     pass
 
+class QuoteBar:
+    pass
+
+class SymbolRepresentation:
+    @staticmethod
+    def parse_future_symbol(ticker, year=None):
+        _log("parse " + ticker)
+        code = ticker[-3:]
+        expiry = {
+            "Z25": datetime(2025, 12, 19),
+            "H26": datetime(2026, 3, 20),
+            "M26": datetime(2026, 6, 18),
+            "U26": datetime(2026, 9, 18),
+        }[code]
+        return Symbol(ticker, expiry)
+
+class Market:
+    CME = "CME"
+
+class SymbolType:
+    @staticmethod
+    def create_future(ticker, market, expiry):
+        _log("create_future " + ticker + " " + str(market) + " " + expiry.date().isoformat())
+        return Symbol(ticker, expiry)
+
+
 class Symbol:
     def __init__(self, value, expiry):
         self.value = value
         self.id = type("I", (), {"date": expiry})()
+
+    @staticmethod
+    def create_future(ticker, market, expiry):
+        _log("create_future " + ticker + " " + str(market) + " " + expiry.date().isoformat())
+        return Symbol(ticker, expiry)
 
 class QuantBook:
     def __init__(self):
@@ -62,6 +93,8 @@ class QuantBook:
 
     def get_future_contract_list(self, symbol, when):
         _log("chain " + when.date().isoformat())
+        if os.environ.get("QC_EMPTY_CHAIN") == "1":
+            return []
         if "NASDAQ" in str(symbol.value):
             return [
                 Symbol("MNQH26", datetime(2026, 3, 20)),
@@ -416,7 +449,56 @@ class CellTests(unittest.TestCase):
             self.assertGreaterEqual(start[:10], "2026-08-17")
             self.assertLessEqual(end[:10], "2026-08-22")
 
-    def _authorized(self, empty: bool, compare: bool, full: bool = True) -> tuple[str, str]:
+    def test_empty_chain_uses_the_month_code_not_a_guessed_expiry(self) -> None:
+        self.assertIsNone(self.ns["_create_future_symbol"]({}, "MESM26", None))
+        text, output = self._authorized(False, False, full=False, empty_chain=True)
+        self.assertIn("parse MESZ25", text)
+        self.assertIn("parse MESU26", text)
+        self.assertNotIn("create_future", text)
+        self.assertIn("add_contract MESU26", text)
+        self.assertNotIn("2026-09-01T", text)
+        self.assertIn("aug31=outside_this_request", output)
+
+    def test_conflicting_bars_are_not_kept(self) -> None:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        end = datetime(2024, 1, 16, 9, 31, tzinfo=ZoneInfo("America/New_York"))
+        first = self.ns["_minute"]("MESH24", end, 5000.0, 5000.25, 4999.75, 5000.0)
+        second = self.ns["_minute"]("MESH24", end, 5000.0, 5000.25, 4999.75, 5001.0)
+        rows, info = self.ns["read_history"]([_bar_from(first), _bar_from(second)], "MESH24")
+        self.assertGreaterEqual(info.get("conflicts", 0), 1)
+        kept, rejected = self.ns["prepare_sessions"](rows, self.ns["SPECS"]["MES"])
+        self.assertEqual(kept, {})
+        self.assertTrue(any(item.endswith(":conflict") for item in rejected))
+
+    def test_a_missing_weekday_is_not_the_prior_close(self) -> None:
+        minutes = self.ns["synthetic_minutes"]()
+        groups = {}
+        for bar in minutes:
+            groups.setdefault(bar["end"].date(), []).append(bar)
+        dates = tuple(sorted(groups))
+        spec = self.ns["SPECS"]["MES"]
+        rule = self.ns["LateMicro"]("late-m30")
+        bridged = self.ns["walk"](groups, dates, rule, spec, 1, index_of={dates[0]: 0, dates[1]: 2})
+        adjacent = self.ns["walk"](groups, dates, rule, spec, 1)
+        self.assertEqual(bridged["round_trips"], 0)
+        self.assertEqual(adjacent["round_trips"], 1)
+
+    def test_expansion_plan_does_not_treat_commodities_as_equities(self) -> None:
+        from research.synthetic.expansion_plan import EXPLORATORY_COMBINATIONS, plan
+
+        locked = plan()
+        self.assertEqual(locked["primary"], ("MES", "trend-break"))
+        self.assertEqual(locked["combinations"], 18)
+        self.assertEqual(EXPLORATORY_COMBINATIONS, 18)
+        self.assertEqual(locked["symbols"]["MYM"]["market"], "CBOT")
+        self.assertEqual(locked["symbols"]["MGC"]["market"], "COMEX")
+        self.assertEqual(locked["symbols"]["MCL"]["market"], "NYMEX")
+        self.assertNotEqual(locked["symbols"]["MGC"]["session"], locked["symbols"]["MES"]["session"])
+        self.assertIn("not requested", locked["note"].lower() + locked["holdout"])
+
+    def _authorized(self, empty: bool, compare: bool, full: bool = True, empty_chain: bool = False) -> tuple[str, str]:
         blank = _blank()
         log = blank / "calls.txt"
         log.write_text("")
@@ -433,9 +515,25 @@ class CellTests(unittest.TestCase):
         env["QC_CALL_LOG"] = str(log)
         if empty:
             env["QC_EMPTY"] = "1"
+        if empty_chain:
+            env["QC_EMPTY_CHAIN"] = "1"
         proc = _run(cell, env)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         return log.read_text(), proc.stdout
+
+
+def _bar_from(minute):
+    class Bar:
+        pass
+
+    bar = Bar()
+    bar.end_time = minute["end"]
+    bar.open = minute["open"]
+    bar.high = minute["high"]
+    bar.low = minute["low"]
+    bar.close = minute["close"]
+    bar.is_fill_forward = False
+    return bar
 
 
 def _typed_bar(moment: datetime):

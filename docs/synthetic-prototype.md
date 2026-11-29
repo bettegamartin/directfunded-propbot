@@ -511,6 +511,21 @@ REQUEST_MODE stays "smoke", which asks only for 2026-08-17 through 2026-08-21. "
 
 Acceptance after this repair: 130 synthetic tests and 29 checker tests. The default cell requested no history. The invented late-m30 fixed-cost smoke is still 5.00 dollars gross and 1.50 net. No hypothesis is a profitable candidate. QuantConnect was not called from this run.
 
+## Sixteenth iteration
+
+The free account's contract list was empty, and direct symbol construction worked. When the chain is empty, the cell now calls the documented `SymbolRepresentation.parse_future_symbol("MESZ25")` for the four index codes already found: Z25, H26, M26, and U26. `Symbol.create_future(ticker, Market.CME, expiry)` is not given an invented date. June 19, 2026 is a Friday and a holiday, so a third Friday is not assumed. Two bars with the same end and different prices reject the session. A missing weekday is not treated as the prior close.
+
+A last stamp of 2026-08-28 17:00 does not include Monday 2026-08-31. 17:00 is the futures day-session break in the QuantConnect hours model, not the 16:00 cash close. Cash 09:31-16:00 remains the MES and MNQ window. That coverage is not complete. `research/synthetic/expansion_plan.py` locks MES trend-break as the only confirmatory name. The other seventeen of the eighteen symbol-rule pairs stay unread. Gold and crude do not inherit the equity session.
+
+Acceptance after this pass: 134 synthetic tests and 29 checker tests. The default cell still requests no history. Monday 2026-08-31 stays unconfirmed. No hypothesis is a profitable candidate.
+
+```bash
+python3 research/synthetic/templates/qc_free_research.py
+python3 -m unittest research.synthetic.tests.test_qc_cell
+python3 -m research.synthetic accept
+```
+
+
 ```bash
 python3 research/synthetic/templates/qc_free_research.py
 python3 -m unittest research.synthetic.tests.test_qc_cell
