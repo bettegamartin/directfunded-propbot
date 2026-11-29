@@ -489,4 +489,18 @@ python3 -m research.synthetic accept
 
 Acceptance after this run: 118 synthetic tests and 29 checker tests. The research cell requested no history. No hypothesis is a profitable candidate.
 
+## Thirteenth iteration
+
+The previous cell imported this repository and called `history` with a ticker string, so a blank notebook could not run it. The replacement is one file, `research/synthetic/templates/qc_free_research.py`. It has no repository import. With the flag false it prints dollar aggregates from invented minutes and does not construct `QuantBook`. With the flag true it builds `QuantBook`, sets the New York clock, asks for individual MES contracts, subscribes with `fill_forward` false, and requests minute history only from 2025-12-01 through 2026-08-31. September through November 2026 is not requested. Each contract is its own request. An empty result does not switch to a paid resolution. MNQ is configured and is not fetched unless `COMPARE_MNQ` is set after the MES pass. `trend-break` stays the only decision name.
+
+A minute is still four prices. The fill is the open when the open has crossed the stop, otherwise the printed extreme. That is not a live order. The notebook was not run in QuantConnect's cloud.
+
+Acceptance after this repair: 119 synthetic tests and 29 checker tests. The default cell requested no history. No hypothesis is a profitable candidate.
+
+```bash
+python3 research/synthetic/templates/qc_free_research.py
+python3 -m unittest research.synthetic.tests.test_qc_cell
+python3 -m research.synthetic accept
+```
+
 

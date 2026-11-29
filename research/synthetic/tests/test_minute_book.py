@@ -16,29 +16,7 @@ from research.synthetic.minute_book import (
     session_close,
     stop_fill,
 )
-from research.synthetic.templates.qc_free_research import AUTHORIZE_FREE_HISTORY, run_cell
-
-
 class MinuteTests(unittest.TestCase):
-    def test_authorization_defaults_off(self) -> None:
-        self.assertFalse(AUTHORIZE_FREE_HISTORY)
-        book = _FakeBook()
-        report = run_cell(authorize=False, book=book)
-        self.assertEqual(book.calls, [])
-        self.assertFalse(report["history_requested"])
-        self.assertEqual(report["payout"], "not_applied")
-        self.assertEqual(report["bars_exported"], 0)
-        self.assertEqual(report["primary"], "trend-break")
-        self.assertGreater(report["holdout_sessions"], 0)
-        self.assertLess(report["scored_sessions"], 12)
-
-    def test_authorized_fake_book_is_minute_mes_only(self) -> None:
-        book = _FakeBook()
-        report = run_cell(authorize=True, book=book)
-        self.assertEqual(book.calls[0], ("add_future", "MES", "minute"))
-        self.assertEqual(book.calls[1][0], "history")
-        self.assertFalse(report["release_holdout"])
-
     def test_ambiguous_stop_uses_the_printed_extreme(self) -> None:
         self.assertEqual(stop_fill(4999.0, 4997.5, 4999.5, 1, 4998.0), 4997.5)
         self.assertEqual(stop_fill(4990.0, 4989.0, 4991.0, 1, 4998.0), 4990.0)
@@ -71,22 +49,6 @@ class MinuteTests(unittest.TestCase):
         self.assertEqual(hidden["scored_sessions"], 9)
         self.assertEqual(opened["scored_sessions"], 12)
         self.assertNotIn("open", str(hidden["rows"]))
-
-
-class _FakeBook:
-    minute_resolution = "minute"
-
-    def __init__(self) -> None:
-        self.calls = []
-
-    def add_future(self, ticker: str, resolution: str) -> None:
-        self.calls.append(("add_future", ticker, resolution))
-
-    def history(self, symbol: str, resolution: str):
-        self.calls.append(("history", symbol, resolution))
-        from research.synthetic.templates.qc_free_research import synthetic_minutes
-
-        return synthetic_minutes()
 
 
 def _day(session: date) -> tuple[MinuteBar, ...]:
