@@ -450,4 +450,25 @@ python3 -m research.synthetic accept
 
 Acceptance after this run: 106 synthetic tests and 29 checker tests. The path command writes dollars and does not emit a schema report.
 
+## Eleventh iteration
+
+`fine_result` never applied a floor or a payout. The phase 10 account turned the intrabar stop off and still reserved a 16-tick stop that was not an order. Those provider dollars are not the stopped trades. The new ledger walks the same prints, places the stop on the raw entry, and charges slippage in cash. A print through the stop is the fill. A later print in the bar cannot undo a floor touch. A gap closes the old position before a new one is opened. When the floor and the gate do not bind, the ledger's net cents match the fine shadow. Six prints are not a bid and an ask, and they cannot test a 10-second hold. Futureify's cap and second payout stay unknown. This is not provider eligibility.
+
+The paired check uses seeds `95000001`–`95000016`, the first 16 of the phase 10 evaluation, not a new holdout. No rule was changed. On the zero path, invented net dollars are about -160 for `late-m30`, -381 for `orb-hold`, and -215 for `trend-break`. Cash is those amounts minus the 100 fee. The same fills under the Tradeify reading leave cash about -505, -720, and -560. The cushion gate, reserving the stop that is actually placed, changes `orb-hold` on the zero path from about -375 to about -104 of trading pnl and still pays nothing. Futureify closes all 16 no-trade paths for inactivity. No payouts.
+
+`trend-break` on the weak path is about +4.61 on these 16 seeds and about -95 of cash. The 128-path fine result was negative. Sixteen seeds are not a new selection. Nothing here is a profitable candidate.
+
+The frozen shortlist, in `research/synthetic/empirical.py`, is three hypotheses to test on a later tape: `trend-break`, `late-m30`, and `orb-hold` as the comparison. `gap-hold` is only a secondary diagnostic, with the warning that a stop filled off a print is not a clean gap fade. The session window, the roll, and the 50-cent commission are provisional. The free minute year, if later authorized, is six months, then three, then three, and the last three stay unread until one primary name is declared. A negative untouched result, or an interval that covers a loss larger than one round trip, is a no-go for an account. It is not a reason to end the research.
+
+```bash
+python3 -m research.synthetic pilot --output-dir research/synthetic/output/pilot
+python3 -m research.synthetic replay --csv research/synthetic/fixtures/synthetic_prints.fixture
+python3 -m research.synthetic.templates.qc_synthetic_research --csv research/synthetic/fixtures/synthetic_prints.fixture
+python3 -m research.synthetic accept
+```
+
+The template reads that local synthetic file only. It does not call QuantConnect, download a market, or send an order. A later file needs the user's own calendar, tick value, and roll cut, or a login the user starts. This run does not have either.
+
+Acceptance after this run: 112 synthetic tests and 29 checker tests. The pilot file is dollars and is not a schema report. No hypothesis is a profitable candidate. The next evidence is a real session file, not another invented price.
+
 

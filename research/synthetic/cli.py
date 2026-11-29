@@ -54,6 +54,10 @@ def main(argv: list[str] | None = None) -> int:
     book.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/book"))
     path = commands.add_parser("path", help="run the fine-print stop study in dollars")
     path.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/path"))
+    pilot = commands.add_parser("pilot", help="pair the print ledger with the frozen hypotheses")
+    pilot.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/pilot"))
+    replay = commands.add_parser("replay", help="replay a local synthetic print CSV")
+    replay.add_argument("--csv", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == "run":
         return _run(args.output_dir)
@@ -75,6 +79,10 @@ def main(argv: list[str] | None = None) -> int:
         return _book(args.output_dir)
     if args.command == "path":
         return _path(args.output_dir)
+    if args.command == "pilot":
+        return _pilot(args.output_dir)
+    if args.command == "replay":
+        return _replay(args.csv)
     return 2
 
 
@@ -1180,6 +1188,116 @@ def _rth_limitations() -> tuple[str, ...]:
         "This ordering is not a market edge, a strategy promotion, or a reason to buy an account.",
         "USD is only the schema currency shape.",
     )
+
+
+def _pilot(output_dir: Path) -> int:
+    """Same phase-10 seeds. The print ledger places the stop the account reserves."""
+
+    from research.synthetic.empirical import SHORTLIST, frozen_names
+    from research.synthetic.pathgen import (
+        COMMISSION_CENTS,
+        generate_tape,
+        path_account,
+        path_provider,
+        research_rules,
+    )
+    from research.synthetic.spec import PATH_EVAL_SEEDS
+    from research.synthetic.printbook import run_print_dollars
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    names = frozen_names() + ("no-trade",)
+    rules = [rule for rule in research_rules() if rule.name in names or rule.name == "no-trade"]
+    rules = [rule for rule in path_strategies_with_flat(rules)]
+    seeds = PATH_EVAL_SEEDS[:16]
+    stops = {"late-m30": 8, "orb-hold": 8, "trend-break": 8, "no-trade": None}
+    profiles = {
+        "invented": path_account(risk_gate=False),
+        "tradeify-unchanged": path_provider("tradeify", risk_gate=False),
+        "tradeify-cushion": path_provider("tradeify", risk_gate=True),
+        "futureify-unchanged": path_provider("futureify", risk_gate=False),
+    }
+    rows = []
+    for family in ("zero", "weak"):
+        for seed in seeds:
+            tape = generate_tape(family, seed, 180)
+            for rule in rules:
+                for cost in (1, 2):
+                    for label, profile in profiles.items():
+                        result = run_print_dollars(
+                            tape,
+                            rule,
+                            profile,
+                            stop_ticks=stops[rule.name],
+                            slippage=cost,
+                            commission=COMMISSION_CENTS * cost,
+                        )
+                        rows.append(
+                            {
+                                "rule": rule.name,
+                                "family": family,
+                                "cost": cost,
+                                "profile": label,
+                                "seed": seed,
+                                **{key: result[key] for key in ("net_usd", "gross_usd", "net_cash_usd", "payout_count", "failed", "failure_reason")},
+                            }
+                        )
+    summary = []
+    groups: dict[tuple, list] = {}
+    for row in rows:
+        groups.setdefault((row["rule"], row["family"], row["cost"], row["profile"]), []).append(row)
+    for key, bucket in sorted(groups.items()):
+        summary.append(
+            {
+                "rule": key[0],
+                "family": key[1],
+                "cost": key[2],
+                "profile": key[3],
+                "paths": len(bucket),
+                "unit": "USD",
+                "schema_1_1": False,
+                "mean_net_usd": _mean([float(row["net_usd"]) for row in bucket]),
+                "mean_gross_usd": _mean([float(row["gross_usd"]) for row in bucket]),
+                "mean_net_cash_usd": _mean([float(row["net_cash_usd"]) for row in bucket]),
+                "payout_paths": sum(1 for row in bucket if int(row["payout_count"]) > 0),
+                "failure_paths": sum(1 for row in bucket if int(row["failed"])),
+            }
+        )
+    payload = {
+        "unit": "USD",
+        "schema_1_1": False,
+        "do_not_compare_with": ["synthetic-book-eval"],
+        "seeds": "95000001-95000016, the first 16 phase-10 evaluation seeds, not a new holdout",
+        "stop_reference": "raw_print",
+        "note": (
+            "The stop in this ledger is the order. The phase-10 provider file reserved a stop it did not place. "
+            "These dollars are not that file, and they are not provider eligibility."
+        ),
+        "hypotheses_not_candidates": SHORTLIST,
+        "rows": summary,
+    }
+    (output_dir / "paired.json").write_text(dump_json(payload), encoding="utf-8")
+    (output_dir / "shortlist.json").write_text(dump_json(SHORTLIST), encoding="utf-8")
+    for row in summary:
+        if row["profile"] == "invented" and row["cost"] == 1:
+            sys.stdout.write(
+                f"{row['rule']} {row['family']} net={row['mean_net_usd']:.2f} "
+                f"cash={row['mean_net_cash_usd']:.2f} pay={row['payout_paths']}\n"
+            )
+    sys.stdout.write("dollar pilot schema_1_1=false\n")
+    return 0
+
+
+def path_strategies_with_flat(rules: list) -> list:
+    from research.synthetic.pathgen import path_strategies
+
+    wanted = {rule.name for rule in rules} | {"no-trade"}
+    return [rule for rule in path_strategies() if rule.name in wanted]
+
+
+def _replay(csv_path: Path) -> int:
+    from research.synthetic.templates.qc_synthetic_research import main
+
+    return main(["--csv", str(csv_path)])
 
 
 def _path(output_dir: Path) -> int:
