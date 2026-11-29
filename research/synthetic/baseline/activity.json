@@ -1,0 +1,424 @@
+{
+  "note": "Trade activity is outside schema 1.1. Counts are invented-path pipeline diagnostics, not a performance claim.",
+  "rows": [
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "repeat_base",
+      "trial_count": 16,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "chrono_base",
+      "trial_count": 9,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "repeat_adverse",
+      "trial_count": 16,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "repeat_null",
+      "trial_count": 16,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade-cost2x",
+      "scenario_name": "repeat_base",
+      "trial_count": 16,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade-cost2x",
+      "scenario_name": "chrono_base",
+      "trial_count": 9,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade-cost2x",
+      "scenario_name": "repeat_adverse",
+      "trial_count": 16,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade-cost2x",
+      "scenario_name": "repeat_null",
+      "trial_count": 16,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "trend-l20",
+      "scenario_name": "repeat_base",
+      "trial_count": 16,
+      "mean_fills": 234.125,
+      "mean_round_trips": 117.0625,
+      "mean_bars_in_market": 362.6875,
+      "failure_reasons": {
+        "floor": 16
+      }
+    },
+    {
+      "configuration_id": "trend-l20",
+      "scenario_name": "chrono_base",
+      "trial_count": 9,
+      "mean_fills": 225.55555555555554,
+      "mean_round_trips": 112.77777777777777,
+      "mean_bars_in_market": 343.8888888888889,
+      "failure_reasons": {
+        "floor": 9
+      }
+    },
+    {
+      "configuration_id": "trend-l20",
+      "scenario_name": "repeat_adverse",
+      "trial_count": 16,
+      "mean_fills": 73.875,
+      "mean_round_trips": 36.9375,
+      "mean_bars_in_market": 60.4375,
+      "failure_reasons": {
+        "floor": 16
+      }
+    },
+    {
+      "configuration_id": "trend-l20",
+      "scenario_name": "repeat_null",
+      "trial_count": 16,
+      "mean_fills": 231.125,
+      "mean_round_trips": 115.5625,
+      "mean_bars_in_market": 376.375,
+      "failure_reasons": {
+        "floor": 15
+      }
+    },
+    {
+      "configuration_id": "trend-l20-cost2x",
+      "scenario_name": "repeat_base",
+      "trial_count": 16,
+      "mean_fills": 122.625,
+      "mean_round_trips": 61.3125,
+      "mean_bars_in_market": 191.4375,
+      "failure_reasons": {
+        "floor": 16
+      }
+    },
+    {
+      "configuration_id": "trend-l20-cost2x",
+      "scenario_name": "chrono_base",
+      "trial_count": 9,
+      "mean_fills": 126.22222222222223,
+      "mean_round_trips": 63.111111111111114,
+      "mean_bars_in_market": 191.22222222222223,
+      "failure_reasons": {
+        "floor": 9
+      }
+    },
+    {
+      "configuration_id": "trend-l20-cost2x",
+      "scenario_name": "repeat_adverse",
+      "trial_count": 16,
+      "mean_fills": 62.25,
+      "mean_round_trips": 31.125,
+      "mean_bars_in_market": 50.8125,
+      "failure_reasons": {
+        "floor": 16
+      }
+    },
+    {
+      "configuration_id": "trend-l20-cost2x",
+      "scenario_name": "repeat_null",
+      "trial_count": 16,
+      "mean_fills": 133.75,
+      "mean_round_trips": 66.875,
+      "mean_bars_in_market": 214.9375,
+      "failure_reasons": {
+        "floor": 16
+      }
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "repeat_base",
+      "trial_count": 16,
+      "mean_fills": 115.0,
+      "mean_round_trips": 57.5,
+      "mean_bars_in_market": 116.0625,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "chrono_base",
+      "trial_count": 9,
+      "mean_fills": 107.77777777777777,
+      "mean_round_trips": 53.888888888888886,
+      "mean_bars_in_market": 101.11111111111111,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "repeat_adverse",
+      "trial_count": 16,
+      "mean_fills": 63.75,
+      "mean_round_trips": 31.875,
+      "mean_bars_in_market": 46.25,
+      "failure_reasons": {
+        "floor": 1
+      }
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "repeat_null",
+      "trial_count": 16,
+      "mean_fills": 133.625,
+      "mean_round_trips": 66.8125,
+      "mean_bars_in_market": 138.3125,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "breakout-n20-cost2x",
+      "scenario_name": "repeat_base",
+      "trial_count": 16,
+      "mean_fills": 113.875,
+      "mean_round_trips": 56.9375,
+      "mean_bars_in_market": 113.5,
+      "failure_reasons": {
+        "floor": 1
+      }
+    },
+    {
+      "configuration_id": "breakout-n20-cost2x",
+      "scenario_name": "chrono_base",
+      "trial_count": 9,
+      "mean_fills": 106.22222222222223,
+      "mean_round_trips": 53.111111111111114,
+      "mean_bars_in_market": 96.44444444444444,
+      "failure_reasons": {
+        "floor": 4
+      }
+    },
+    {
+      "configuration_id": "breakout-n20-cost2x",
+      "scenario_name": "repeat_adverse",
+      "trial_count": 16,
+      "mean_fills": 61.875,
+      "mean_round_trips": 30.9375,
+      "mean_bars_in_market": 44.5,
+      "failure_reasons": {
+        "floor": 5
+      }
+    },
+    {
+      "configuration_id": "breakout-n20-cost2x",
+      "scenario_name": "repeat_null",
+      "trial_count": 16,
+      "mean_fills": 122.5,
+      "mean_round_trips": 61.25,
+      "mean_bars_in_market": 124.375,
+      "failure_reasons": {
+        "floor": 8
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "repeat_base",
+      "trial_count": 16,
+      "mean_fills": 180.375,
+      "mean_round_trips": 90.1875,
+      "mean_bars_in_market": 242.8125,
+      "failure_reasons": {
+        "floor": 8
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "chrono_base",
+      "trial_count": 9,
+      "mean_fills": 217.11111111111111,
+      "mean_round_trips": 108.55555555555556,
+      "mean_bars_in_market": 297.22222222222223,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "repeat_adverse",
+      "trial_count": 16,
+      "mean_fills": 71.125,
+      "mean_round_trips": 35.5625,
+      "mean_bars_in_market": 55.4375,
+      "failure_reasons": {
+        "floor": 16
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "repeat_null",
+      "trial_count": 16,
+      "mean_fills": 181.5,
+      "mean_round_trips": 90.75,
+      "mean_bars_in_market": 276.9375,
+      "failure_reasons": {
+        "floor": 5
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20-cost2x",
+      "scenario_name": "repeat_base",
+      "trial_count": 16,
+      "mean_fills": 134.5,
+      "mean_round_trips": 67.25,
+      "mean_bars_in_market": 176.25,
+      "failure_reasons": {
+        "floor": 13
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20-cost2x",
+      "scenario_name": "chrono_base",
+      "trial_count": 9,
+      "mean_fills": 189.55555555555554,
+      "mean_round_trips": 94.77777777777777,
+      "mean_bars_in_market": 252.44444444444446,
+      "failure_reasons": {
+        "floor": 9
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20-cost2x",
+      "scenario_name": "repeat_adverse",
+      "trial_count": 16,
+      "mean_fills": 59.375,
+      "mean_round_trips": 29.6875,
+      "mean_bars_in_market": 44.75,
+      "failure_reasons": {
+        "floor": 16
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20-cost2x",
+      "scenario_name": "repeat_null",
+      "trial_count": 16,
+      "mean_fills": 127.25,
+      "mean_round_trips": 63.625,
+      "mean_bars_in_market": 183.8125,
+      "failure_reasons": {
+        "floor": 15
+      }
+    },
+    {
+      "configuration_id": "diversify-l20",
+      "scenario_name": "repeat_base",
+      "trial_count": 16,
+      "mean_fills": 215.5,
+      "mean_round_trips": 107.75,
+      "mean_bars_in_market": 340.4375,
+      "failure_reasons": {
+        "daily_loss": 1,
+        "floor": 15
+      }
+    },
+    {
+      "configuration_id": "diversify-l20",
+      "scenario_name": "chrono_base",
+      "trial_count": 9,
+      "mean_fills": 168.66666666666666,
+      "mean_round_trips": 84.33333333333333,
+      "mean_bars_in_market": 248.22222222222223,
+      "failure_reasons": {
+        "floor": 9
+      }
+    },
+    {
+      "configuration_id": "diversify-l20",
+      "scenario_name": "repeat_adverse",
+      "trial_count": 16,
+      "mean_fills": 62.625,
+      "mean_round_trips": 31.3125,
+      "mean_bars_in_market": 53.125,
+      "failure_reasons": {
+        "daily_loss": 8,
+        "floor": 8
+      }
+    },
+    {
+      "configuration_id": "diversify-l20",
+      "scenario_name": "repeat_null",
+      "trial_count": 16,
+      "mean_fills": 214.125,
+      "mean_round_trips": 107.0625,
+      "mean_bars_in_market": 344.0,
+      "failure_reasons": {
+        "floor": 16
+      }
+    },
+    {
+      "configuration_id": "diversify-l20-cost2x",
+      "scenario_name": "repeat_base",
+      "trial_count": 16,
+      "mean_fills": 131.0,
+      "mean_round_trips": 65.5,
+      "mean_bars_in_market": 211.125,
+      "failure_reasons": {
+        "floor": 16
+      }
+    },
+    {
+      "configuration_id": "diversify-l20-cost2x",
+      "scenario_name": "chrono_base",
+      "trial_count": 9,
+      "mean_fills": 103.33333333333333,
+      "mean_round_trips": 51.666666666666664,
+      "mean_bars_in_market": 152.88888888888889,
+      "failure_reasons": {
+        "floor": 9
+      }
+    },
+    {
+      "configuration_id": "diversify-l20-cost2x",
+      "scenario_name": "repeat_adverse",
+      "trial_count": 16,
+      "mean_fills": 49.75,
+      "mean_round_trips": 24.875,
+      "mean_bars_in_market": 41.5625,
+      "failure_reasons": {
+        "daily_loss": 10,
+        "floor": 6
+      }
+    },
+    {
+      "configuration_id": "diversify-l20-cost2x",
+      "scenario_name": "repeat_null",
+      "trial_count": 16,
+      "mean_fills": 123.0,
+      "mean_round_trips": 61.5,
+      "mean_bars_in_market": 190.1875,
+      "failure_reasons": {
+        "floor": 16
+      }
+    }
+  ]
+}

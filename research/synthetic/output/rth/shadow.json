@@ -1,0 +1,19 @@
+{
+  "paths": 32,
+  "price_floor_pins_on_30_day_resamples": 0,
+  "martingale_sign_gross_mean": -2.84375,
+  "rules": [
+    {
+      "rule": "gap-once",
+      "gross_mean": -143.3125,
+      "net_mean": -411.0625,
+      "flipped_gross_mean": 143.3125
+    },
+    {
+      "rule": "late-m30",
+      "gross_mean": 31.09375,
+      "net_mean": -446.46875,
+      "flipped_gross_mean": -31.09375
+    }
+  ]
+}

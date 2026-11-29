@@ -1,0 +1,554 @@
+{
+  "simulator_version": "synthetic-walker-2",
+  "pinned_validator_commit": "d67adfd4ba17b6567ea4c8fd0df53ec34c65fc1b",
+  "parameters_frozen_in": "research/synthetic/spec.py",
+  "parameter_search": "not_performed",
+  "frozen_config": {
+    "simulator_version": "synthetic-walker-2",
+    "generator": {
+      "mixed_rho": 0.6,
+      "null_rho": 0.0,
+      "base_vol_ticks": 8,
+      "trend_drift_ticks": 1,
+      "range_pull": 0.35,
+      "volatile_scale": 2,
+      "gap_ticks": 8,
+      "adverse_gap_ticks": 12,
+      "adverse_extra_wick": 18,
+      "adverse_wick_probability": 0.35,
+      "regime_sessions": 10,
+      "bars_per_session": 6,
+      "series_start": "2024-01-02",
+      "repeat_calendar_days": 180,
+      "chrono_calendar_days": 360
+    },
+    "strategies": {
+      "trend_lookback": 20,
+      "breakout_length": 20,
+      "breakout_max_hold": 10,
+      "meanrev_lookback": 20,
+      "meanrev_max_hold": 10,
+      "vol_entry_ticks": 24,
+      "gated_names": [
+        "diversify-gated",
+        "diversify-vol",
+        "trend-gated",
+        "trend-vol"
+      ]
+    },
+    "account": {
+      "name": "invented-single-account-v1",
+      "starting_equity": 50000,
+      "floor_mode": "trailing",
+      "trail_mark": "close",
+      "drawdown": 2000,
+      "daily_loss_limit": 750,
+      "retained_cushion": 160,
+      "payout_buffer": 250,
+      "activation_fee": 100,
+      "trader_split_percent": 80,
+      "stop_ticks": 16,
+      "risk_gate": false,
+      "gap_risk": "not reserved; a gap can lose more than stop_ticks"
+    },
+    "gated_account_risk_gate": true,
+    "seeds": {
+      "baseline_repeat": [
+        20261128,
+        20261129,
+        20261130,
+        20261131,
+        20261132,
+        20261133,
+        20261134,
+        20261135,
+        20261136,
+        20261137,
+        20261138,
+        20261139,
+        20261140,
+        20261141,
+        20261142,
+        20261143
+      ],
+      "baseline_chrono": 20261128,
+      "baseline_overlap": "BASELINE_CHRONO_SEED is inside BASELINE_REPEAT_SEEDS and is not reused for evaluation",
+      "development": [
+        30000001,
+        30000002,
+        30000003,
+        30000004,
+        30000005,
+        30000006,
+        30000007,
+        30000008,
+        30000009,
+        30000010,
+        30000011,
+        30000012,
+        30000013,
+        30000014,
+        30000015,
+        30000016,
+        30000017,
+        30000018,
+        30000019,
+        30000020,
+        30000021,
+        30000022,
+        30000023,
+        30000024,
+        30000025,
+        30000026,
+        30000027,
+        30000028,
+        30000029,
+        30000030,
+        30000031,
+        30000032
+      ],
+      "evaluation": [
+        40000001,
+        40000256,
+        256
+      ],
+      "evaluation_chrono": 39000001
+    }
+  },
+  "chrono_start_sessions": [],
+  "trial_counts": {
+    "no-trade:flat": 16,
+    "no-trade:trend-weak": 16,
+    "no-trade:orb-weak": 16,
+    "no-trade:gap-persist": 16,
+    "no-trade:late-weak": 16,
+    "late-m30:flat": 16,
+    "late-m30:trend-weak": 16,
+    "late-m30:orb-weak": 16,
+    "late-m30:gap-persist": 16,
+    "late-m30:late-weak": 16,
+    "gap-hold:flat": 16,
+    "gap-hold:trend-weak": 16,
+    "gap-hold:orb-weak": 16,
+    "gap-hold:gap-persist": 16,
+    "gap-hold:late-weak": 16,
+    "trend-break:flat": 16,
+    "trend-break:trend-weak": 16,
+    "trend-break:orb-weak": 16,
+    "trend-break:gap-persist": 16,
+    "trend-break:late-weak": 16,
+    "orb-hold:flat": 16,
+    "orb-hold:trend-weak": 16,
+    "orb-hold:orb-weak": 16,
+    "orb-hold:gap-persist": 16,
+    "orb-hold:late-weak": 16,
+    "switch:flat": 16,
+    "switch:trend-weak": 16,
+    "switch:orb-weak": 16,
+    "switch:gap-persist": 16,
+    "switch:late-weak": 16
+  },
+  "path_digests": [
+    {
+      "kind": "flat",
+      "seed": 90000001,
+      "digest": "abacb73fe3720a35"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000002,
+      "digest": "624cdec40823496f"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000003,
+      "digest": "0b3910ec19de64df"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000004,
+      "digest": "90b82385a241f4cb"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000005,
+      "digest": "0f67150ebbfe6532"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000006,
+      "digest": "bda63d1609476b9f"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000007,
+      "digest": "79e64e80f71bc95e"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000008,
+      "digest": "65b622f660163582"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000009,
+      "digest": "9dfe15381aaef957"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000010,
+      "digest": "5a43ceb28146dbae"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000011,
+      "digest": "b7bbf53420f53f9e"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000012,
+      "digest": "df8e188543f50f79"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000013,
+      "digest": "5d43d01f4afd4f1c"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000014,
+      "digest": "a5605109508cfdfd"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000015,
+      "digest": "ca7680efd6fd50a7"
+    },
+    {
+      "kind": "flat",
+      "seed": 90000016,
+      "digest": "2e58635ec81b9631"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000001,
+      "digest": "d0534ee550c4e116"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000002,
+      "digest": "6eaa785553b7f246"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000003,
+      "digest": "01085fc908fe7c51"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000004,
+      "digest": "fa58466559cf6078"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000005,
+      "digest": "ae345875b0a934a0"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000006,
+      "digest": "5b0c564f900961e0"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000007,
+      "digest": "2e9990255154c669"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000008,
+      "digest": "1e34aa8eb9a60ad0"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000009,
+      "digest": "d3b85750a04b9dfa"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000010,
+      "digest": "acd04915858705ca"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000011,
+      "digest": "ec53be7a315c9546"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000012,
+      "digest": "d29fff0b5d7b5393"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000013,
+      "digest": "01b68569926e1da9"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000014,
+      "digest": "64e838991173cd77"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000015,
+      "digest": "48aaf35de93be2cc"
+    },
+    {
+      "kind": "gap-persist",
+      "seed": 90000016,
+      "digest": "18e47638f079697a"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000001,
+      "digest": "d00d99adfa6d2938"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000002,
+      "digest": "78180cbb5112d774"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000003,
+      "digest": "5995b4d4c3258d20"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000004,
+      "digest": "14373c3d4faf0088"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000005,
+      "digest": "781052258224f23e"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000006,
+      "digest": "c22f3f7cde6250f0"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000007,
+      "digest": "9db39790b79b0b4a"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000008,
+      "digest": "3573dd12963af61b"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000009,
+      "digest": "b3894f98201831a9"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000010,
+      "digest": "437d2ce1db8c8934"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000011,
+      "digest": "04025c0862b1a951"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000012,
+      "digest": "9060fc359df7e927"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000013,
+      "digest": "483e0ef2f1670430"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000014,
+      "digest": "a0ff2712cdbd811b"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000015,
+      "digest": "5034869e48d355ed"
+    },
+    {
+      "kind": "late-weak",
+      "seed": 90000016,
+      "digest": "070a74a2d8e0631e"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000001,
+      "digest": "f91b520e5960ea15"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000002,
+      "digest": "61da92124a48988a"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000003,
+      "digest": "2caf7ff8f999908d"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000004,
+      "digest": "e406210b1b9e8dfe"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000005,
+      "digest": "47738ea0cb575ff3"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000006,
+      "digest": "3cbb250cb66c9746"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000007,
+      "digest": "209893c0065b4319"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000008,
+      "digest": "00b5049d8b761d40"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000009,
+      "digest": "29efa4d8da90b845"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000010,
+      "digest": "f6b083253ba059a9"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000011,
+      "digest": "4001c1b448edd861"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000012,
+      "digest": "942d6c1beb880a23"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000013,
+      "digest": "9532bc7d8496e830"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000014,
+      "digest": "1803229fca411b4f"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000015,
+      "digest": "3b032aa62ef56d61"
+    },
+    {
+      "kind": "orb-weak",
+      "seed": 90000016,
+      "digest": "7834cb6a6a7a5407"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000001,
+      "digest": "2b02c81f35068a6b"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000002,
+      "digest": "6e881ca02679e9a5"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000003,
+      "digest": "cf2af9cedeb2f525"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000004,
+      "digest": "902fae69533dfc9b"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000005,
+      "digest": "3f4209fa9cf3bc65"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000006,
+      "digest": "7a725cd3fcf019cd"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000007,
+      "digest": "27b1d19c7f59e192"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000008,
+      "digest": "5d8b6fd70c6dad06"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000009,
+      "digest": "bb475b5991cf6f3b"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000010,
+      "digest": "dd1bff190998d787"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000011,
+      "digest": "ffe43d40eb017a48"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000012,
+      "digest": "7345485b83e66e9d"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000013,
+      "digest": "0f356abf9842dd84"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000014,
+      "digest": "ad807bc4a0fca627"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000015,
+      "digest": "d21b07ef527d4369"
+    },
+    {
+      "kind": "trend-weak",
+      "seed": 90000016,
+      "digest": "98a2d3ccb2f9c19b"
+    }
+  ],
+  "schema_note": "A repeated cohort fingerprint is unique inside one configuration and shared across configurations that walked the same paths. compare rejects that share. Cost stress uses a different assumptions id, so it is not given a new cohort alias."
+}

@@ -1,0 +1,167 @@
+{
+  "note": "Regime is a generator label for completed sessions. It is not an input to any signal. Session pnl is account equity change before a withdrawal.",
+  "rows": [
+    {
+      "configuration_id": "breakout-n20",
+      "regime": "range",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": -3.68203125
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "regime": "trend",
+      "sessions": 1568,
+      "mean_session_pnl_before_payout": -4.988520408163265
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "regime": "volatile",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": -9.85234375
+    },
+    {
+      "configuration_id": "diversify-gated",
+      "regime": "range",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": -17.13671875
+    },
+    {
+      "configuration_id": "diversify-gated",
+      "regime": "trend",
+      "sessions": 1568,
+      "mean_session_pnl_before_payout": -2.871173469387755
+    },
+    {
+      "configuration_id": "diversify-gated",
+      "regime": "volatile",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": -14.36328125
+    },
+    {
+      "configuration_id": "diversify-l20",
+      "regime": "range",
+      "sessions": 404,
+      "mean_session_pnl_before_payout": -60.40841584158416
+    },
+    {
+      "configuration_id": "diversify-l20",
+      "regime": "trend",
+      "sessions": 436,
+      "mean_session_pnl_before_payout": -11.596330275229358
+    },
+    {
+      "configuration_id": "diversify-l20",
+      "regime": "volatile",
+      "sessions": 252,
+      "mean_session_pnl_before_payout": -92.92460317460318
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "regime": "range",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": -4.0859375
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "regime": "trend",
+      "sessions": 1568,
+      "mean_session_pnl_before_payout": -3.7155612244897958
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "regime": "volatile",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": -15.7359375
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "regime": "range",
+      "sessions": 1190,
+      "mean_session_pnl_before_payout": -0.3941176470588235
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "regime": "trend",
+      "sessions": 1393,
+      "mean_session_pnl_before_payout": -15.262742282842785
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "regime": "volatile",
+      "sessions": 1152,
+      "mean_session_pnl_before_payout": -22.83420138888889
+    },
+    {
+      "configuration_id": "no-trade",
+      "regime": "range",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": 0.0
+    },
+    {
+      "configuration_id": "no-trade",
+      "regime": "trend",
+      "sessions": 1568,
+      "mean_session_pnl_before_payout": 0.0
+    },
+    {
+      "configuration_id": "no-trade",
+      "regime": "volatile",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": 0.0
+    },
+    {
+      "configuration_id": "trend-gated",
+      "regime": "range",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": -15.2296875
+    },
+    {
+      "configuration_id": "trend-gated",
+      "regime": "trend",
+      "sessions": 1568,
+      "mean_session_pnl_before_payout": -4.82844387755102
+    },
+    {
+      "configuration_id": "trend-gated",
+      "regime": "volatile",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": -14.553125
+    },
+    {
+      "configuration_id": "trend-l20",
+      "regime": "range",
+      "sessions": 735,
+      "mean_session_pnl_before_payout": -32.05986394557823
+    },
+    {
+      "configuration_id": "trend-l20",
+      "regime": "trend",
+      "sessions": 812,
+      "mean_session_pnl_before_payout": -10.568965517241379
+    },
+    {
+      "configuration_id": "trend-l20",
+      "regime": "volatile",
+      "sessions": 599,
+      "mean_session_pnl_before_payout": -31.280467445742904
+    },
+    {
+      "configuration_id": "trend-vol",
+      "regime": "range",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": -2.79453125
+    },
+    {
+      "configuration_id": "trend-vol",
+      "regime": "trend",
+      "sessions": 1568,
+      "mean_session_pnl_before_payout": -4.200892857142857
+    },
+    {
+      "configuration_id": "trend-vol",
+      "regime": "volatile",
+      "sessions": 1280,
+      "mean_session_pnl_before_payout": -19.25546875
+    }
+  ]
+}

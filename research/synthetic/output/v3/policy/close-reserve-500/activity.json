@@ -1,0 +1,149 @@
+{
+  "note": "Trade activity is outside schema 1.1. Counts are invented-path pipeline diagnostics, not a performance claim.",
+  "rows": [
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "legacy_mixed",
+      "trial_count": 64,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "no-trade",
+      "scenario_name": "martingale",
+      "trial_count": 64,
+      "mean_fills": 0.0,
+      "mean_round_trips": 0.0,
+      "mean_bars_in_market": 0.0,
+      "mean_contracts": 0.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "legacy_mixed",
+      "trial_count": 64,
+      "mean_fills": 114.8125,
+      "mean_round_trips": 57.40625,
+      "mean_bars_in_market": 96.984375,
+      "mean_contracts": 114.8125,
+      "failure_reasons": {
+        "floor": 1
+      }
+    },
+    {
+      "configuration_id": "breakout-n20",
+      "scenario_name": "martingale",
+      "trial_count": 64,
+      "mean_fills": 100.0,
+      "mean_round_trips": 50.0,
+      "mean_bars_in_market": 91.6875,
+      "mean_contracts": 100.0,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "legacy_mixed",
+      "trial_count": 64,
+      "mean_fills": 179.75,
+      "mean_round_trips": 89.875,
+      "mean_bars_in_market": 150.265625,
+      "mean_contracts": 179.75,
+      "failure_reasons": {
+        "floor": 25
+      }
+    },
+    {
+      "configuration_id": "meanrev-l20",
+      "scenario_name": "martingale",
+      "trial_count": 64,
+      "mean_fills": 145.75,
+      "mean_round_trips": 72.875,
+      "mean_bars_in_market": 135.96875,
+      "mean_contracts": 145.75,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "scenario_name": "legacy_mixed",
+      "trial_count": 64,
+      "mean_fills": 131.53125,
+      "mean_round_trips": 65.765625,
+      "mean_bars_in_market": 116.734375,
+      "mean_contracts": 131.53125,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "diversify-vol",
+      "scenario_name": "martingale",
+      "trial_count": 64,
+      "mean_fills": 127.78125,
+      "mean_round_trips": 63.890625,
+      "mean_bars_in_market": 122.90625,
+      "mean_contracts": 127.78125,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "trend-hysteresis",
+      "scenario_name": "legacy_mixed",
+      "trial_count": 64,
+      "mean_fills": 149.75,
+      "mean_round_trips": 74.875,
+      "mean_bars_in_market": 134.0,
+      "mean_contracts": 149.75,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "trend-hysteresis",
+      "scenario_name": "martingale",
+      "trial_count": 64,
+      "mean_fills": 191.34375,
+      "mean_round_trips": 95.671875,
+      "mean_bars_in_market": 185.078125,
+      "mean_contracts": 191.34375,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "range-selective",
+      "scenario_name": "legacy_mixed",
+      "trial_count": 64,
+      "mean_fills": 93.25,
+      "mean_round_trips": 46.625,
+      "mean_bars_in_market": 80.40625,
+      "mean_contracts": 93.25,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "range-selective",
+      "scenario_name": "martingale",
+      "trial_count": 64,
+      "mean_fills": 91.375,
+      "mean_round_trips": 45.6875,
+      "mean_bars_in_market": 84.484375,
+      "mean_contracts": 91.375,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "regime-alloc",
+      "scenario_name": "legacy_mixed",
+      "trial_count": 64,
+      "mean_fills": 159.03125,
+      "mean_round_trips": 79.515625,
+      "mean_bars_in_market": 142.78125,
+      "mean_contracts": 159.03125,
+      "failure_reasons": {}
+    },
+    {
+      "configuration_id": "regime-alloc",
+      "scenario_name": "martingale",
+      "trial_count": 64,
+      "mean_fills": 195.1875,
+      "mean_round_trips": 97.59375,
+      "mean_bars_in_market": 182.734375,
+      "mean_contracts": 195.1875,
+      "failure_reasons": {}
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "unit": "USD",
+  "schema_1_1": false,
+  "schema_blocked_reason": "Cent integers published as schema USD would be read as dollars. The pinned checker was not changed. These figures are already dollars.",
+  "do_not_compare_with": [
+    "synthetic-book-eval",
+    "synthetic-book-size"
+  ],
+  "note": "Gross dollars on a zero-drift path. A coarse fill at the stop price is the paired diagnostic.",
+  "sides": [
+    {
+      "side": "long",
+      "fine_stop": {
+        "mean_usd": 48.798828125,
+        "low_usd": -21.655253147721965,
+        "high_usd": 119.25290939772196
+      },
+      "coarse_stop": {
+        "mean_usd": 476.005859375,
+        "low_usd": 409.9896214161591,
+        "high_usd": 542.022097333841
+      },
+      "no_stop": {
+        "mean_usd": -29.6484375,
+        "low_usd": -141.0723850401323,
+        "high_usd": 81.77551004013229
+      },
+      "paths": 128
+    },
+    {
+      "side": "short",
+      "fine_stop": {
+        "mean_usd": -19.912109375,
+        "low_usd": -85.66348880044329,
+        "high_usd": 45.83927005044329
+      },
+      "coarse_stop": {
+        "mean_usd": 421.357421875,
+        "low_usd": 360.535728038968,
+        "high_usd": 482.179115711032
+      },
+      "no_stop": {
+        "mean_usd": 29.6484375,
+        "low_usd": -81.77551004013229,
+        "high_usd": 141.0723850401323
+      },
+      "paths": 128
+    },
+    {
+      "side": "random",
+      "fine_stop": {
+        "mean_usd": 7.67578125,
+        "low_usd": -55.928622049654194,
+        "high_usd": 71.2801845496542
+      },
+      "coarse_stop": {
+        "mean_usd": 449.3359375,
+        "low_usd": 391.7637919096458,
+        "high_usd": 506.9080830903542
+      },
+      "no_stop": {
+        "mean_usd": -2.83203125,
+        "low_usd": -115.21434938216862,
+        "high_usd": 109.55028688216862
+      },
+      "paths": 128
+    }
+  ]
+}
