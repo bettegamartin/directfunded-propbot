@@ -18,8 +18,8 @@ Official notes used for this layout: [Research Engine](https://www.quantconnect.
 | `qc_report.py` | 18836 | 18836 | `72d70a0fbdf292e0958fbc3d64f2346e64dfb44c03aaf0ae18f608bb917a026e` |
 | `qc_session.py` | 22154 | 22154 | `ccded7fc494d033242663d8528f0efeb8bb8fad9e410385ab76d9985815e25da` |
 | `qc_variant_entry.py` | 562 | 562 | `20667d3d3eaeefda6c29032b95febfd6ab5e164787dd6efe46271b270dfa8911` |
-| `qc_variant_report.py` | 11286 | 11286 | `0fe2e78eb8033c7066eacdbac1999278afb86a76591ef7869d0fc179ba2a73a1` |
-| `qc_variant_rules.py` | 7993 | 7993 | `f62114ceb42369cda55ea08488d13e004310961dfe781acc27d06ec3b171a06c` |
+| `qc_variant_report.py` | 12040 | 12040 | `eabfbb706aa07540b0497845bacba281ea05fe299d2ff5acf9bd2495b6fafe8c` |
+| `qc_variant_rules.py` | 8163 | 8163 | `429f5fa3e4dfd830b78c5181aab65e13b5225b4c875fa7946ae43bc77b8b326e` |
 | `qc_variant_walk.py` | 11919 | 11919 | `46a188c3f31b8d93671ba69dba09b0155da170f44b2f21fe4b370bfa64015331` |
 | `research_cell.py` | 467 | 467 | `ffb0f0e34b5504d386ef0db412af2c868aca21d22d75fa099edeceb0f2b8ec09` |
 | `research_entry.py` | 546 | 546 | `58de2e6ed082c43a9349bf262475b4ab68ce9a6e3afe93a7cf73e52232c45a23` |
@@ -30,11 +30,11 @@ Phase 21 source pin, commit `27196075145fde758e43a78ab1c40449ece7058d`. Phase 22
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/310ce139d2107fa4516a13a5f1431e0d3e0b9c09/qc_research/qc_diagnose.py
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/310ce139d2107fa4516a13a5f1431e0d3e0b9c09/qc_research/qc_report.py
 
-Phase 23 adds the variant modules at commit `39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e`. The eight Phase 22 files are unchanged. These addresses are for reading the text. Do not download a file and execute it.
+Phase 23 adds the variant modules at commit `39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e`. The independent review revision corrects directional gap-fade entry room and aggregate reporting in the two files linked relatively below. Use the immutable commit containing this manifest for those two files. The other modules retain their exact original pins. The eight Phase 22 files are unchanged. These addresses are for reading the text. Do not download a file and execute it. Full acceptance and cloud execution have not yet been verified for the review revision.
 
-- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e/qc_research/qc_variant_rules.py
+- [qc_variant_rules.py (review revision)](qc_variant_rules.py)
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e/qc_research/qc_variant_walk.py
-- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e/qc_research/qc_variant_report.py
+- [qc_variant_report.py (review revision)](qc_variant_report.py)
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e/qc_research/qc_variant_entry.py
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/39f4bd55e66e8a0ca8e5741d7f532250bb62ec4e/qc_research/variant_cell.py
 
@@ -43,8 +43,6 @@ Phase 23 adds the variant modules at commit `39f4bd55e66e8a0ca8e5741d7f532250bb6
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_history.py
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_session.py
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_hypotheses.py
-- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_diagnose.py
-- https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/qc_report.py
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/research_entry.py
 - https://raw.githubusercontent.com/bettegamartin/directfunded-propbot/27196075145fde758e43a78ab1c40449ece7058d/qc_research/research_cell.py
 

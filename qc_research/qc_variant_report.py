@@ -150,6 +150,7 @@ def _row(item, source, expected, scored):
     row["screen_reasons"] = _screen(row)
     row["detail"] = base
     row["quote_coverage"] = item["quoted"]["quote_coverage"]
+    row["quote_net_usd"] = item["quoted"]["net_usd"]
     return row
 
 
@@ -162,6 +163,8 @@ def _matched(candidate, baseline, by_name):
         "candidate": candidate,
         "baseline": baseline,
         "count": len(both),
+        "candidate_only": len(set(left) - set(right)),
+        "baseline_only": len(set(right) - set(left)),
         "candidate_net": _mean(item[0]["net"] for item in both),
         "baseline_net": _mean(item[1]["net"] for item in both),
         "candidate_gross": _mean(item[0]["gross"] for item in both),
@@ -239,11 +242,13 @@ def _format(row):
         "source={0} symbol=MES rule={1} candidate={2} scored=True data_status={3} "
         "gross_usd={4} costs_usd={5} net_usd={6} cost2x_net_usd={7} "
         "gross_per_trade={8} net_per_trade={9} trades={10} trades_per_week={11} "
-        "stop_rate={12} stop_gap_loss_usd={13} planned_risk_usd={14} "
+        "stop_rate={12} stop_gap_loss_usd={13} planned_risk_sum_usd={14} "
         "mean_mae_usd_minute_extreme={15} mean_mfe_usd_minute_extreme={16} "
         "max_drawdown_usd={17} quote_coverage={18} skipped_cap={19} skipped_room={20} "
         "exits={21} directions={22} monthly={23} expected_sessions={24} "
-        "screen={25} selected=False reasons={26}"
+        "screen={25} selected=False reasons={26} "
+        "block_low_usd_per_session={27} block_high_usd_per_session={28} "
+        "quote_net_usd={29} exit_net_usd={30} direction_net_usd={31}"
     ).format(
         row["source"],
         row["name"],
@@ -272,6 +277,11 @@ def _format(row):
         row["expected_sessions"],
         "pass" if not row["screen_reasons"] else "fail",
         ";".join(row["screen_reasons"]),
+        _money(detail["block_low"]),
+        _money(detail["block_high"]),
+        _money(row["quote_net_usd"]),
+        _money_map(detail["exit_net"]),
+        _money_map(detail["direction_net"]),
     )
 
 
@@ -280,7 +290,8 @@ def _format_matched(item):
         "matched candidate={0} baseline={1} trades={2} "
         "candidate_gross_per_trade={3} baseline_gross_per_trade={4} "
         "candidate_net_per_trade={5} baseline_net_per_trade={6} "
-        "candidate_stops={7} baseline_stops={8} selection=False"
+        "candidate_stops={7} baseline_stops={8} "
+        "candidate_only={9} baseline_only={10} selection=False"
     ).format(
         item["candidate"],
         item["baseline"],
@@ -291,11 +302,19 @@ def _format_matched(item):
         _money(item["baseline_net"]),
         item["candidate_stops"],
         item["baseline_stops"],
+        item["candidate_only"],
+        item["baseline_only"],
     )
 
 
 def _counts(mapping):
     return ",".join("{0}:{1}".format(key, mapping[key]) for key in sorted(mapping))
+
+
+def _money_map(mapping):
+    return ",".join(
+        "{0}:{1}".format(key, _money(mapping[key])) for key in sorted(mapping)
+    )
 
 
 def _months(mapping):

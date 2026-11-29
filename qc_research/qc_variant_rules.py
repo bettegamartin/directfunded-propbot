@@ -56,16 +56,15 @@ def fixed_eight(history, side, entry, tick, spec):
 def allow_entry(name, history, side, entry, tick):
     """Gap-fade also requires room from the entry open back to the prior close."""
 
-    del side
     if name not in ("gap-fade", "gap-fade-stop8"):
         return True
-    if not history:
+    if not history or side not in (-1, 1):
         return False
     prior = _prior_close(history, history[-1].session_index)
     if prior is None or tick <= 0:
         return False
     entry_ticks = int(round(entry / tick))
-    return abs(entry_ticks - prior) >= ROUND_TRIP_TICKS
+    return side * (prior - entry_ticks) >= ROUND_TRIP_TICKS
 
 
 def structure_stop(name, history, side, entry, tick, spec):
@@ -127,7 +126,9 @@ class GapFade:
 
     The gap is the opening print against the prior close, and it must already
     clear the frozen 6-tick round-trip floor. The completed bar must close
-    back toward that prior close and must not have reached it. The fill is
+    back toward that prior close and must close on the original side of it.
+    Intrabar touches do not establish an ordered path. At the next open,
+    the remaining directional room must still clear the frozen floor. The fill is
     the next open. One entry. There is no re-entry. The target is the prior
     close, and the session end flattens whatever remains. This is not the
     opposite of gap-continue: a bar that closes with the gap is not a trade.

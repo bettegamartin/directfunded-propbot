@@ -15,7 +15,7 @@ if str(QC) not in sys.path:
     sys.path.insert(0, str(QC))
 
 from qc_clock import _minute, _zone, contract_for
-from qc_constants import SPECS, STOP_TICKS
+from qc_constants import ROUND_TRIP_TICKS, SPECS, STOP_TICKS
 from qc_diagnose import assess_coverage, development_calendar, diagnose
 from qc_hypotheses import make_rules
 from qc_report import fixture_minutes
@@ -163,6 +163,34 @@ class VariantTests(unittest.TestCase):
         self.assertIsNone(wide)
         tight = structure_stop("orb-hold-stop", (_open_range(4),), -1, 100.0, 0.25, SPECS["MES"])
         self.assertEqual(tight, 5)
+
+    def test_gap_fade_entry_requires_directional_target_room(self) -> None:
+        for name in ("gap-fade", "gap-fade-stop8"):
+            for side in (-1, 1):
+                history = _gap_history(-side * 10, -side * 4)["SYN-M"]
+                for room, expected in ((ROUND_TRIP_TICKS, True),
+                                       (ROUND_TRIP_TICKS - 1, False),
+                                       (0, False), (-20, False)):
+                    entry = (100 - side * room) * 0.25
+                    self.assertEqual(allow_entry(name, history, side, entry, 0.25),
+                                     expected, (name, side, room))
+                self.assertFalse(allow_entry(name, history, 0, 25.0, 0.25))
+
+    def test_variant_report_prints_numeric_aggregates(self) -> None:
+        from qc_variant_report import run, _format, _format_matched
+        result = run(False)
+        self.assertFalse(result["history_requested"])
+        self.assertEqual(len(result["rows"]), 6)
+        for row in result["rows"]:
+            line = _format(row)
+            for field in ("block_low_usd_per_session=", "block_high_usd_per_session=",
+                          "quote_net_usd=", "exit_net_usd=", "direction_net_usd=",
+                          "planned_risk_sum_usd="):
+                self.assertIn(field, line)
+        for item in result["matched"]:
+            line = _format_matched(item)
+            self.assertIn("candidate_only=", line)
+            self.assertIn("baseline_only=", line)
 
     def test_stop_gap_cap_and_causal_stop(self) -> None:
         session = date(2025, 12, 2)
