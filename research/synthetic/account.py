@@ -306,13 +306,15 @@ def _run_session(
         bars = {symbol: session.bars[symbol][bar_index] for symbol in symbols}
         held: set[str] = set()
         opens = {symbol: bars[symbol].open_ticks for symbol in symbols}
-        if _gap_stops(book, bars, instruments, cost, profile, held):
+        if profile.intrabar_stop and _gap_stops(book, bars, instruments, cost, profile, held):
             book.bars_in_market += len(held)
             return
         if _apply_targets(book, pending, opens, instruments, cost, profile, symbols, held):
             book.bars_in_market += len(held)
             return
         for symbol in list(book.positions):
+            if not profile.intrabar_stop:
+                break
             position = book.positions[symbol]
             fill = resolve_intrabar_exit(
                 position.quantity,

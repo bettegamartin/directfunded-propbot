@@ -421,4 +421,33 @@ python3 -m research.synthetic accept
 
 Acceptance after this run: 99 synthetic tests and 29 checker tests. The book command validated the development, evaluation, size, provider, and wide reports.
 
+## Tenth iteration
+
+Phase 9 stays in `research/synthetic/output/book/`. Those files store cents and the schema code says USD. This phase does not rewrite them and does not emit another schema report. The walker still adds in cents. Every published figure here is cents divided by 100, in `research/synthetic/output/path/`, with `schema_1_1` false. The pinned checker was not changed. Do not compare these dollars with the phase 9 schema numbers.
+
+A 30-minute bar is six traded prints. A stop fills at the first print through it. If the print jumps past the stop, the fill is that print, not the stop. The coarse clock adds a wick the prints never traded and then fills at the stop price. On 128 zero-drift paths, gross dollars:
+
+| Book | Long | Short | Random sign |
+| --- | ---: | ---: | ---: |
+| No stop | -29.65 [-141.07, 81.78] | 29.65 [-81.78, 141.07] | -2.83 [-115.21, 109.55] |
+| Fine stop | 48.80 [-21.66, 119.25] | -19.91 [-85.66, 45.84] | 7.68 [-55.93, 71.28] |
+| Coarse stop | 476.01 [409.99, 542.02] | 421.36 [360.54, 482.18] | 449.34 [391.76, 506.91] |
+
+The no-stop and fine-stop intervals cover zero. The coarse stop does not. A hand gap from 100 to 90 with a stop at 95 fills at 90 on the prints and at 95 on the coarse clock. That is the phase 9 stop, and it is not used for the ranks below. Size stays one contract.
+
+Three exits were written down before the run: `orb-wide` and `trend-wide` need a break of at least a quarter of the prior range, then a 16-tick stop, an 8-tick trail, and a 10-bar time exit. `select` takes the wide break only after a completed directional session and skips a range. `late-m30`, `orb-hold`, and `trend-break` are the references. Development did not see `jump-weak`. Evaluation is 128 paths.
+
+On the fine clock, weak-world net dollars per trade are about -2.09 for `late-m30`, -2.57 for `orb-hold`, -1.07 for `trend-break`, -2.74 for `orb-wide`, -2.91 for `trend-wide`, and -2.73 for `select`. Doubled costs are worse. `select` trades about 0.62 times a week instead of about 5, and the path loss is smaller, but the loss per trade is not. No rule is a research lead. `trend-break` on the inverted opening path is about +144.70 with interval about +94.89 to +194.51. That world fades the opening bar. It was not the predeclared weak-continuation test, and the same rule loses about 172.82 on the zero path. It is a hypothesis for a later tape, not a promotion.
+
+The withdrawal option, with the intrabar wick fill turned off, has median cash of -100 dollars on the invented account, -345 under the Tradeify reading, and -395 under the Futureify reading. There is no repeat payout. Futureify's cap and second cycle stay unknown. The 10-second gate was not modeled. The cushion gate is the same 16-tick distance with the gate on, and on Futureify it leaves paths idle until the inactivity rule closes them.
+
+The stopping rule written before the run is met. The fine-print martingale gross sits inside sampling noise of zero, the weak-world net per trade fails at doubled cost, and the large zero-world gross appears only on the coarse stop. Another planted coefficient or a larger size will not add information. The next record is one trailing minute year, six months then three then three. No file was downloaded and no paper order was sent.
+
+```bash
+python3 -m research.synthetic path --output-dir research/synthetic/output/path
+python3 -m research.synthetic accept
+```
+
+Acceptance after this run: 106 synthetic tests and 29 checker tests. The path command writes dollars and does not emit a schema report.
+
 

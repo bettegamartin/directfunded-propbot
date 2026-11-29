@@ -56,6 +56,10 @@ BOOK_DEV_SEEDS = tuple(range(90_000_001, 90_000_017))
 BOOK_EVAL_SEEDS = tuple(range(91_000_001, 91_000_129))
 BOOK_SIZE_SEEDS = tuple(range(92_000_001, 92_000_065))
 BOOK_POLICY_SEEDS = tuple(range(93_000_001, 93_000_065))
+# Path-first study. Disjoint from the cents-book seeds.
+PATH_DEV_SEEDS = tuple(range(94_000_001, 94_000_017))
+PATH_EVAL_SEEDS = tuple(range(95_000_001, 95_000_129))
+PATH_POLICY_SEEDS = tuple(range(96_000_001, 96_000_065))
 CHRONO_STRIDE = 15
 # Enter a fresh trend only when the completed lookback move is at least this
 # many ticks. Chosen before any development result. Not a fitted threshold.

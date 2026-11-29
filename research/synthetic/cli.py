@@ -52,6 +52,8 @@ def main(argv: list[str] | None = None) -> int:
     rth.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/rth"))
     book = commands.add_parser("book", help="run the cents size and regime study")
     book.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/book"))
+    path = commands.add_parser("path", help="run the fine-print stop study in dollars")
+    path.add_argument("--output-dir", type=Path, default=Path("research/synthetic/output/path"))
     args = parser.parse_args(argv)
     if args.command == "run":
         return _run(args.output_dir)
@@ -71,6 +73,8 @@ def main(argv: list[str] | None = None) -> int:
         return _rth(args.output_dir)
     if args.command == "book":
         return _book(args.output_dir)
+    if args.command == "path":
+        return _path(args.output_dir)
     return 2
 
 
@@ -1176,6 +1180,235 @@ def _rth_limitations() -> tuple[str, ...]:
         "This ordering is not a market edge, a strategy promotion, or a reason to buy an account.",
         "USD is only the schema currency shape.",
     )
+
+
+def _path(output_dir: Path) -> int:
+    """Fine-print study in dollars. Phase 9 files are not rewritten."""
+
+    from research.synthetic.experiment import ScenarioSpec
+    from research.synthetic.pathgen import (
+        COMMISSION_CENTS,
+        DEV_FAMILIES,
+        EVAL_FAMILIES,
+        PATH_COST,
+        PATH_INSTRUMENTS,
+        WIDE_STOP,
+        bias_book,
+        coarse_result,
+        fine_result,
+        generate_tape,
+        path_account,
+        path_provider,
+        path_rank,
+        path_strategies,
+        research_rules,
+    )
+    from research.synthetic.spec import ASSUMPTIONS_BOOK, PATH_DEV_SEEDS, PATH_EVAL_SEEDS, PATH_POLICY_SEEDS
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    rules = research_rules()
+    stops = {
+        "late-m30": (8, None),
+        "orb-hold": (8, None),
+        "trend-break": (8, None),
+        "orb-wide": (WIDE_STOP, 8),
+        "trend-wide": (WIDE_STOP, 8),
+        "select": (WIDE_STOP, 8),
+    }
+    rows: list[dict[str, object]] = []
+    bias_rows: list[dict[str, float]] = []
+    for family in EVAL_FAMILIES:
+        for seed in PATH_EVAL_SEEDS:
+            tape = generate_tape(family, seed, 180)
+            for rule in rules:
+                stop, trail = stops[rule.name]
+                fine = fine_result(tape, rule, stop_ticks=stop, trail_ticks=trail)
+                rows.append(_path_pack(rule.name, family, "fine", 1, fine))
+                if family in {"zero", "weak"}:
+                    doubled = fine_result(
+                        tape,
+                        rule,
+                        stop_ticks=stop,
+                        trail_ticks=trail,
+                        slippage=2,
+                        commission=COMMISSION_CENTS * 2,
+                    )
+                    rows.append(_path_pack(rule.name, family, "fine", 2, doubled))
+                if family == "zero":
+                    plain = fine_result(tape, rule, stop_ticks=None)
+                    coarse = coarse_result(tape, rule, stop_ticks=stop)
+                    rows.append(_path_pack(rule.name, family, "fine-open", 1, plain))
+                    rows.append(_path_pack(rule.name, family, "coarse", 1, coarse))
+            if family == "zero":
+                for side, label in ((1, "long"), (-1, "short"), (0, "random")):
+                    paired = bias_book(tape, side, stop_ticks=8)
+                    open_book = bias_book(tape, side, stop_ticks=None)
+                    bias_rows.append({"side": label, "seed": seed, "fine": paired["fine"]["gross_usd"], "coarse": paired["coarse"]["gross_usd"], "open": open_book["fine"]["gross_usd"]})
+    summary = _path_means(rows)
+    rank = path_rank(summary)
+    (output_dir / "fine.json").write_text(dump_json({"unit": "USD", "schema_1_1": False, "rows": summary, "rank": rank}), encoding="utf-8")
+    (output_dir / "bias.json").write_text(dump_json(_bias_summary(bias_rows)), encoding="utf-8")
+    (output_dir / "shortlist.json").write_text(dump_json({"rank": rank, "paths": len(PATH_EVAL_SEEDS)}), encoding="utf-8")
+    for row in rank["rows"]:
+        sys.stdout.write(
+            f"{row['rule']} {row['status']} weak={row['weak_per_trade_usd']} "
+            f"zero={row['zero_per_trade_usd']} x2={row['weak_per_trade_usd_cost2x']}\n"
+        )
+    _path_accounts(output_dir, rules, path_account, path_provider, generate_tape, ScenarioSpec, ASSUMPTIONS_BOOK, PATH_COST, PATH_INSTRUMENTS, PATH_DEV_SEEDS, PATH_EVAL_SEEDS, PATH_POLICY_SEEDS, DEV_FAMILIES)
+    return 0
+
+
+def _path_pack(rule: str, family: str, clock: str, cost: int, result: dict[str, float]) -> dict[str, object]:
+    packed: dict[str, object] = {"rule": rule, "family": family, "clock": clock, "cost": cost}
+    packed.update(result)
+    return packed
+
+
+def _path_means(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    groups: dict[tuple, list] = {}
+    for row in rows:
+        groups.setdefault((row["rule"], row["family"], row["clock"], row["cost"]), []).append(row)
+    summary = []
+    weeks = 180 / 7.0
+    for key, bucket in sorted(groups.items()):
+        count = len(bucket)
+        nets = [float(row["net_usd"]) for row in bucket]
+        trips = [float(row["round_trips"]) for row in bucket]
+        total_trips = sum(trips)
+        total_net = sum(float(row["net_cents"]) for row in bucket)
+        summary.append(
+            {
+                "rule": key[0],
+                "family": key[1],
+                "clock": key[2],
+                "cost": key[3],
+                "paths": count,
+                "unit": "USD",
+                "schema_1_1": False,
+                "mean_net_usd": _mean(nets),
+                "net_interval_low": _mean(nets) - 1.96 * _se([int(value * 100) for value in nets]) / 100.0,
+                "net_interval_high": _mean(nets) + 1.96 * _se([int(value * 100) for value in nets]) / 100.0,
+                "per_trade_net_usd": (total_net / total_trips / 100.0) if total_trips else 0.0,
+                "trades_per_week": (sum(trips) / count) / weeks,
+                "mean_gross_usd": _mean([float(row["gross_usd"]) for row in bucket]),
+            }
+        )
+    return summary
+
+
+def _bias_summary(rows: list[dict[str, float]]) -> dict[str, object]:
+    sides = []
+    for label in ("long", "short", "random"):
+        chosen = [row for row in rows if row["side"] == label]
+        def band(key: str) -> dict[str, float]:
+            values = [float(row[key]) for row in chosen]
+            cents = [int(round(value * 100)) for value in values]
+            return {
+                "mean_usd": _mean(values),
+                "low_usd": _mean(values) - 1.96 * _se(cents) / 100.0,
+                "high_usd": _mean(values) + 1.96 * _se(cents) / 100.0,
+            }
+        sides.append({"side": label, "fine_stop": band("fine"), "coarse_stop": band("coarse"), "no_stop": band("open"), "paths": len(chosen)})
+    return {
+        "unit": "USD",
+        "schema_1_1": False,
+        "schema_blocked_reason": (
+            "Cent integers published as schema USD would be read as dollars. "
+            "The pinned checker was not changed. These figures are already dollars."
+        ),
+        "do_not_compare_with": ["synthetic-book-eval", "synthetic-book-size"],
+        "note": "Gross dollars on a zero-drift path. A coarse fill at the stop price is the paired diagnostic.",
+        "sides": sides,
+    }
+
+
+def _path_accounts(output_dir, rules, path_account, path_provider, generate_tape, scenario_spec, assumptions, cost, instruments, dev_seeds, eval_seeds, policy_seeds, dev_families) -> None:
+    def market_for(kind: str, seed: int, days: int):
+        return generate_tape(kind, seed, days).sessions
+
+    def scenarios(prefix: str, models: tuple[str, ...]) -> tuple:
+        return tuple(
+            scenario_spec(model, model, "stress" if model in {"zero", "inverted"} else "synthetic", f"cohort-{prefix}-{model}", f"dataset-{prefix}-{model}", "repeat")
+            for model in models
+        )
+
+    plans = (
+        ("development", dev_seeds, dev_families),
+        ("evaluation", eval_seeds, dev_families),
+    )
+    banner = {
+        "unit": "USD",
+        "internal_unit": "cent",
+        "conversion": "cents divided by 100",
+        "schema_1_1": False,
+        "schema_blocked_reason": "The walker stores cents. A schema report would label those cents as USD.",
+        "do_not_compare_with": ["synthetic-book-eval"],
+        "intrabar_stop": False,
+    }
+    for name, seeds, models in plans:
+        profile = path_account(risk_gate=False)
+        data = run_experiment(
+            seeds=seeds,
+            strategies=rules,
+            profiles={rule.name: profile for rule in rules},
+            scenarios=scenarios(name, models),
+            include_chrono=False,
+            cost_multipliers=(1,),
+            market_for=market_for,
+            assumptions_for_cost={1: assumptions},
+            instruments=instruments,
+            base_cost=cost,
+        )
+        payload = dict(banner)
+        payload["rows"] = _usd_account_rows(data.trials)
+        (output_dir / f"{name}.json").write_text(dump_json(payload), encoding="utf-8")
+        sys.stdout.write(f"dollar {name} paths={len(seeds)} schema_1_1=false\n")
+    for label in ("tradeify", "futureify"):
+        for gate, mode in ((False, "unchanged"), (True, "cushion")):
+            profile = path_provider(label, risk_gate=gate)
+            data = run_experiment(
+                seeds=policy_seeds,
+                strategies=rules,
+                profiles={rule.name: profile for rule in rules},
+                scenarios=scenarios(f"{label}-{mode}", ("zero", "weak")),
+                include_chrono=False,
+                cost_multipliers=(1,),
+                market_for=market_for,
+                assumptions_for_cost={1: assumptions},
+                instruments=instruments,
+                base_cost=cost,
+            )
+            payload = dict(banner)
+            payload["rows"] = _usd_account_rows(data.trials)
+            folder = output_dir / "provider" / label
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / f"{mode}.json").write_text(dump_json(payload), encoding="utf-8")
+            sys.stdout.write(f"dollar provider {label} {mode}\n")
+
+
+def _usd_account_rows(trials) -> list[dict[str, object]]:
+    rows = _rth_rows(trials)
+    money = (
+        "mean_gross_trade_pnl",
+        "mean_net_trading_pnl",
+        "trading_interval_low",
+        "trading_interval_high",
+        "trading_p05",
+        "mean_net_cash",
+        "median_net_cash",
+        "cash_p05",
+        "mean_cushion_after_payout",
+    )
+    converted = []
+    for row in rows:
+        item = dict(row)
+        for key in money:
+            if item.get(key) is not None:
+                item[key] = item[key] / 100.0
+        item["unit"] = "USD"
+        item["schema_1_1"] = False
+        converted.append(item)
+    return converted
 
 
 def _book(output_dir: Path) -> int:

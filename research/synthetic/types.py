@@ -113,6 +113,7 @@ class AccountProfile:
     risk_gate: bool = False
     policy_id: str = ""
     daily_loss_enabled: bool = True
+    intrabar_stop: bool = True
 
     def __post_init__(self) -> None:
         if self.floor_mode not in {"static", "trailing"}:
@@ -133,6 +134,8 @@ class AccountProfile:
             raise ValueError("consistency ratio must be from 0 to 1")
         if not isinstance(self.risk_gate, bool):
             raise ValueError("risk_gate must be a boolean")
+        if not isinstance(self.intrabar_stop, bool):
+            raise ValueError("intrabar_stop must be a boolean")
 
 
 @dataclass(frozen=True)

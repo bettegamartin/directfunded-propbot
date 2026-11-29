@@ -1,0 +1,83 @@
+{
+  "rank": {
+    "qualified_as_real_strategy": false,
+    "research_leads": [],
+    "rows": [
+      {
+        "rule": "late-m30",
+        "status": "not_yet",
+        "weak_per_trade_usd": -2.093607899181499,
+        "zero_per_trade_usd": -3.169711538461539,
+        "zero_coarse_per_trade_usd": -1.6668269230769233,
+        "inverted_per_trade_usd": -6.502961672473868,
+        "weak_per_trade_usd_cost2x": -5.5936078991814995,
+        "note": "Opening half-hour, kept as the reference."
+      },
+      {
+        "rule": "orb-hold",
+        "status": "not_yet",
+        "weak_per_trade_usd": -2.571306052438128,
+        "zero_per_trade_usd": -3.622826153751613,
+        "zero_coarse_per_trade_usd": -1.0353346033306705,
+        "inverted_per_trade_usd": -2.543548387096774,
+        "weak_per_trade_usd_cost2x": -6.0713060524381275,
+        "note": "Original opening-range hold."
+      },
+      {
+        "rule": "trend-break",
+        "status": "not_yet",
+        "weak_per_trade_usd": -1.0713499633162142,
+        "zero_per_trade_usd": -3.292721047930932,
+        "zero_coarse_per_trade_usd": -0.34634563858291156,
+        "inverted_per_trade_usd": 2.7209857499632735,
+        "weak_per_trade_usd_cost2x": -4.571349963316214,
+        "note": "Original compression break."
+      },
+      {
+        "rule": "orb-wide",
+        "status": "not_yet",
+        "weak_per_trade_usd": -2.744754110181713,
+        "zero_per_trade_usd": -3.4801313688488897,
+        "zero_coarse_per_trade_usd": -0.3815321527072144,
+        "inverted_per_trade_usd": -0.20361589691617202,
+        "weak_per_trade_usd_cost2x": -6.244754110181714,
+        "note": "Volatility floor, 16-tick stop, trail, and a time exit."
+      },
+      {
+        "rule": "trend-wide",
+        "status": "not_yet",
+        "weak_per_trade_usd": -2.9070832577543984,
+        "zero_per_trade_usd": -3.6565100795265395,
+        "zero_coarse_per_trade_usd": -0.5015720362493065,
+        "inverted_per_trade_usd": -0.5655516213194186,
+        "weak_per_trade_usd_cost2x": -6.407083257754399,
+        "note": "Same wider exit on the compression break."
+      },
+      {
+        "rule": "select",
+        "status": "not_yet",
+        "weak_per_trade_usd": -2.7314769381746813,
+        "zero_per_trade_usd": -3.5367836861125452,
+        "zero_coarse_per_trade_usd": -1.3007227671657202,
+        "inverted_per_trade_usd": -1.574087956021989,
+        "weak_per_trade_usd_cost2x": -6.231476938174681,
+        "note": "Wide break only after a completed directional session."
+      }
+    ],
+    "criterion": {
+      "further_synthetic_iteration_adds_information_only_if": "A fine-print stop on the zero path is distinguishable from zero gross, or a predeclared exit survives doubled cost on a weak path without using the coarse stop fill.",
+      "stop_when": [
+        "The fine-print martingale gross, with and without the stop, sits inside sampling noise of zero.",
+        "The weak-world net per trade fails at doubled cost.",
+        "A positive zero-world or inverted result appears only when the coarse wick fills at the stop."
+      ],
+      "next_information": "One trailing minute year, split six months then three then three. Not another planted coefficient and not a larger contract size."
+    },
+    "futureify_cap": "unknown",
+    "futureify_second_cycle": "unknown",
+    "tradeify_ten_second_gate": "unevaluable",
+    "schema_1_1": false,
+    "unit": "USD"
+  },
+  "paths": 128
+}
