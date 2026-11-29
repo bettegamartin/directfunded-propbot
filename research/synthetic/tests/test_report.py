@@ -23,8 +23,13 @@ PROJECT = {
     "qc_hypotheses",
     "qc_report",
     "qc_session",
+    "qc_variant_entry",
+    "qc_variant_report",
+    "qc_variant_rules",
+    "qc_variant_walk",
     "research_cell",
     "research_entry",
+    "variant_cell",
 }
 STDLIB = {
     "__future__",

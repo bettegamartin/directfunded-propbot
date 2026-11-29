@@ -99,8 +99,13 @@ class ReadableProjectTests(unittest.TestCase):
                 "qc_hypotheses.py",
                 "qc_report.py",
                 "qc_session.py",
+                "qc_variant_entry.py",
+                "qc_variant_report.py",
+                "qc_variant_rules.py",
+                "qc_variant_walk.py",
                 "research_cell.py",
                 "research_entry.py",
+                "variant_cell.py",
             ],
         )
         for path in files:

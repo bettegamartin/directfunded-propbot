@@ -660,5 +660,28 @@ python3 -m unittest research.synthetic.tests.test_qc_project
 python3 -m research.synthetic accept
 ```
 
+## Twenty-third iteration
+
+Three MES development variants are preregistered in `qc_research/qc_variant_rules.py`. They were written before any history request. No threshold was searched.
+
+`failed-break-stop` uses the frozen failed-break targets. That exit is `current.bar_index < 8`. `bar_index` is the half-hour index in the session, not the number of bars since the fill. A signal at bar 6 is still held at bar 7 and goes flat at bar 8. `orb-hold-stop` uses the frozen orb-hold targets, and those do count `view.bars_open`. Neither variant changes the signal or the exit. The only change is the protective stop.
+
+The stop is one tick beyond the completed structure, measured from the entry open. For failed-break that structure is the failed excursion. For orb-hold it is the far side of the opening bar. For gap-fade it is the opening bar's extreme in the gap direction. The distance is rounded up to a tick and is not moved later. Four MES round trips are 14 dollars, which is 12 ticks. A wider stop is skipped. An open that is already through the structure is skipped.
+
+`gap-fade` waits for the opening half-hour to close back toward the prior close, and the next open must still leave at least the frozen 6 ticks of room to that close. A bar that closes with the gap is not a trade. One entry, no re-entry, target at the prior close. It is not gap-continue, gap-hold, gap-once, or the six-bucket gap-reversal.
+
+The 8-tick arm of each rule is a matched comparison, not a candidate. The evidence screen is unchanged and does not select. MNQ is deferred. June through August are not an independent check. September through November stay sealed until a separate approval. The Phase 22 module bytes are unchanged. The default cell requests no history.
+
+Add `qc_variant_rules.py`, `qc_variant_walk.py`, `qc_variant_report.py`, and `qc_variant_entry.py` to the project root. Paste the `CELL` from `variant_cell.py` into a new notebook cell. Leave `AUTHORIZE_DEVELOPMENT` false. QuantConnect's cloud was not used. Nothing here is a profitable candidate or a reason to buy an account.
+
+Acceptance after this pass: 176 synthetic tests and 29 checker tests.
+
+```bash
+PYTHONPATH=qc_research python3 -c "import qc_variant_entry; qc_variant_entry.main()"
+python3 -m unittest research.synthetic.tests.test_qc_variants
+python3 -m research.synthetic accept
+```
+
+
 
 
